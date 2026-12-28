@@ -21,7 +21,26 @@ export interface AuthContext {
   sessionId: string;
   csrfToken: string;
   mustChangePassword: boolean;
+  mfaEnrollmentRequired: boolean;
 }
+
+/**
+ * Policy check for mandatory administrator TOTP MFA.
+ * Enabled by default in production; toggleable in isolated tests via REQUIRE_ADMIN_MFA.
+ */
+export function isAdminMfaMandatory(): boolean {
+  if (process.env.REQUIRE_ADMIN_MFA === "true") return true;
+  if (process.env.REQUIRE_ADMIN_MFA === "false") return false;
+  return process.env.NODE_ENV === "production";
+}
+
+const MFA_ENROLLMENT_ALLOWED_PATHS = new Set([
+  "/api/v1/auth/me",
+  "/api/v1/auth/logout",
+  "/api/v1/auth/mfa/status",
+  "/api/v1/auth/mfa/setup",
+  "/api/v1/auth/mfa/confirm"
+]);
 
 declare module "express-serve-static-core" {
   interface Request {
@@ -100,8 +119,21 @@ export const requireAuth: RequestHandler = async (req, _res, next) => {
       roles: user.roles,
       sessionId: String(session._id),
       csrfToken: session.csrfToken,
-      mustChangePassword: Boolean(user.mustChangePassword)
+      mustChangePassword: Boolean(user.mustChangePassword),
+      mfaEnrollmentRequired: Boolean(session.mfaEnrollmentRequired)
     };
+
+    const reqPath = req.originalUrl.split("?")[0];
+    if (req.auth.mfaEnrollmentRequired && !MFA_ENROLLMENT_ALLOWED_PATHS.has(reqPath)) {
+      next(
+        new AppError(
+          403,
+          "MFA_ENROLLMENT_REQUIRED",
+          "Administrator accounts must enable authenticator MFA before accessing academic records."
+        )
+      );
+      return;
+    }
 
     if (!SAFE_METHODS.has(req.method)) {
       const headerToken = req.headers[CSRF_HEADER_NAME];

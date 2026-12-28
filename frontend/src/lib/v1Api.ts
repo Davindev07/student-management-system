@@ -84,6 +84,7 @@ export interface AuthUser {
   fullName: string;
   roles: Array<"administrator" | "principal" | "hod" | "teacher" | "student" | "parent">;
   mustChangePassword: boolean;
+  mfaEnrollmentRequired?: boolean;
 }
 
 export interface AuthInstitution {

@@ -122,6 +122,14 @@ export interface IMarkEntry {
   remark?: string;
 }
 
+export interface IAssessmentCorrection {
+  correctedByUserId: Types.ObjectId;
+  reason: string;
+  previousRowCount: number;
+  newRowCount: number;
+  correctedAt: Date;
+}
+
 export interface IAssessment {
   _id: Types.ObjectId;
   institutionId: Types.ObjectId;
@@ -136,6 +144,7 @@ export interface IAssessment {
   passingMarks: number;
   status: AssessmentStatus;
   marks: IMarkEntry[];
+  correctionHistory: IAssessmentCorrection[];
   reviewComment?: string;
   reviewedByUserId?: Types.ObjectId;
   publishedAt?: Date;
@@ -175,6 +184,16 @@ const assessmentSchema = new Schema<IAssessment>(
           default: "present"
         },
         remark: { type: String, trim: true, maxlength: 200 }
+      }
+    ],
+    correctionHistory: [
+      {
+        _id: false,
+        correctedByUserId: { type: Schema.Types.ObjectId, ref: "User", required: true },
+        reason: { type: String, required: true, trim: true, maxlength: 400 },
+        previousRowCount: { type: Number, required: true },
+        newRowCount: { type: Number, required: true },
+        correctedAt: { type: Date, required: true }
       }
     ],
     reviewComment: { type: String, trim: true, maxlength: 400 },
@@ -311,7 +330,8 @@ export interface INotice {
   priority: "normal" | "important";
   pinned: boolean;
   expiresAt?: string;
-  status: "draft" | "published";
+  status: "draft" | "published" | "archived";
+  archivedAt?: Date;
   readByUserIds: Types.ObjectId[];
   createdAt: Date;
   updatedAt: Date;
@@ -333,7 +353,8 @@ const noticeSchema = new Schema<INotice>(
     priority: { type: String, enum: ["normal", "important"], default: "normal" },
     pinned: { type: Boolean, default: false },
     expiresAt: { type: String, match: /^\d{4}-\d{2}-\d{2}$/ },
-    status: { type: String, enum: ["draft", "published"], default: "published" },
+    status: { type: String, enum: ["draft", "published", "archived"], default: "published" },
+    archivedAt: { type: Date },
     readByUserIds: [{ type: Schema.Types.ObjectId, ref: "User" }]
   },
   { timestamps: true, versionKey: false }
@@ -366,14 +387,16 @@ const holidayEventSchema = new Schema<IHolidayEvent>(
 holidayEventSchema.index({ institutionId: 1, date: 1 });
 
 /* ==========================================================================
-   8. MFA Enrollment Records (TOTP secret + hashed one-time recovery codes)
+   8. MFA Enrollment Records (AES-256-GCM secret + replay guard + hashed recovery codes)
    ========================================================================== */
 export interface IMfaFactor {
   _id: Types.ObjectId;
   userId: Types.ObjectId;
   institutionId: Types.ObjectId;
-  secretBase32: string;
+  secretCiphertext?: string;
+  secretBase32?: string; // legacy Phase 3 migration read-only field
   enabled: boolean;
+  lastUsedStep?: number;
   recoveryCodeHashes: string[];
   verifiedAt?: Date;
   createdAt: Date;
@@ -384,8 +407,10 @@ const mfaFactorSchema = new Schema<IMfaFactor>(
   {
     userId: { type: Schema.Types.ObjectId, ref: "User", required: true, unique: true },
     institutionId: { type: Schema.Types.ObjectId, ref: "Institution", required: true },
-    secretBase32: { type: String, required: true, select: false },
+    secretCiphertext: { type: String, select: false },
+    secretBase32: { type: String, select: false },
     enabled: { type: Boolean, default: false },
+    lastUsedStep: { type: Number },
     recoveryCodeHashes: { type: [String], default: [], select: false },
     verifiedAt: { type: Date }
   },

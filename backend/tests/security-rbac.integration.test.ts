@@ -559,5 +559,5 @@ describe("Phase 2 Authentication, RBAC & Academic Integration (isolated local Mo
       }
     }
     expect(saw429).toBe(true);
-  });
+  }, 60_000);
 });

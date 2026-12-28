@@ -66,6 +66,12 @@ export function LandingNavbar() {
         <div className="flex items-center gap-2 shrink-0">
           <ThemeToggle />
           <Link
+            to="/demo"
+            className={buttonClasses("outline", "sm", "hidden sm:inline-flex whitespace-nowrap px-3")}
+          >
+            Live demo
+          </Link>
+          <Link
             to="/login"
             className={buttonClasses("primary", "sm", "hidden sm:inline-flex whitespace-nowrap px-3 lg:px-3.5")}
           >
@@ -112,18 +118,11 @@ export function LandingNavbar() {
             </a>
           ))}
           <Link
-            to="/students"
+            to="/demo"
             onClick={() => setMenuOpen(false)}
-            className="px-3 py-2.5 rounded-[var(--radius-md)] text-[1rem] font-medium text-text-muted hover:text-text hover:bg-surface-alt no-underline"
+            className="px-3 py-2.5 rounded-[var(--radius-md)] text-[1rem] font-medium text-text hover:bg-surface-alt no-underline"
           >
-            Student directory
-          </Link>
-          <Link
-            to="/app"
-            onClick={() => setMenuOpen(false)}
-            className="px-3 py-2.5 rounded-[var(--radius-md)] text-[1rem] font-medium text-text-muted hover:text-text hover:bg-surface-alt no-underline"
-          >
-            Sample preview
+            Interactive demo
           </Link>
           <Link
             to="/login"

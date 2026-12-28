@@ -82,6 +82,7 @@ export interface ISession {
   tokenHash: string;
   csrfToken: string;
   userAgent?: string;
+  mfaEnrollmentRequired?: boolean;
   expiresAt: Date;
   revokedAt?: Date;
   createdAt: Date;
@@ -94,6 +95,7 @@ const sessionSchema = new Schema<ISession>(
     tokenHash: { type: String, required: true, unique: true },
     csrfToken: { type: String, required: true },
     userAgent: { type: String, maxlength: 240 },
+    mfaEnrollmentRequired: { type: Boolean, default: false },
     expiresAt: { type: Date, required: true },
     revokedAt: { type: Date }
   },

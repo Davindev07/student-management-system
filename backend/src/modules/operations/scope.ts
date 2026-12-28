@@ -12,6 +12,7 @@ import {
 export interface ResolvedScope {
   institutionId: string;
   isInstitutionWide: boolean;
+  isStaffScoped: boolean;
   departmentIds: string[];
   groupIds: string[];
   subjectIds: string[];
@@ -118,9 +119,12 @@ export async function resolveUserAcademicScope(auth: AuthContext): Promise<Resol
     }
   }
 
+  const isStaffScoped = auth.roles.includes("hod") || auth.roles.includes("teacher");
+
   return {
     institutionId: auth.institutionId,
     isInstitutionWide,
+    isStaffScoped,
     departmentIds: Array.from(deptSet),
     groupIds: Array.from(groupSet),
     subjectIds: Array.from(subjectSet),
@@ -149,7 +153,7 @@ export function canAccessStudent(
 ): boolean {
   if (scope.isInstitutionWide) return true;
   if (scope.studentIds.includes(studentId)) return true;
-  if (groupId && scope.groupIds.includes(groupId)) return true;
+  if (scope.isStaffScoped && groupId && scope.groupIds.includes(groupId)) return true;
   return false;
 }
 

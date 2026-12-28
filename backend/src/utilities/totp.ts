@@ -43,11 +43,14 @@ function decodeBase32(input: string): Buffer {
   return Buffer.from(output);
 }
 
-export function computeTotpCode(secretBase32: string, timestampMs = Date.now()): string {
+export function getTotpStep(timestampMs = Date.now()): number {
+  return Math.floor(timestampMs / 1000 / 30);
+}
+
+export function computeTotpCodeForStep(secretBase32: string, step: number): string {
   const key = decodeBase32(secretBase32);
-  const counter = Math.floor(timestampMs / 1000 / 30);
   const buffer = Buffer.alloc(8);
-  buffer.writeBigUInt64BE(BigInt(counter), 0);
+  buffer.writeBigUInt64BE(BigInt(step), 0);
 
   const hmac = crypto.createHmac("sha1", key).update(buffer).digest();
   const offset = hmac[hmac.length - 1] & 0x0f;
@@ -60,25 +63,44 @@ export function computeTotpCode(secretBase32: string, timestampMs = Date.now()):
   return String(binary % 1_000_000).padStart(6, "0");
 }
 
+export function computeTotpCode(secretBase32: string, timestampMs = Date.now()): string {
+  return computeTotpCodeForStep(secretBase32, getTotpStep(timestampMs));
+}
+
+/**
+ * Verifies a 6-digit TOTP code and returns the matching time-step integer
+ * (used for atomic replay protection via `lastUsedStep`).
+ */
+export function findMatchingTotpStep(
+  secretBase32: string,
+  candidate: string,
+  timestampMs = Date.now(),
+  windowSteps = 1
+): number | null {
+  const code = candidate.replace(/\s+/g, "");
+  if (!/^\d{6}$/.test(code)) return null;
+
+  const baseStep = getTotpStep(timestampMs);
+  for (let delta = -windowSteps; delta <= windowSteps; delta++) {
+    const step = baseStep + delta;
+    const expected = computeTotpCodeForStep(secretBase32, step);
+    if (
+      expected.length === code.length &&
+      crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(code))
+    ) {
+      return step;
+    }
+  }
+  return null;
+}
+
 export function verifyTotpCode(
   secretBase32: string,
   candidate: string,
   timestampMs = Date.now(),
   windowSteps = 1
 ): boolean {
-  const code = candidate.replace(/\s+/g, "");
-  if (!/^\d{6}$/.test(code)) return false;
-
-  for (let delta = -windowSteps; delta <= windowSteps; delta++) {
-    const expected = computeTotpCode(secretBase32, timestampMs + delta * 30_000);
-    if (
-      expected.length === code.length &&
-      crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(code))
-    ) {
-      return true;
-    }
-  }
-  return false;
+  return findMatchingTotpStep(secretBase32, candidate, timestampMs, windowSteps) !== null;
 }
 
 export function buildOtpAuthUri(options: {
@@ -91,11 +113,19 @@ export function buildOtpAuthUri(options: {
   return `otpauth://totp/${issuer}:${account}?secret=${options.secret}&issuer=${issuer}&algorithm=SHA1&digits=6&period=30`;
 }
 
+/**
+ * Generates high-entropy 64-bit one-time recovery codes (8 random bytes each),
+ * formatted as XXXX-XXXX-XXXX-XXXX for readable offline storage.
+ */
 export function generateRecoveryCodes(count = 8): string[] {
   const codes: string[] = [];
   for (let i = 0; i < count; i++) {
-    const raw = crypto.randomBytes(5).toString("hex").toUpperCase();
-    codes.push(`${raw.slice(0, 5)}-${raw.slice(5, 10)}`);
+    const raw = crypto.randomBytes(8).toString("hex").toUpperCase();
+    codes.push(`${raw.slice(0, 4)}-${raw.slice(4, 8)}-${raw.slice(8, 12)}-${raw.slice(12, 16)}`);
   }
   return codes;
+}
+
+export function normalizeRecoveryCode(input: string): string {
+  return input.trim().toUpperCase();
 }

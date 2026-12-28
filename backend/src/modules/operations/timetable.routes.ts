@@ -78,7 +78,7 @@ export function createTimetableRouter(): Router {
         const overlapFilter = {
           institutionId: auth.institutionId,
           dayOfWeek: body.dayOfWeek,
-          status: "active",
+          status: "active" as const,
           startMinutes: { $lt: body.endMinutes },
           endMinutes: { $gt: body.startMinutes }
         };
@@ -131,6 +131,101 @@ export function createTimetableRouter(): Router {
         });
 
         res.status(201).json(created);
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+
+  router.patch(
+    "/:id",
+    requirePermission("academics:manage"),
+    validateObjectIdParam("id"),
+    validateBody(
+      z
+        .object({
+          dayOfWeek: z.number().int().min(1).max(7).optional(),
+          startMinutes: z.number().int().min(0).max(1439).optional(),
+          endMinutes: z.number().int().min(1).max(1440).optional(),
+          room: z.string().trim().max(40).optional(),
+          slotType: z.enum(["class", "lab", "break"]).optional(),
+          status: z.enum(["active", "cancelled"]).optional()
+        })
+        .refine(
+          (v) =>
+            v.startMinutes === undefined ||
+            v.endMinutes === undefined ||
+            v.endMinutes > v.startMinutes,
+          { path: ["endMinutes"], message: "End time must be after start time." }
+        )
+    ),
+    async (req, res, next) => {
+      try {
+        const auth = req.auth!;
+        const existing = await TimetableEntryModel.findOne({
+          _id: paramId(req.params.id),
+          institutionId: auth.institutionId
+        }).lean();
+        if (!existing) {
+          next(new AppError(404, "TIMETABLE_NOT_FOUND", "Schedule entry not found."));
+          return;
+        }
+        const dayOfWeek = req.body.dayOfWeek ?? existing.dayOfWeek;
+        const startMinutes = req.body.startMinutes ?? existing.startMinutes;
+        const endMinutes = req.body.endMinutes ?? existing.endMinutes;
+        const room = req.body.room ?? existing.room;
+        const status = req.body.status ?? existing.status;
+
+        if (endMinutes <= startMinutes) {
+          next(new AppError(400, "INVALID_TIME_RANGE", "End time must be after start time."));
+          return;
+        }
+
+        if (status === "active") {
+          const conflictOr: Record<string, unknown>[] = [
+            { facultyId: existing.facultyId },
+            { groupId: existing.groupId }
+          ];
+          if (room) conflictOr.push({ room });
+          const conflict = await TimetableEntryModel.findOne({
+            _id: { $ne: existing._id },
+            institutionId: auth.institutionId,
+            dayOfWeek,
+            status: "active",
+            startMinutes: { $lt: endMinutes },
+            endMinutes: { $gt: startMinutes },
+            $or: conflictOr
+          }).lean();
+          if (conflict) {
+            next(new AppError(409, "TIMETABLE_CONFLICT", "Updated slot conflicts with an existing active schedule entry."));
+            return;
+          }
+        }
+
+        const updated = await TimetableEntryModel.findOneAndUpdate(
+          { _id: existing._id, institutionId: auth.institutionId },
+          {
+            $set: {
+              dayOfWeek,
+              startMinutes,
+              endMinutes,
+              room,
+              slotType: req.body.slotType ?? existing.slotType,
+              status
+            }
+          },
+          { new: true }
+        ).lean();
+        void recordAuditEvent({
+          institutionId: auth.institutionId,
+          actorUserId: auth.userId,
+          actorRoles: auth.roles,
+          action: "timetable.updated",
+          resourceType: "timetable_entry",
+          resourceId: String(existing._id),
+          outcome: "success"
+        });
+        res.json(updated);
       } catch (err) {
         next(err);
       }

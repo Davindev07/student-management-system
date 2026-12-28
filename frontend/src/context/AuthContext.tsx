@@ -25,7 +25,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [institution, setInstitution] = useState<AuthInstitution | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(
+    () => !(typeof window !== "undefined" && window.location.pathname.startsWith("/demo"))
+  );
   const [sessionExpired, setSessionExpired] = useState(false);
 
   const clearIdentity = useCallback(() => {
@@ -59,6 +61,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [clearIdentity, queryClient, user]);
 
   useEffect(() => {
+    // Keep the isolated public demo strictly zero-network (no /api/v1/auth/me probe)
+    if (typeof window !== "undefined" && window.location.pathname.startsWith("/demo")) {
+      return;
+    }
     let active = true;
     apiV1<AuthSessionPayload>("/auth/me")
       .then((data) => {

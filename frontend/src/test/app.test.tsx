@@ -2,7 +2,7 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { MotionConfig } from "motion/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../app/App";
 import { ThemeProvider } from "../context/ThemeContext";
 import { PreferencesProvider } from "../context/PreferencesContext";
@@ -38,17 +38,25 @@ function renderApp(initialRoute = "/") {
   );
 }
 
-describe("Phase 1 frontend foundation", () => {
+describe("Scholia frontend & Phase 4 product suite", () => {
   beforeEach(() => {
     window.localStorage.clear();
     resetMockStudents();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 401,
+        json: async () => ({ error: { code: "UNAUTHENTICATED", message: "Auth required" } })
+      })
+    );
   });
 
   it("renders the editorial landing page and switches between school and college hierarchies", async () => {
     renderApp("/");
 
     expect(
-      screen.getByRole("heading", {
+      await screen.findByRole("heading", {
         level: 1,
         name: /Every classroom, desk, and family on one calm ledger/i
       })
@@ -64,10 +72,21 @@ describe("Phase 1 frontend foundation", () => {
 
   it("allows navigating all six role workspaces on the landing page", async () => {
     renderApp("/");
-    const parentTab = screen.getByRole("tab", { name: /Parent/i });
+    const parentTab = await screen.findByRole("tab", { name: /Parent/i });
     fireEvent.click(parentTab);
     expect(parentTab).toHaveAttribute("aria-selected", "true");
     expect(await screen.findByText(/Linked children only/i)).toBeInTheDocument();
+  });
+
+  it("runs the isolated browser-local interactive demo across roles and modes", async () => {
+    renderApp("/demo");
+    expect(await screen.findByText(/Interactive Demo — Fictional Data Only/i)).toBeInTheDocument();
+    const collegeBtn = screen.getByRole("tab", { name: /^College$/i });
+    fireEvent.click(collegeBtn);
+    expect(await screen.findByText(/Northbridge Institute of Technology/i)).toBeInTheDocument();
+    const teacherTab = screen.getByRole("tab", { name: /^Teacher$/i });
+    fireEvent.click(teacherTab);
+    expect(await screen.findByText(/Interactive attendance register/i)).toBeInTheDocument();
   });
 
   it("preserves CRUD behavior via the isolated synthetic sample store", () => {
@@ -98,14 +117,14 @@ describe("Phase 1 frontend foundation", () => {
     expect(screen.queryByText("Kabir Kulkarni")).not.toBeInTheDocument();
   });
 
-  it("renders a branded 404 screen for unknown routes", () => {
+  it("renders a branded 404 screen for unknown routes", async () => {
     renderApp("/non-existent-route");
-    expect(screen.getByRole("heading", { level: 1, name: /Page not found/i })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: /Page not found/i })).toBeInTheDocument();
   });
 
-  it("renders sign-in page cleanly with portal tabs and server-enforced access note", () => {
+  it("renders sign-in page cleanly with portal tabs and server-enforced access note", async () => {
     renderApp("/login");
-    expect(screen.getByRole("tab", { name: /Admin/i })).toBeInTheDocument();
+    expect(await screen.findByRole("tab", { name: /Admin/i })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: /Faculty/i })).toBeInTheDocument();
     expect(screen.getByText(/Server-enforced access/i)).toBeInTheDocument();
   });

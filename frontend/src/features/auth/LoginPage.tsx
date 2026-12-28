@@ -62,7 +62,11 @@ export function LoginPage() {
   const onSubmit = async (values: LoginValues) => {
     setServerError("");
     try {
-      await login(values.email, values.password, values.mfaCode || undefined);
+      const session = await login(values.email, values.password, values.mfaCode || undefined);
+      if (session.user.mfaEnrollmentRequired) {
+        navigate("/platform/account", { replace: true });
+        return;
+      }
       navigate(from, { replace: true });
     } catch (err) {
       if (err instanceof ApiError) {

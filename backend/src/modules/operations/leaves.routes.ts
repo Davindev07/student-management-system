@@ -141,7 +141,12 @@ export function createLeavesRouter(): Router {
             next(new AppError(403, "FORBIDDEN", "You do not have permission to approve or reject leave requests."));
             return;
           }
-          const student = await StudentProfileModel.findById(leave.studentId).select("currentGroupId").lean();
+          const student = await StudentProfileModel.findOne({
+            _id: leave.studentId,
+            institutionId: auth.institutionId
+          })
+            .select("currentGroupId")
+            .lean();
           if (!canAccessStudent(scope, String(leave.studentId), student?.currentGroupId ? String(student.currentGroupId) : undefined)) {
             next(new AppError(403, "FORBIDDEN", "Student is outside your assigned scope."));
             return;

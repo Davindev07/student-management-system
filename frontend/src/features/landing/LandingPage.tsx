@@ -20,19 +20,19 @@ import { OperationsSection } from "./OperationsSection";
 import { FamiliesSection } from "./FamiliesSection";
 
 const AVAILABLE_NOW = [
-  "Student directory with live search by name, roll number, or class",
-  "Add, view, edit, and delete student records with inline validation",
-  "Operational dashboard summarizing student and cohort counts",
-  "Accessible light and dark themes synced to system preference",
-  "Responsive navigation, native dialogs, and WCAG 2.2 AA foundation",
-  "Isolated local sample-data preview (never touches production Atlas)"
+  "Six role-specific dashboards backed by scoped server-side aggregations",
+  "Daily/period attendance registers with leave flags and audited corrections",
+  "Conflict-aware timetables, assignments, notices, and RFC 5545 .ics calendar export",
+  "Spreadsheet-style marks entry with approval and publication gating",
+  "Print-ready academic reports and formula-safe CSV exports",
+  "OWASP scrypt hashing, encrypted TOTP MFA, and HttpOnly CSRF-protected sessions"
 ];
 
 const SCHEDULED_NEXT = [
-  "Phase 2: Authentication, session security, RBAC & institution setup",
-  "Phase 3: School & college hierarchies, attendance, timetable & notices",
-  "Phase 4: Exams, marks ledger, assignments & live Parent portal",
-  "Phase 5: Full security audit, performance tuning & approved cutover"
+  "Configurable institution hierarchies for both schools and colleges",
+  "No paid email API required — in-app notices and admin-assisted reset tokens",
+  "Text and validated link submissions — no third-party file bucket required",
+  "Zero production data in the browser-local interactive public demo"
 ];
 
 export function LandingPage() {
@@ -83,13 +83,13 @@ export function LandingPage() {
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3.5">
-                <Link to="/app" className={buttonClasses("primary", "lg")}>
-                  Open workspace preview
+                <Link to="/demo" className={buttonClasses("primary", "lg")}>
+                  Launch interactive demo
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </Link>
-                <a href="#ecosystem" className={buttonClasses("outline", "lg")}>
-                  Explore how it connects
-                </a>
+                <Link to="/login" className={buttonClasses("outline", "lg")}>
+                  Sign in to workspace
+                </Link>
               </div>
 
               <p className="mt-6 text-[0.85rem] text-text-subtle flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-x-2.5 gap-y-1">
@@ -98,7 +98,7 @@ export function LandingPage() {
                   Scholia Academic OS — The operating system for modern education.
                 </span>
                 <span className="hidden sm:inline" aria-hidden="true">·</span>
-                <span>Preview runs locally with synthetic data</span>
+                <span>Isolated demo uses fictional data only</span>
               </p>
             </motion.div>
 
@@ -191,19 +191,19 @@ export function LandingPage() {
                 id="status-heading"
                 className="font-display text-[clamp(1.9rem,3.6vw,2.75rem)] font-medium leading-[1.1] tracking-[-0.025em]"
               >
-                Built honestly, phase by phase
+                Calm architecture, practical defaults
               </h2>
               <p className="mt-3.5 text-[1rem] text-text-muted leading-[1.65]">
-                No placeholder buttons masquerading as finished software. Here is what runs locally
-                today versus what arrives in upcoming authorized phases.
+                Designed for real school and college operations on zero-cost infrastructure, with
+                transparent boundaries between public demo previews and authenticated records.
               </p>
             </div>
 
             <div className="grid md:grid-cols-2 gap-6">
               <div className="scroll-reveal-card rounded-[var(--radius-xl)] border border-border bg-surface p-6 sm:p-7">
-                <StatusBadge tone="success">Available now · Phase 1</StatusBadge>
+                <StatusBadge tone="success">Core platform</StatusBadge>
                 <h3 className="font-display text-[1.4rem] font-medium mt-4">
-                  Foundation &amp; student management
+                  Complete academic operations
                 </h3>
                 <ul className="mt-4 space-y-2.5 list-none p-0 m-0">
                   {AVAILABLE_NOW.map((item) => (
@@ -214,16 +214,16 @@ export function LandingPage() {
                   ))}
                 </ul>
                 <div className="mt-6">
-                  <Link to="/students" className={buttonClasses("outline", "sm")}>
-                    Open student directory
+                  <Link to="/demo" className={buttonClasses("outline", "sm")}>
+                    Try interactive demo
                   </Link>
                 </div>
               </div>
 
               <div className="scroll-reveal-card rounded-[var(--radius-xl)] border border-border bg-surface-alt/55 p-6 sm:p-7">
-                <StatusBadge tone="warning">Scheduled next · Phases 2–5</StatusBadge>
+                <StatusBadge tone="info">Platform principles</StatusBadge>
                 <h3 className="font-display text-[1.4rem] font-medium mt-4">
-                  Platform expansion roadmap
+                  Built without hidden costs
                 </h3>
                 <ul className="mt-4 space-y-3 list-none p-0 m-0">
                   {SCHEDULED_NEXT.map((item) => (
@@ -234,8 +234,7 @@ export function LandingPage() {
                   ))}
                 </ul>
                 <p className="mt-6 text-[0.84rem] text-text-subtle leading-relaxed">
-                  The existing public deployment remains untouched until final Phase 5 owner
-                  approval.
+                  No fabricated usage stats, fake testimonials, or unrequested third-party trackers.
                 </p>
               </div>
             </div>
@@ -248,26 +247,26 @@ export function LandingPage() {
             <div className="rounded-[var(--radius-xl)] bg-[var(--surface-inverted)] text-[var(--text-inverted)] px-6 py-12 sm:px-12 sm:py-16 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
               <div className="max-w-[54ch]">
                 <h2 className="font-display text-[clamp(1.9rem,3.6vw,2.75rem)] font-medium leading-[1.08] tracking-[-0.025em] text-[var(--text-inverted)]">
-                  Explore the workspace foundation locally
+                  Walk through all six workspaces in minutes
                 </h2>
                 <p className="mt-3.5 text-[1rem] text-[var(--text-inverted-muted)] leading-[1.65]">
-                  Inspect the preserved student management flows, test light and dark themes, or
-                  browse the responsive shell built for all six academic roles.
+                  Switch between school and college scenarios, cycle live attendance registers, and
+                  preview leadership analytics safely inside your browser.
                 </p>
               </div>
               <div className="flex flex-wrap gap-3 shrink-0">
                 <Link
-                  to="/app"
+                  to="/demo"
                   className="min-h-[48px] px-6 inline-flex items-center justify-center gap-2 rounded-[var(--radius-md)] bg-[var(--palette-ivory)] text-[var(--palette-charcoal)] font-medium text-[0.95rem] hover:bg-[var(--palette-parchment)] no-underline transition-colors"
                 >
-                  Open workspace
+                  Open live demo
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </Link>
                 <Link
-                  to="/add"
+                  to="/login"
                   className="min-h-[48px] px-5 inline-flex items-center justify-center rounded-[var(--radius-md)] border border-white/30 text-[var(--text-inverted)] font-medium text-[0.95rem] hover:bg-white/10 no-underline transition-colors"
                 >
-                  Add sample student
+                  Sign in
                 </Link>
               </div>
             </div>
@@ -279,14 +278,14 @@ export function LandingPage() {
         <div className="mx-auto max-w-[var(--container-max)] px-5 sm:px-8">
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-border-subtle">
             <div className="sm:col-span-2">
-              <BrandMark subtitle="Provisional product identity" />
+              <BrandMark subtitle="Academic OS" />
               <p className="mt-4 text-[0.9rem] text-text-muted max-w-[44ch] leading-relaxed">
-                Upgrading a MERN Student Management System into a calm, modular academic operations
-                platform for schools, colleges, educators, students, and families.
+                The operating system for modern education—unifying school and college hierarchies,
+                daily registers, exams, coursework, reports, and consent-gated family access.
               </p>
             </div>
             <div>
-              <h3 className="text-[0.875rem] font-semibold text-text mb-3">Overview</h3>
+              <h3 className="text-[0.875rem] font-semibold text-text mb-3">Platform</h3>
               <ul className="space-y-2 list-none p-0 m-0 text-[0.875rem]">
                 <li>
                   <a href="#ecosystem" className="text-text-muted hover:text-text no-underline">
@@ -311,21 +310,21 @@ export function LandingPage() {
               </ul>
             </div>
             <div>
-              <h3 className="text-[0.875rem] font-semibold text-text mb-3">Workspace</h3>
+              <h3 className="text-[0.875rem] font-semibold text-text mb-3">Access</h3>
               <ul className="space-y-2 list-none p-0 m-0 text-[0.875rem]">
                 <li>
-                  <Link to="/app" className="text-text-muted hover:text-text no-underline">
-                    Dashboard
+                  <Link to="/demo" className="text-text-muted hover:text-text no-underline">
+                    Interactive public demo
                   </Link>
                 </li>
                 <li>
-                  <Link to="/students" className="text-text-muted hover:text-text no-underline">
-                    All students
+                  <Link to="/login" className="text-text-muted hover:text-text no-underline">
+                    Institutional sign in
                   </Link>
                 </li>
                 <li>
-                  <Link to="/add" className="text-text-muted hover:text-text no-underline">
-                    Add student
+                  <Link to="/reset-password" className="text-text-muted hover:text-text no-underline">
+                    Password recovery
                   </Link>
                 </li>
               </ul>
@@ -333,8 +332,8 @@ export function LandingPage() {
           </div>
 
           <div className="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[0.8125rem] text-text-subtle">
-            <p className="m-0">Phase 1 Foundation · Local development build · Synthetic data mode available.</p>
-            <p className="m-0">Production remains isolated and unchanged.</p>
+            <p className="m-0">Scholia Academic OS · Zero-cost-first architecture · WCAG 2.2 AA oriented.</p>
+            <p className="m-0">Public demo runs locally with fictional data.</p>
           </div>
         </div>
       </footer>

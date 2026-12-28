@@ -18,7 +18,7 @@
     "express": "^4.19.2",
     "express-rate-limit": "^8.7.6",
     "helmet": "^9.0.0",
-    "mongoose": "^8.5.0",
+    "mongoose": "^9.13.7",
     "zod": "^4.6.7"
   },
   "devDependencies": {

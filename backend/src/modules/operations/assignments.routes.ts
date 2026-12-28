@@ -91,6 +91,46 @@ export function createAssignmentsRouter(): Router {
     }
   });
 
+  router.patch(
+    "/:id",
+    validateObjectIdParam("id"),
+    validateBody(
+      z.object({
+        title: z.string().trim().min(2).max(140).optional(),
+        instructions: z.string().trim().min(4).max(3000).optional(),
+        dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+        maxMarks: z.number().min(1).max(500).optional(),
+        status: z.enum(["draft", "published", "closed"]).optional()
+      })
+    ),
+    async (req, res, next) => {
+      try {
+        const auth = req.auth!;
+        const existing = await AssignmentModel.findOne({
+          _id: paramId(req.params.id),
+          institutionId: auth.institutionId
+        }).lean();
+        if (!existing) {
+          next(new AppError(404, "ASSIGNMENT_NOT_FOUND", "Assignment not found."));
+          return;
+        }
+        const scope = await resolveUserAcademicScope(auth);
+        if (!canTeacherManagePair(auth, scope, String(existing.groupId), String(existing.subjectId))) {
+          next(new AppError(403, "FORBIDDEN", "Not authorized to update this assignment."));
+          return;
+        }
+        const updated = await AssignmentModel.findOneAndUpdate(
+          { _id: existing._id, institutionId: auth.institutionId },
+          { $set: req.body },
+          { new: true }
+        ).lean();
+        res.json(updated);
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+
   router.get("/:id/submissions", validateObjectIdParam("id"), async (req, res, next) => {
     try {
       const auth = req.auth!;
@@ -186,7 +226,10 @@ export function createAssignmentsRouter(): Router {
           next(new AppError(404, "SUBMISSION_NOT_FOUND", "Submission not found."));
           return;
         }
-        const assignment = await AssignmentModel.findById(submission.assignmentId).lean();
+        const assignment = await AssignmentModel.findOne({
+          _id: submission.assignmentId,
+          institutionId: auth.institutionId
+        }).lean();
         if (!assignment) {
           next(new AppError(404, "ASSIGNMENT_NOT_FOUND", "Parent assignment not found."));
           return;

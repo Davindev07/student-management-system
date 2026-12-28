@@ -5,6 +5,7 @@ import { rateLimit } from "express-rate-limit";
 import helmet from "helmet";
 import { createCsrfGuard } from "./middleware/auth.js";
 import { createAcademicsRouter } from "./modules/academics/academics.routes.js";
+import { createAnalyticsRouter, createReportsRouter } from "./modules/analytics/analytics.routes.js";
 import { createAuditRouter } from "./modules/audit/audit.routes.js";
 import { createAuthRouter } from "./modules/auth/auth.routes.js";
 import { createGuardiansRouter } from "./modules/guardians/guardians.routes.js";
@@ -71,7 +72,7 @@ export function createApp(options: CreateAppOptions): Express {
     res.json({
       service: "scholia-academic-os-api",
       status: "ok",
-      phase: "3-academic-operations"
+      phase: "4-complete-product"
     });
   });
 
@@ -100,6 +101,8 @@ export function createApp(options: CreateAppOptions): Express {
     app.use("/api/v1/notices", createNoticesRouter());
     app.use("/api/v1/calendar", createCalendarRouter());
     app.use("/api/v1/search", createSearchRouter());
+    app.use("/api/v1/analytics", createAnalyticsRouter());
+    app.use("/api/v1/reports", createReportsRouter());
   }
 
   // Legacy Phase 1 compatibility route for unit tests / local transition only

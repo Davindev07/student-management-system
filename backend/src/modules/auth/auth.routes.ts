@@ -11,6 +11,7 @@ import {
   createMongoRateLimiter,
   clearAuthCookies,
   getCookieOptions,
+  isAdminMfaMandatory,
   requireAuth,
   requirePermission
 } from "../../middleware/auth.js";
@@ -24,6 +25,8 @@ import {
 } from "../core/models.js";
 import { MfaFactorModel } from "../operations/models.js";
 import {
+  decryptSecret,
+  encryptSecret,
   generateOpaqueToken,
   hashOpaqueToken,
   hashPassword,
@@ -32,9 +35,10 @@ import {
 } from "../../utilities/crypto.js";
 import {
   buildOtpAuthUri,
+  findMatchingTotpStep,
   generateBase32Secret,
   generateRecoveryCodes,
-  verifyTotpCode
+  normalizeRecoveryCode
 } from "../../utilities/totp.js";
 import { AppError } from "../../utilities/errors.js";
 
@@ -104,27 +108,66 @@ export function createAuthRouter(options: {
         return;
       }
 
-      // Enforce TOTP MFA when enabled on this account
+      // Enforce TOTP MFA when enabled on this account (AES-256-GCM at rest + atomic replay/recovery protection)
       const mfa = await MfaFactorModel.findOne({ userId: user._id, enabled: true })
-        .select("+secretBase32 +recoveryCodeHashes")
+        .select("+secretCiphertext +secretBase32 +recoveryCodeHashes")
         .lean();
       if (mfa) {
         if (!mfaCode) {
           next(new AppError(401, "MFA_REQUIRED", "Enter your 6-digit authenticator code or a recovery code."));
           return;
         }
-        const totpOk = verifyTotpCode(mfa.secretBase32, mfaCode);
-        let recoveryOk = false;
-        if (!totpOk) {
-          const candidateHash = hashOpaqueToken(mfaCode.toUpperCase());
-          const idx = mfa.recoveryCodeHashes.indexOf(candidateHash);
-          if (idx >= 0) {
-            recoveryOk = true;
-            const remaining = mfa.recoveryCodeHashes.filter((_, i) => i !== idx);
-            await MfaFactorModel.updateOne({ _id: mfa._id }, { $set: { recoveryCodeHashes: remaining } });
+        const rawSecret = mfa.secretCiphertext
+          ? decryptSecret(mfa.secretCiphertext)
+          : mfa.secretBase32 ?? "";
+        const matchedStep = rawSecret ? findMatchingTotpStep(rawSecret, mfaCode) : null;
+        let mfaAccepted = false;
+
+        if (matchedStep !== null) {
+          // Atomic replay prevention: reject codes from any time step <= lastUsedStep
+          const replayGuard = await MfaFactorModel.findOneAndUpdate(
+            {
+              _id: mfa._id,
+              $or: [
+                { lastUsedStep: { $exists: false } },
+                { lastUsedStep: null },
+                { lastUsedStep: { $lt: matchedStep } }
+              ]
+            },
+            {
+              $set: {
+                lastUsedStep: matchedStep,
+                ...(mfa.secretCiphertext ? {} : { secretCiphertext: encryptSecret(rawSecret) })
+              },
+              ...(mfa.secretCiphertext ? {} : { $unset: { secretBase32: "" } })
+            },
+            { new: true }
+          ).lean();
+          if (replayGuard) {
+            mfaAccepted = true;
+          }
+        } else {
+          // Atomic single-use recovery code consumption prevents concurrent double-spend
+          const candidateHash = hashOpaqueToken(normalizeRecoveryCode(mfaCode));
+          const pulled = await MfaFactorModel.updateOne(
+            { _id: mfa._id, recoveryCodeHashes: candidateHash },
+            { $pull: { recoveryCodeHashes: candidateHash } }
+          );
+          if (pulled.modifiedCount === 1) {
+            mfaAccepted = true;
+            void recordAuditEvent({
+              institutionId: String(user.institutionId),
+              actorUserId: String(user._id),
+              actorRoles: user.roles,
+              action: "auth.mfa_recovery_code_used",
+              resourceType: "user",
+              resourceId: String(user._id),
+              outcome: "success"
+            });
           }
         }
-        if (!totpOk && !recoveryOk) {
+
+        if (!mfaAccepted) {
           void recordAuditEvent({
             institutionId: String(user.institutionId),
             actorUserId: String(user._id),
@@ -134,12 +177,16 @@ export function createAuthRouter(options: {
             resourceId: String(user._id),
             outcome: "denied"
           });
-          next(new AppError(401, "MFA_INVALID", "Invalid verification code."));
+          next(new AppError(401, "MFA_INVALID", "Invalid, expired, or already-used verification code."));
           return;
         }
       }
 
-      // Transparent backward-compatible rehash to OWASP scrypt parameters (N=65536)
+      // Mandatory administrator MFA policy (active in production or REQUIRE_ADMIN_MFA=true)
+      const mfaEnrollmentRequired =
+        user.roles.includes("administrator") && !mfa && isAdminMfaMandatory();
+
+      // Transparent backward-compatible rehash to OWASP scrypt parameters (N=65536, r=8, p=2)
       if (needsPasswordRehash(user.passwordHash)) {
         const upgradedHash = await hashPassword(password);
         await UserModel.updateOne(
@@ -159,6 +206,7 @@ export function createAuthRouter(options: {
         tokenHash,
         csrfToken,
         userAgent: (req.headers["user-agent"] || "").slice(0, 240),
+        mfaEnrollmentRequired,
         expiresAt
       });
 
@@ -186,7 +234,8 @@ export function createAuthRouter(options: {
           email: user.email,
           fullName: user.fullName,
           roles: user.roles,
-          mustChangePassword: Boolean(user.mustChangePassword)
+          mustChangePassword: Boolean(user.mustChangePassword),
+          mfaEnrollmentRequired
         },
         institution: institution
           ? {
@@ -244,7 +293,8 @@ export function createAuthRouter(options: {
           email: auth.email,
           fullName: auth.fullName,
           roles: auth.roles,
-          mustChangePassword: auth.mustChangePassword
+          mustChangePassword: auth.mustChangePassword,
+          mfaEnrollmentRequired: auth.mfaEnrollmentRequired
         },
         institution: institution
           ? {
@@ -391,7 +441,7 @@ export function createAuthRouter(options: {
           resetToken: rawToken,
           expiresAt: expiresAt.toISOString(),
           deliveryNotice:
-            "Single-use token shown once. Deliver via an authorized private channel; email delivery is not configured in Phase 2."
+            "Single-use token shown once. Email delivery is intentionally disabled; deliver via an authorized private channel."
         });
       } catch (err) {
         next(err);
@@ -456,43 +506,63 @@ export function createAuthRouter(options: {
     }
   );
 
-  // TOTP Multi-Factor Authentication (privileged staff & opt-in users)
+  // TOTP Multi-Factor Authentication (AES-256-GCM at rest, replay protection, mandatory admin policy)
   router.get("/mfa/status", requireAuth, async (req, res, next) => {
     try {
       const factor = await MfaFactorModel.findOne({ userId: req.auth!.userId }).lean();
       res.json({
         enabled: Boolean(factor?.enabled),
-        verifiedAt: factor?.verifiedAt ?? null
+        verifiedAt: factor?.verifiedAt ?? null,
+        mandatory: req.auth!.roles.includes("administrator") && isAdminMfaMandatory(),
+        enrollmentRequired: req.auth!.mfaEnrollmentRequired
       });
     } catch (err) {
       next(err);
     }
   });
 
-  router.post("/mfa/setup", requireAuth, csrfCheck, async (req, res, next) => {
-    try {
-      const auth = req.auth!;
-      const secretBase32 = generateBase32Secret(20);
-      await MfaFactorModel.findOneAndUpdate(
-        { userId: auth.userId },
-        {
-          $set: {
-            institutionId: auth.institutionId,
-            secretBase32,
-            enabled: false,
-            recoveryCodeHashes: []
+  router.post(
+    "/mfa/setup",
+    requireAuth,
+    csrfCheck,
+    authLimiter,
+    validateBody(z.object({ currentPassword: z.string().min(1).optional() }).optional()),
+    async (req, res, next) => {
+      try {
+        const auth = req.auth!;
+        const existing = await MfaFactorModel.findOne({ userId: auth.userId }).lean();
+        if (existing?.enabled) {
+          const currentPassword = req.body?.currentPassword as string | undefined;
+          const user = await UserModel.findById(auth.userId).select("+passwordHash").lean();
+          if (!currentPassword || !user || !(await verifyPassword(currentPassword, user.passwordHash))) {
+            next(new AppError(403, "REAUTH_REQUIRED", "Enter your current password to rotate an active authenticator."));
+            return;
           }
-        },
-        { upsert: true, new: true }
-      );
-      res.json({
-        secret: secretBase32,
-        otpauthUri: buildOtpAuthUri({ secret: secretBase32, email: auth.email })
-      });
-    } catch (err) {
-      next(err);
+        }
+        const secretBase32 = generateBase32Secret(20);
+        const secretCiphertext = encryptSecret(secretBase32);
+        await MfaFactorModel.findOneAndUpdate(
+          { userId: auth.userId },
+          {
+            $set: {
+              institutionId: auth.institutionId,
+              secretCiphertext,
+              enabled: false,
+              recoveryCodeHashes: []
+            },
+            $unset: { secretBase32: "", lastUsedStep: "" }
+          },
+          { upsert: true, new: true }
+        );
+        res.json({
+          secret: secretBase32,
+          otpauthUri: buildOtpAuthUri({ secret: secretBase32, email: auth.email })
+        });
+      } catch (err) {
+        next(err);
+      }
     }
-  });
+  );
 
   router.post(
     "/mfa/confirm",
@@ -504,17 +574,39 @@ export function createAuthRouter(options: {
       try {
         const auth = req.auth!;
         const factor = await MfaFactorModel.findOne({ userId: auth.userId })
-          .select("+secretBase32")
+          .select("+secretCiphertext +secretBase32")
           .lean();
-        if (!factor || !verifyTotpCode(factor.secretBase32, req.body.code)) {
+        const rawSecret = factor?.secretCiphertext
+          ? decryptSecret(factor.secretCiphertext)
+          : factor?.secretBase32 ?? "";
+        const matchedStep = rawSecret ? findMatchingTotpStep(rawSecret, req.body.code) : null;
+        if (!factor || matchedStep === null) {
           next(new AppError(400, "MFA_INVALID", "Authenticator code did not verify. Check device time and retry."));
           return;
         }
         const recoveryCodes = generateRecoveryCodes(8);
-        const recoveryCodeHashes = recoveryCodes.map((c) => hashOpaqueToken(c.toUpperCase()));
+        const recoveryCodeHashes = recoveryCodes.map((c) => hashOpaqueToken(normalizeRecoveryCode(c)));
         await MfaFactorModel.updateOne(
           { _id: factor._id },
-          { $set: { enabled: true, verifiedAt: new Date(), recoveryCodeHashes } }
+          {
+            $set: {
+              enabled: true,
+              verifiedAt: new Date(),
+              lastUsedStep: matchedStep,
+              secretCiphertext: encryptSecret(rawSecret),
+              recoveryCodeHashes
+            },
+            $unset: { secretBase32: "" }
+          }
+        );
+        // Clear enrollment restriction on current session and revoke other sessions
+        await SessionModel.updateOne(
+          { _id: auth.sessionId },
+          { $set: { mfaEnrollmentRequired: false } }
+        );
+        await SessionModel.updateMany(
+          { userId: auth.userId, _id: { $ne: auth.sessionId }, revokedAt: { $exists: false } },
+          { $set: { revokedAt: new Date() } }
         );
         void recordAuditEvent({
           institutionId: auth.institutionId,
@@ -525,7 +617,7 @@ export function createAuthRouter(options: {
           resourceId: auth.userId,
           outcome: "success"
         });
-        res.json({ enabled: true, recoveryCodes });
+        res.json({ enabled: true, enrollmentRequired: false, recoveryCodes });
       } catch (err) {
         next(err);
       }
@@ -536,16 +628,31 @@ export function createAuthRouter(options: {
     "/mfa/disable",
     requireAuth,
     csrfCheck,
+    authLimiter,
     validateBody(z.object({ currentPassword: z.string().min(1) })),
     async (req, res, next) => {
       try {
         const auth = req.auth!;
+        if (auth.roles.includes("administrator") && isAdminMfaMandatory()) {
+          next(
+            new AppError(
+              403,
+              "MFA_MANDATORY",
+              "Administrator accounts cannot disable MFA while mandatory MFA policy is active. Rotate the factor instead."
+            )
+          );
+          return;
+        }
         const user = await UserModel.findById(auth.userId).select("+passwordHash").lean();
         if (!user || !(await verifyPassword(req.body.currentPassword, user.passwordHash))) {
           next(new AppError(400, "CURRENT_PASSWORD_INVALID", "Current password is incorrect."));
           return;
         }
         await MfaFactorModel.deleteOne({ userId: auth.userId });
+        await SessionModel.updateMany(
+          { userId: auth.userId, _id: { $ne: auth.sessionId }, revokedAt: { $exists: false } },
+          { $set: { revokedAt: new Date() } }
+        );
         void recordAuditEvent({
           institutionId: auth.institutionId,
           actorUserId: auth.userId,

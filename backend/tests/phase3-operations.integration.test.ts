@@ -153,7 +153,7 @@ describe("Phase 3 Academic Operations, MFA & OWASP Security (isolated local Mong
     await mongoose.disconnect();
   });
 
-  it("transparently upgrades legacy N=16384 scrypt hash to OWASP N=65536 on login", async () => {
+  it("transparently upgrades legacy N=16384 scrypt hash to OWASP N=65536, r=8, p=2 on login", async () => {
     const before = await UserModel.findOne({ email: "admin@p3.local" }).select("+passwordHash").lean();
     expect(needsPasswordRehash(before!.passwordHash)).toBe(true);
 
@@ -162,7 +162,7 @@ describe("Phase 3 Academic Operations, MFA & OWASP Security (isolated local Mong
 
     const after = await UserModel.findOne({ email: "admin@p3.local" }).select("+passwordHash").lean();
     expect(needsPasswordRehash(after!.passwordHash)).toBe(false);
-    expect(after!.passwordHash.startsWith("scrypt$65536$8$1$")).toBe(true);
+    expect(after!.passwordHash.startsWith("scrypt$65536$8$2$")).toBe(true);
   });
 
   it("enforces TOTP MFA enrollment, login challenge, and single-use recovery codes", async () => {

@@ -4,6 +4,7 @@ import { requireAuth } from "../../middleware/auth.js";
 import { validateBody, validateObjectIdParam } from "../../middleware/validate.js";
 import { AppError } from "../../utilities/errors.js";
 import { recordAuditEvent } from "../audit/audit.service.js";
+import { StudentProfileModel } from "../core/models.js";
 import { AssessmentModel } from "./models.js";
 import { canTeacherManagePair, paramId, resolveUserAcademicScope } from "./scope.js";
 
@@ -71,17 +72,46 @@ export function createAssessmentsRouter(): Router {
       const assessments = await AssessmentModel.find(filter)
         .populate("groupId", "label code")
         .populate("subjectId", "name code")
+        .populate("marks.studentId", "fullName rollNo")
         .sort({ date: -1, createdAt: -1 })
         .lean();
 
-      // Strip peer marks rows for students and parents
-      const shaped =
-        !scope.isInstitutionWide && isFamilyOrStudent
-          ? assessments.map((a) => ({
-              ...a,
-              marks: a.marks.filter((m) => scope.studentIds.includes(String(m.studentId)))
-            }))
-          : assessments;
+      // Normalize populated marks rows with real authorized names & roll numbers; strip peer rows for students/parents
+      const shaped = assessments.map((a) => {
+        const filteredMarks =
+          !scope.isInstitutionWide && isFamilyOrStudent
+            ? a.marks.filter((m) => {
+                const st = m.studentId as unknown as { _id?: unknown } | string;
+                const sid = typeof st === "object" && st && "_id" in st ? String(st._id) : String(st);
+                return scope.studentIds.includes(sid);
+              })
+            : a.marks;
+
+        return {
+          ...a,
+          marks: filteredMarks.map((m) => {
+            const st = m.studentId as unknown as { _id?: unknown; fullName?: string; rollNo?: string } | string;
+            if (typeof st === "object" && st && "_id" in st) {
+              return {
+                studentId: String(st._id),
+                studentName: st.fullName ?? "Student",
+                rollNo: st.rollNo ?? "",
+                marksObtained: m.marksObtained,
+                attendanceState: m.attendanceState,
+                remark: m.remark
+              };
+            }
+            return {
+              studentId: String(st),
+              studentName: "Student",
+              rollNo: "",
+              marksObtained: m.marksObtained,
+              attendanceState: m.attendanceState,
+              remark: m.remark
+            };
+          })
+        };
+      });
 
       res.json({ data: shaped });
     } catch (err) {
@@ -154,6 +184,26 @@ export function createAssessmentsRouter(): Router {
           return;
         }
 
+        // Verify every studentId belongs to this institution and enrolled cohort (prevents roster injection)
+        if (body.marks.length > 0) {
+          const uniqueIds = Array.from(new Set(body.marks.map((m) => m.studentId)));
+          const validCount = await StudentProfileModel.countDocuments({
+            _id: { $in: uniqueIds },
+            institutionId: auth.institutionId,
+            currentGroupId: assessment.groupId
+          });
+          if (validCount !== uniqueIds.length) {
+            next(
+              new AppError(
+                400,
+                "STUDENT_NOT_IN_COHORT",
+                "One or more student IDs do not belong to this assessment's enrolled cohort."
+              )
+            );
+            return;
+          }
+        }
+
         for (const m of body.marks) {
           if (m.marksObtained !== undefined && m.marksObtained > assessment.maxMarks) {
             next(
@@ -215,8 +265,12 @@ export function createAssessmentsRouter(): Router {
           return;
         }
 
-        const isReviewer = auth.roles.includes("administrator") || auth.roles.includes("hod");
         const scope = await resolveUserAcademicScope(auth);
+        // Enforce HOD department/group scope (prevent cross-department marks approval/publication)
+        const isReviewer =
+          auth.roles.includes("administrator") ||
+          (auth.roles.includes("hod") &&
+            (scope.isInstitutionWide || scope.groupIds.includes(String(assessment.groupId))));
         const canTeach = canTeacherManagePair(
           auth,
           scope,
@@ -251,7 +305,7 @@ export function createAssessmentsRouter(): Router {
         }
 
         const updated = await AssessmentModel.findOneAndUpdate(
-          { _id: assessment._id, status: { $in: expectedCurrent } },
+          { _id: assessment._id, status: { $in: expectedCurrent as Array<"draft" | "submitted" | "returned" | "approved" | "published"> } },
           {
             $set: {
               status: nextStatus,
@@ -283,6 +337,98 @@ export function createAssessmentsRouter(): Router {
           resourceId: String(assessment._id),
           outcome: "success",
           metadata: { from: assessment.status, to: nextStatus }
+        });
+
+        res.json(updated);
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+
+  // Controlled post-publication correction (requires administrator/scoped HOD + mandatory audit reason)
+  router.post(
+    "/:id/correct",
+    validateObjectIdParam("id"),
+    validateBody(
+      z.object({
+        reason: z.string().trim().min(5, "Explain why published marks are being corrected.").max(400),
+        marks: saveMarksSchema.shape.marks
+      })
+    ),
+    async (req, res, next) => {
+      try {
+        const auth = req.auth!;
+        const { reason, marks } = req.body as {
+          reason: string;
+          marks: z.infer<typeof saveMarksSchema>["marks"];
+        };
+        const assessment = await AssessmentModel.findOne({
+          _id: paramId(req.params.id),
+          institutionId: auth.institutionId
+        }).lean();
+        if (!assessment) {
+          next(new AppError(404, "ASSESSMENT_NOT_FOUND", "Assessment not found."));
+          return;
+        }
+        const scope = await resolveUserAcademicScope(auth);
+        const isReviewer =
+          auth.roles.includes("administrator") ||
+          (auth.roles.includes("hod") &&
+            (scope.isInstitutionWide || scope.groupIds.includes(String(assessment.groupId))));
+        if (!isReviewer) {
+          next(new AppError(403, "FORBIDDEN", "Only scoped HOD or administrator can correct published marks."));
+          return;
+        }
+        if (assessment.status !== "published") {
+          next(new AppError(409, "NOT_PUBLISHED", "Use standard marks entry for unpublished assessments."));
+          return;
+        }
+        for (const m of marks) {
+          if (m.marksObtained !== undefined && m.marksObtained > assessment.maxMarks) {
+            next(new AppError(400, "MARKS_EXCEED_MAX", `Marks (${m.marksObtained}) exceed maximum (${assessment.maxMarks}).`));
+            return;
+          }
+        }
+        if (marks.length > 0) {
+          const uniqueIds = Array.from(new Set(marks.map((m) => m.studentId)));
+          const validCount = await StudentProfileModel.countDocuments({
+            _id: { $in: uniqueIds },
+            institutionId: auth.institutionId,
+            currentGroupId: assessment.groupId
+          });
+          if (validCount !== uniqueIds.length) {
+            next(new AppError(400, "STUDENT_NOT_IN_COHORT", "One or more students do not belong to this cohort."));
+            return;
+          }
+        }
+
+        const updated = await AssessmentModel.findOneAndUpdate(
+          { _id: assessment._id, status: "published" },
+          {
+            $set: { marks },
+            $push: {
+              correctionHistory: {
+                correctedByUserId: auth.userId,
+                reason,
+                previousRowCount: assessment.marks.length,
+                newRowCount: marks.length,
+                correctedAt: new Date()
+              }
+            }
+          },
+          { new: true }
+        ).lean();
+
+        void recordAuditEvent({
+          institutionId: auth.institutionId,
+          actorUserId: auth.userId,
+          actorRoles: auth.roles,
+          action: "assessment.marks_corrected_post_publish",
+          resourceType: "assessment",
+          resourceId: String(assessment._id),
+          outcome: "success",
+          metadata: { reason, rowCount: marks.length }
         });
 
         res.json(updated);
