@@ -1,7 +1,7 @@
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import express, { type Express } from "express";
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 import helmet from "helmet";
 import { createCsrfGuard } from "./middleware/auth.js";
 import { createAcademicsRouter } from "./modules/academics/academics.routes.js";
@@ -9,6 +9,14 @@ import { createAuditRouter } from "./modules/audit/audit.routes.js";
 import { createAuthRouter } from "./modules/auth/auth.routes.js";
 import { createGuardiansRouter } from "./modules/guardians/guardians.routes.js";
 import { createInstitutionRouter } from "./modules/institutions/institution.routes.js";
+import { createAssessmentsRouter } from "./modules/operations/assessments.routes.js";
+import { createAssignmentsRouter } from "./modules/operations/assignments.routes.js";
+import { createAttendanceRouter } from "./modules/operations/attendance.routes.js";
+import { createCalendarRouter } from "./modules/operations/calendar.routes.js";
+import { createLeavesRouter } from "./modules/operations/leaves.routes.js";
+import { createNoticesRouter } from "./modules/operations/notices.routes.js";
+import { createSearchRouter } from "./modules/operations/search.routes.js";
+import { createTimetableRouter } from "./modules/operations/timetable.routes.js";
 import { createFacultyV1Router, createStudentsV1Router } from "./modules/profiles/profiles.routes.js";
 import { createStudentRouter } from "./modules/students/student.routes.js";
 import type { StudentRepository } from "./modules/students/student.repository.js";
@@ -61,9 +69,9 @@ export function createApp(options: CreateAppOptions): Express {
 
   app.get("/", (_req, res) => {
     res.json({
-      service: "academic-platform-api",
+      service: "scholia-academic-os-api",
       status: "ok",
-      phase: "2-security-and-foundation"
+      phase: "3-academic-operations"
     });
   });
 
@@ -84,6 +92,14 @@ export function createApp(options: CreateAppOptions): Express {
     app.use("/api/v1/guardians", createGuardiansRouter());
     app.use("/api/v1/audit", createAuditRouter());
     app.use("/api/v1/workspace", createWorkspaceRouter());
+    app.use("/api/v1/attendance", createAttendanceRouter());
+    app.use("/api/v1/timetable", createTimetableRouter());
+    app.use("/api/v1/assessments", createAssessmentsRouter());
+    app.use("/api/v1/assignments", createAssignmentsRouter());
+    app.use("/api/v1/leaves", createLeavesRouter());
+    app.use("/api/v1/notices", createNoticesRouter());
+    app.use("/api/v1/calendar", createCalendarRouter());
+    app.use("/api/v1/search", createSearchRouter());
   }
 
   // Legacy Phase 1 compatibility route for unit tests / local transition only

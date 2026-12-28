@@ -5,6 +5,7 @@ import { MotionConfig } from "motion/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import App from "../app/App";
 import { ThemeProvider } from "../context/ThemeContext";
+import { PreferencesProvider } from "../context/PreferencesContext";
 import { AuthProvider } from "../context/AuthContext";
 import { ToastProvider } from "../components/ui/Toast";
 import {
@@ -22,13 +23,15 @@ function renderApp(initialRoute = "/") {
     <MotionConfig reducedMotion="user">
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
-          <AuthProvider>
-            <ToastProvider>
-              <MemoryRouter initialEntries={[initialRoute]}>
-                <App />
-              </MemoryRouter>
-            </ToastProvider>
-          </AuthProvider>
+          <PreferencesProvider>
+            <AuthProvider>
+              <ToastProvider>
+                <MemoryRouter initialEntries={[initialRoute]}>
+                  <App />
+                </MemoryRouter>
+              </ToastProvider>
+            </AuthProvider>
+          </PreferencesProvider>
         </ThemeProvider>
       </QueryClientProvider>
     </MotionConfig>
@@ -100,18 +103,15 @@ describe("Phase 1 frontend foundation", () => {
     expect(screen.getByRole("heading", { level: 1, name: /Page not found/i })).toBeInTheDocument();
   });
 
-  it("renders sign-in page cleanly with no public registration form", () => {
+  it("renders sign-in page cleanly with portal tabs and server-enforced access note", () => {
     renderApp("/login");
-    expect(
-      screen.getByRole("heading", { level: 1, name: /Sign in to your academic workspace/i })
-    ).toBeInTheDocument();
-    expect(screen.getByText(/No public self-registration/i)).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Admin/i })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Faculty/i })).toBeInTheDocument();
+    expect(screen.getByText(/Server-enforced access/i)).toBeInTheDocument();
   });
 
   it("redirects unauthenticated visitors away from /platform to /login", async () => {
     renderApp("/platform");
-    expect(
-      await screen.findByRole("heading", { level: 1, name: /Sign in to your academic workspace/i })
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/Server-enforced access/i)).toBeInTheDocument();
   });
 });

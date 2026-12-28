@@ -50,7 +50,7 @@ describe("Modular backend API (isolated in-memory repository)", () => {
 
     const root = await request(app).get("/");
     expect(root.status).toBe(200);
-    expect(root.body.phase).toBe("2-security-and-foundation");
+    expect(root.body.phase).toBe("3-academic-operations");
 
     const health = await request(app).get("/api/health");
     expect(health.status).toBe(200);

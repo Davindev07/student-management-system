@@ -95,7 +95,7 @@ export function LandingPage() {
               <p className="mt-6 text-[0.85rem] text-text-subtle flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-x-2.5 gap-y-1">
                 <span className="inline-flex items-center gap-1.5">
                   <Shield className="w-3.5 h-3.5 text-accent-text shrink-0" aria-hidden="true" />
-                  Phase 1 foundation (provisional identity: Scholia)
+                  Scholia Academic OS — The operating system for modern education.
                 </span>
                 <span className="hidden sm:inline" aria-hidden="true">·</span>
                 <span>Preview runs locally with synthetic data</span>

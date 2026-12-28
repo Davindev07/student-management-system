@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 import { Archive, Plus, Search } from "lucide-react";
 import { apiV1 } from "../../lib/v1Api";
 import { useAuth } from "../../context/AuthContext";
@@ -142,9 +143,14 @@ export function StudentsV1Page() {
                 <tbody className="divide-y divide-border-subtle">
                   {data.data.map((st) => (
                     <tr key={st._id} className="hover:bg-surface-alt/30">
-                      <td className="px-5 py-3.5">
-                        <p className="font-medium text-text">{st.fullName}</p>
-                        {st.isAdult && <span className="text-[0.75rem] text-text-subtle">Adult student (consent gated)</span>}
+                    <td className="px-5 py-3.5">
+                        <Link
+                          to={`/platform/students/${st._id}`}
+                          className="font-medium text-text hover:text-accent-text hover:underline no-underline"
+                        >
+                          {st.fullName}
+                        </Link>
+                        {st.isAdult && <span className="block text-[0.75rem] text-text-subtle">Adult student (consent gated)</span>}
                       </td>
                       <td className="px-5 py-3.5 font-mono text-[0.84rem] text-text-muted tabular-nums">
                         {st.rollNo}

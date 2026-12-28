@@ -14,7 +14,7 @@ interface AuthContextValue {
   institution: AuthInstitution | null;
   isLoading: boolean;
   sessionExpired: boolean;
-  login: (email: string, password: string) => Promise<AuthSessionPayload>;
+  login: (email: string, password: string, mfaCode?: string) => Promise<AuthSessionPayload>;
   logout: () => Promise<void>;
   refreshSession: () => Promise<void>;
 }
@@ -83,11 +83,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = useCallback(
-    async (email: string, password: string) => {
+    async (email: string, password: string, mfaCode?: string) => {
       queryClient.clear();
       const data = await apiV1<AuthSessionPayload>("/auth/login", {
         method: "POST",
-        json: { email, password }
+        json: { email, password, ...(mfaCode ? { mfaCode } : {}) }
       });
       setUser(data.user);
       setInstitution(data.institution);

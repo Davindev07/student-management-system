@@ -10,18 +10,46 @@ import { BrandMark } from "../../components/ui/BrandMark";
 import { Button } from "../../components/ui/Button";
 import { Field, Input } from "../../components/ui/FormControls";
 import { ThemeToggle } from "../../components/ui/ThemeToggle";
+import { Tabs } from "../../components/ui/Tabs";
 
 const loginSchema = z.object({
   email: z.string().trim().email("Enter a valid institutional email address."),
-  password: z.string().min(1, "Enter your password.")
+  password: z.string().min(1, "Enter your password."),
+  mfaCode: z.string().trim().optional()
 });
 
 type LoginValues = z.infer<typeof loginSchema>;
+type PortalTab = "admin" | "leadership" | "faculty" | "student" | "parent";
+
+const PORTAL_COPY: Record<PortalTab, { title: string; note: string }> = {
+  admin: {
+    title: "Institution Administration",
+    note: "Account provisioning, structure, guardian links, and audit oversight. Privileged accounts support TOTP MFA."
+  },
+  leadership: {
+    title: "Principal & Academic Leadership",
+    note: "Campus-wide visibility across attendance, assessments, notices, and academic readiness."
+  },
+  faculty: {
+    title: "Faculty & Teaching Staff",
+    note: "Period registers, timetables, marks entry, assignments, and assigned cohort announcements."
+  },
+  student: {
+    title: "Student Portal",
+    note: "Personal timetable, attendance history, assignments, published results, and notices."
+  },
+  parent: {
+    title: "Parent & Guardian Portal",
+    note: "Consent-enforced access to linked children's attendance, published marks, and leave requests."
+  }
+};
 
 export function LoginPage() {
   const { login, sessionExpired } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [portal, setPortal] = useState<PortalTab>("faculty");
+  const [mfaRequired, setMfaRequired] = useState(false);
   const [serverError, setServerError] = useState("");
   const from = (location.state as { from?: string } | null)?.from || "/platform";
 
@@ -34,11 +62,16 @@ export function LoginPage() {
   const onSubmit = async (values: LoginValues) => {
     setServerError("");
     try {
-      await login(values.email, values.password);
+      await login(values.email, values.password, values.mfaCode || undefined);
       navigate(from, { replace: true });
     } catch (err) {
       if (err instanceof ApiError) {
-        setServerError(err.message);
+        if (err.code === "MFA_REQUIRED") {
+          setMfaRequired(true);
+          setServerError("Enter your 6-digit authenticator code or a one-time recovery code.");
+        } else {
+          setServerError(err.message);
+        }
       } else {
         setServerError(
           "Could not reach the authentication server. Start the local TypeScript backend (`npm run dev:ts`) to sign in."
@@ -51,7 +84,7 @@ export function LoginPage() {
     <div className="min-h-screen bg-bg text-text flex flex-col">
       <header className="px-5 sm:px-8 h-[var(--nav-height)] flex items-center justify-between border-b border-border-subtle">
         <Link to="/" className="no-underline">
-          <BrandMark />
+          <BrandMark subtitle="Academic OS" />
         </Link>
         <div className="flex items-center gap-3">
           <Link
@@ -66,40 +99,50 @@ export function LoginPage() {
       </header>
 
       <main className="flex-1 flex items-center justify-center p-5 sm:p-8">
-        <div className="w-full max-w-[960px] grid md:grid-cols-12 rounded-[var(--radius-xl)] border border-border bg-surface shadow-[var(--shadow-lg)] overflow-hidden">
+        <div className="w-full max-w-[1000px] grid md:grid-cols-12 rounded-[var(--radius-xl)] border border-border bg-surface shadow-[var(--shadow-lg)] overflow-hidden">
           <div className="md:col-span-5 bg-[var(--surface-inverted)] text-[var(--text-inverted)] p-8 sm:p-10 flex flex-col justify-between gap-8">
             <div>
               <span className="inline-flex items-center gap-2 text-[0.8125rem] text-[var(--palette-sand)] mb-5">
                 <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-                Protected institution access
+                Scholia Academic OS
               </span>
-              <h1 className="font-display text-[clamp(1.9rem,3.2vw,2.45rem)] font-medium leading-[1.1] tracking-[-0.02em] text-[var(--text-inverted)]">
-                Sign in to your academic workspace
+              <h1 className="font-display text-[clamp(1.85rem,3vw,2.4rem)] font-medium leading-[1.1] tracking-[-0.02em] text-[var(--text-inverted)]">
+                {PORTAL_COPY[portal].title}
               </h1>
               <p className="mt-4 text-[0.95rem] text-[var(--text-inverted-muted)] leading-relaxed">
-                Access is scoped strictly to your role—Administrator, Principal, HOD, Faculty,
-                Student, or Parent / Guardian—using HttpOnly server-verified sessions.
+                {PORTAL_COPY[portal].note}
               </p>
             </div>
             <div className="pt-5 border-t border-white/15 text-[0.8125rem] text-[var(--text-inverted-muted)] space-y-1.5">
-              <p className="m-0 font-medium text-[var(--text-inverted)]">No public self-registration</p>
+              <p className="m-0 font-medium text-[var(--text-inverted)]">Server-enforced access</p>
               <p className="m-0">
-                Accounts are provisioned by your institution administrator. Sample previews on the
-                public site never grant real sessions.
+                Portal tabs tailor this screen only. Actual permissions are strictly verified on
+                the server via HttpOnly sessions and optional TOTP MFA.
               </p>
             </div>
           </div>
 
-          <div className="md:col-span-7 p-8 sm:p-10">
-            <h2 className="font-display text-[1.5rem] font-medium">Welcome back</h2>
-            <p className="text-[0.9rem] text-text-muted mt-1">
-              Enter your institutional credentials to continue.
-            </p>
+          <div className="md:col-span-7 p-6 sm:p-9">
+            <Tabs<PortalTab>
+              ariaLabel="Portal entrance selector"
+              value={portal}
+              onChange={setPortal}
+              className="mb-6"
+              options={[
+                { id: "admin", label: "Admin" },
+                { id: "leadership", label: "Leadership", shortLabel: "Lead" },
+                { id: "faculty", label: "Faculty" },
+                { id: "student", label: "Student" },
+                { id: "parent", label: "Parent" }
+              ]}
+            />
+
+            <h2 className="font-display text-[1.45rem] font-medium">Sign in</h2>
 
             {sessionExpired && (
               <div
                 role="alert"
-                className="mt-5 rounded-[var(--radius-md)] border border-warning/40 bg-warning-soft px-4 py-3 text-[0.875rem] text-warning"
+                className="mt-4 rounded-[var(--radius-md)] border border-warning/40 bg-warning-soft px-4 py-3 text-[0.875rem] text-warning"
               >
                 Your session expired. Sign in again to restore your workspace.
               </div>
@@ -108,13 +151,13 @@ export function LoginPage() {
             {serverError && (
               <div
                 role="alert"
-                className="mt-5 rounded-[var(--radius-md)] border border-danger/40 bg-danger-soft px-4 py-3 text-[0.875rem] text-danger"
+                className="mt-4 rounded-[var(--radius-md)] border border-danger/40 bg-danger-soft px-4 py-3 text-[0.875rem] text-danger"
               >
                 {serverError}
               </div>
             )}
 
-            <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-6 space-y-5">
+            <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-5 space-y-4">
               <Field label="Email address" htmlFor="login-email" required error={errors.email?.message}>
                 <Input
                   id="login-email"
@@ -136,9 +179,26 @@ export function LoginPage() {
                 />
               </Field>
 
+              {mfaRequired && (
+                <Field
+                  label="Authenticator or recovery code"
+                  htmlFor="login-mfa"
+                  hint="Enter the 6-digit TOTP code from your authenticator app or one unused recovery code."
+                >
+                  <Input
+                    id="login-mfa"
+                    type="text"
+                    autoComplete="one-time-code"
+                    className="font-mono tracking-[0.08em]"
+                    placeholder="123456"
+                    {...register("mfaCode")}
+                  />
+                </Field>
+              )}
+
               <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
                 <Lock className="w-4 h-4" aria-hidden="true" />
-                {isSubmitting ? "Signing in..." : "Sign in"}
+                {isSubmitting ? "Signing in..." : mfaRequired ? "Verify & sign in" : "Sign in"}
               </Button>
             </form>
 
@@ -151,7 +211,7 @@ export function LoginPage() {
                 Have a reset token?
               </Link>
               <Link to="/app" className="text-text-muted hover:text-text no-underline">
-                View Phase 1 sample demo
+                View public sample preview
               </Link>
             </div>
           </div>

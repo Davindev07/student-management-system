@@ -11,9 +11,17 @@ import {
   FacultyProfileModel,
   GuardianLinkModel,
   InstitutionModel,
+  StudentEnrollmentModel,
   StudentProfileModel,
   TeachingAssignmentModel
 } from "../core/models.js";
+import {
+  AssessmentModel,
+  AssignmentModel,
+  AttendanceSessionModel,
+  LeaveRequestModel
+} from "../operations/models.js";
+import { computeAttendanceSummary } from "../operations/attendance.routes.js";
 
 const objectId = z.string().regex(/^[a-f\d]{24}$/i, "Invalid identifier format.");
 
@@ -302,6 +310,116 @@ export function createStudentsV1Router(): Router {
       }
     }
   );
+
+  // Permission-aware advanced student workspace (aggregates only authorized sections)
+  router.get("/:id/workspace", validateObjectIdParam("id"), async (req, res, next) => {
+    try {
+      const auth = req.auth!;
+      const studentId = getParamId(req.params.id);
+      const scoped = await buildScopedStudentFilter(auth);
+      const student = await StudentProfileModel.findOne({
+        $and: [{ _id: studentId }, scoped]
+      })
+        .populate("currentGroupId", "label code kind")
+        .populate("departmentId", "name code")
+        .populate("programmeId", "name code")
+        .lean();
+
+      if (!student) {
+        next(new AppError(404, "STUDENT_NOT_FOUND", "Student record not found."));
+        return;
+      }
+
+      const isAdminOrPrincipal =
+        auth.roles.includes("administrator") || auth.roles.includes("principal");
+      const isFamilyOrSelf = auth.roles.includes("student") || auth.roles.includes("parent");
+
+      const [enrollments, attendanceSessions, assessments, assignments, leaves, guardianLinks] =
+        await Promise.all([
+          StudentEnrollmentModel.find({
+            institutionId: auth.institutionId,
+            studentId: student._id
+          })
+            .populate("academicYearId", "label")
+            .populate("groupId", "label code kind")
+            .lean(),
+          AttendanceSessionModel.find({
+            institutionId: auth.institutionId,
+            "entries.studentId": student._id,
+            status: { $in: ["submitted", "locked"] }
+          })
+            .sort({ date: -1 })
+            .limit(40)
+            .lean(),
+          student.currentGroupId
+            ? AssessmentModel.find({
+                institutionId: auth.institutionId,
+                groupId: student.currentGroupId,
+                ...(isFamilyOrSelf && !isAdminOrPrincipal ? { status: "published" } : {})
+              })
+                .populate("subjectId", "name code")
+                .sort({ date: -1 })
+                .limit(25)
+                .lean()
+            : Promise.resolve([]),
+          student.currentGroupId
+            ? AssignmentModel.find({
+                institutionId: auth.institutionId,
+                groupId: student.currentGroupId,
+                status: { $in: ["published", "closed"] }
+              })
+                .populate("subjectId", "name code")
+                .sort({ dueDate: 1 })
+                .limit(20)
+                .lean()
+            : Promise.resolve([]),
+          LeaveRequestModel.find({
+            institutionId: auth.institutionId,
+            studentId: student._id
+          })
+            .sort({ startDate: -1 })
+            .limit(20)
+            .lean(),
+          isAdminOrPrincipal
+            ? GuardianLinkModel.find({
+                institutionId: auth.institutionId,
+                studentId: student._id
+              })
+                .populate("guardianUserId", "fullName email")
+                .lean()
+            : Promise.resolve([])
+        ]);
+
+      const studentIdStr = String(student._id);
+      res.json({
+        student,
+        enrollments,
+        attendance: {
+          summary: computeAttendanceSummary(attendanceSessions, studentIdStr),
+          recent: attendanceSessions.slice(0, 10).map((s) => ({
+            date: s.date,
+            periodLabel: s.periodLabel,
+            status: s.entries.find((e) => String(e.studentId) === studentIdStr)?.status ?? null
+          }))
+        },
+        assessments: assessments.map((a) => ({
+          _id: a._id,
+          title: a.title,
+          date: a.date,
+          assessmentType: a.assessmentType,
+          maxMarks: a.maxMarks,
+          status: a.status,
+          subject: a.subjectId,
+          result: a.marks.find((m) => String(m.studentId) === studentIdStr) ?? null
+        })),
+        assignments,
+        leaves,
+        ...(isAdminOrPrincipal ? { guardianLinks } : {})
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
 
   return router;
 }

@@ -22,12 +22,20 @@ import {
   SessionModel,
   UserModel
 } from "../core/models.js";
+import { MfaFactorModel } from "../operations/models.js";
 import {
   generateOpaqueToken,
   hashOpaqueToken,
   hashPassword,
+  needsPasswordRehash,
   verifyPassword
 } from "../../utilities/crypto.js";
+import {
+  buildOtpAuthUri,
+  generateBase32Secret,
+  generateRecoveryCodes,
+  verifyTotpCode
+} from "../../utilities/totp.js";
 import { AppError } from "../../utilities/errors.js";
 
 const passwordSchema = z
@@ -37,7 +45,8 @@ const passwordSchema = z
 
 const loginSchema = z.object({
   email: z.string().trim().email("Enter a valid email address.").max(160).toLowerCase(),
-  password: z.string().min(1, "Enter your password.").max(128)
+  password: z.string().min(1, "Enter your password.").max(128),
+  mfaCode: z.string().trim().max(32).optional()
 });
 
 const changePasswordSchema = z.object({
@@ -73,7 +82,7 @@ export function createAuthRouter(options: {
 
   router.post("/login", authLimiter, validateBody(loginSchema), async (req, res, next) => {
     try {
-      const { email, password } = req.body as z.infer<typeof loginSchema>;
+      const { email, password, mfaCode } = req.body as z.infer<typeof loginSchema>;
       const user = await UserModel.findOne({ email }).select("+passwordHash").lean();
 
       const passwordMatches = user
@@ -93,6 +102,50 @@ export function createAuthRouter(options: {
         });
         next(new AppError(401, "INVALID_CREDENTIALS", "Invalid email or password."));
         return;
+      }
+
+      // Enforce TOTP MFA when enabled on this account
+      const mfa = await MfaFactorModel.findOne({ userId: user._id, enabled: true })
+        .select("+secretBase32 +recoveryCodeHashes")
+        .lean();
+      if (mfa) {
+        if (!mfaCode) {
+          next(new AppError(401, "MFA_REQUIRED", "Enter your 6-digit authenticator code or a recovery code."));
+          return;
+        }
+        const totpOk = verifyTotpCode(mfa.secretBase32, mfaCode);
+        let recoveryOk = false;
+        if (!totpOk) {
+          const candidateHash = hashOpaqueToken(mfaCode.toUpperCase());
+          const idx = mfa.recoveryCodeHashes.indexOf(candidateHash);
+          if (idx >= 0) {
+            recoveryOk = true;
+            const remaining = mfa.recoveryCodeHashes.filter((_, i) => i !== idx);
+            await MfaFactorModel.updateOne({ _id: mfa._id }, { $set: { recoveryCodeHashes: remaining } });
+          }
+        }
+        if (!totpOk && !recoveryOk) {
+          void recordAuditEvent({
+            institutionId: String(user.institutionId),
+            actorUserId: String(user._id),
+            actorRoles: user.roles,
+            action: "auth.mfa_failed",
+            resourceType: "user",
+            resourceId: String(user._id),
+            outcome: "denied"
+          });
+          next(new AppError(401, "MFA_INVALID", "Invalid verification code."));
+          return;
+        }
+      }
+
+      // Transparent backward-compatible rehash to OWASP scrypt parameters (N=65536)
+      if (needsPasswordRehash(user.passwordHash)) {
+        const upgradedHash = await hashPassword(password);
+        await UserModel.updateOne(
+          { _id: user._id },
+          { $set: { passwordHash: upgradedHash } }
+        );
       }
 
       const rawSessionToken = generateOpaqueToken(32);
@@ -397,6 +450,112 @@ export function createAuthRouter(options: {
 
         clearAuthCookies(res, options.isProduction);
         res.json({ message: "Password has been reset. Please sign in with your new password." });
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+
+  // TOTP Multi-Factor Authentication (privileged staff & opt-in users)
+  router.get("/mfa/status", requireAuth, async (req, res, next) => {
+    try {
+      const factor = await MfaFactorModel.findOne({ userId: req.auth!.userId }).lean();
+      res.json({
+        enabled: Boolean(factor?.enabled),
+        verifiedAt: factor?.verifiedAt ?? null
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post("/mfa/setup", requireAuth, csrfCheck, async (req, res, next) => {
+    try {
+      const auth = req.auth!;
+      const secretBase32 = generateBase32Secret(20);
+      await MfaFactorModel.findOneAndUpdate(
+        { userId: auth.userId },
+        {
+          $set: {
+            institutionId: auth.institutionId,
+            secretBase32,
+            enabled: false,
+            recoveryCodeHashes: []
+          }
+        },
+        { upsert: true, new: true }
+      );
+      res.json({
+        secret: secretBase32,
+        otpauthUri: buildOtpAuthUri({ secret: secretBase32, email: auth.email })
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post(
+    "/mfa/confirm",
+    requireAuth,
+    csrfCheck,
+    authLimiter,
+    validateBody(z.object({ code: z.string().trim().length(6) })),
+    async (req, res, next) => {
+      try {
+        const auth = req.auth!;
+        const factor = await MfaFactorModel.findOne({ userId: auth.userId })
+          .select("+secretBase32")
+          .lean();
+        if (!factor || !verifyTotpCode(factor.secretBase32, req.body.code)) {
+          next(new AppError(400, "MFA_INVALID", "Authenticator code did not verify. Check device time and retry."));
+          return;
+        }
+        const recoveryCodes = generateRecoveryCodes(8);
+        const recoveryCodeHashes = recoveryCodes.map((c) => hashOpaqueToken(c.toUpperCase()));
+        await MfaFactorModel.updateOne(
+          { _id: factor._id },
+          { $set: { enabled: true, verifiedAt: new Date(), recoveryCodeHashes } }
+        );
+        void recordAuditEvent({
+          institutionId: auth.institutionId,
+          actorUserId: auth.userId,
+          actorRoles: auth.roles,
+          action: "auth.mfa_enabled",
+          resourceType: "user",
+          resourceId: auth.userId,
+          outcome: "success"
+        });
+        res.json({ enabled: true, recoveryCodes });
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+
+  router.post(
+    "/mfa/disable",
+    requireAuth,
+    csrfCheck,
+    validateBody(z.object({ currentPassword: z.string().min(1) })),
+    async (req, res, next) => {
+      try {
+        const auth = req.auth!;
+        const user = await UserModel.findById(auth.userId).select("+passwordHash").lean();
+        if (!user || !(await verifyPassword(req.body.currentPassword, user.passwordHash))) {
+          next(new AppError(400, "CURRENT_PASSWORD_INVALID", "Current password is incorrect."));
+          return;
+        }
+        await MfaFactorModel.deleteOne({ userId: auth.userId });
+        void recordAuditEvent({
+          institutionId: auth.institutionId,
+          actorUserId: auth.userId,
+          actorRoles: auth.roles,
+          action: "auth.mfa_disabled",
+          resourceType: "user",
+          resourceId: auth.userId,
+          outcome: "success"
+        });
+        res.json({ enabled: false });
       } catch (err) {
         next(err);
       }
