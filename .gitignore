@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+backend/dist/
+frontend/dist/
+coverage/
+
+# Environment & credentials (NEVER commit secrets)
+.env
+.env.*
+!.env.example
+*.env
+atlas-credentials.env
+
+# Vercel & platform caches
+.vercel/
+.cache/
+
+# Test artifacts
+playwright-report/
+test-results/
+output/playwright/
+*.log
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

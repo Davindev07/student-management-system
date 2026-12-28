@@ -1,0 +1,206 @@
+/* ==========================================================================
+   Scholia (provisional name) — Semantic Design Tokens
+   Warm editorial identity supporting light ("Warm Ivory") & dark ("Evening Study")
+   Contrast verified for WCAG 2.2 AA (>= 4.5:1 body text, >= 3:1 large text & UI)
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+
+  /* Raw brand anchor palette (documented in docs/DESIGN.md) */
+  --palette-ivory: #f7f2e8;
+  --palette-parchment: #efe4d1;
+  --palette-sand: #e5d3b3;
+  --palette-bronze: #b99b70;
+  --palette-charcoal: #29241d;
+  --palette-forest: #344a3d;
+  --palette-terracotta: #984e3c;
+
+  /* Semantic surfaces — Light theme default */
+  --bg: #f7f2e8;
+  --surface: #fbf8f2;
+  --surface-alt: #efe4d1;
+  --surface-sand: #e5d3b3;
+  --surface-elevated: #fffdf9;
+  --surface-inverted: #26352c;
+  --text-inverted: #f7f2e8;
+  --text-inverted-muted: #d5dfd7;
+
+  /* Semantic text — >= 4.5:1 on --bg and --surface */
+  --text: #29241d;
+  --text-muted: #5a5043;
+  --text-subtle: #665a4b;
+
+  /* Borders & dividers */
+  --border: #d8c9b2;
+  --border-subtle: #e5dac6;
+  --border-strong: #9c8869; /* >= 3:1 for interactive input borders */
+
+  /* Brand accents */
+  --accent: #344a3d;
+  --accent-hover: #27392f;
+  --accent-foreground: #f7f2e8;
+  --accent-soft: #e2e9e3;
+  --accent-text: #283c30;
+
+  --secondary: #984e3c;
+  --secondary-hover: #7f3f30;
+  --secondary-foreground: #fbf8f2;
+  --secondary-soft: #f5e5df;
+  --secondary-text: #853f2f;
+
+  --bronze-accent: #b99b70;
+  --bronze-text: #755b35; /* >= 4.5:1 on --bg */
+
+  /* Status semantics */
+  --success: #285e3e;
+  --success-soft: #e1efe6;
+  --warning: #85520e;
+  --warning-soft: #f7ecd6;
+  --danger: #9e2f2b;
+  --danger-soft: #f9e4e2;
+  --info: #2d556b;
+  --info-soft: #e2edf3;
+
+  /* Focus ring */
+  --focus: #2b5b4a;
+
+  /* Typography */
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Spacing & Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-pill: 9999px;
+
+  /* Subtle tactile elevation (avoid heavy AI card shadows) */
+  --shadow-sm: 0 1px 2px rgba(41, 36, 29, 0.06);
+  --shadow-md: 0 8px 24px -10px rgba(41, 36, 29, 0.14);
+  --shadow-lg: 0 18px 44px -16px rgba(41, 36, 29, 0.2);
+
+  /* Motion tokens (Emil-style strong ease-out, never ease-in) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --duration-fast: 140ms;
+  --duration-base: 220ms;
+  --duration-slow: 420ms;
+
+  /* Layout */
+  --container-max: 1200px;
+  --nav-height: 70px;
+  --sidebar-width: 256px;
+}
+
+/* Sync native CSS color-scheme with <meta name="color-scheme"> override */
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+/* Dark theme — "Evening Study" */
+[data-theme="dark"] {
+  --bg: #161410;
+  --surface: #1f1b16;
+  --surface-alt: #29241d;
+  --surface-sand: #342d23;
+  --surface-elevated: #2d271f;
+  --surface-inverted: #101613;
+  --text-inverted: #f2ece0;
+  --text-inverted-muted: #c1ccc4;
+
+  --text: #f2ece0;
+  --text-muted: #c4b8a5;
+  --text-subtle: #b1a490;
+
+  --border: #3d352a;
+  --border-subtle: #2f2921;
+  --border-strong: #736552;
+
+  --accent: #7da38c;
+  --accent-hover: #94b6a1;
+  --accent-foreground: #121a15;
+  --accent-soft: #223027;
+  --accent-text: #a5cbb4;
+
+  --secondary: #df8e79;
+  --secondary-hover: #eaa592;
+  --secondary-foreground: #20120e;
+  --secondary-soft: #3a231d;
+  --secondary-text: #f0b1a0;
+
+  --bronze-accent: #c8ad83;
+  --bronze-text: #d4b98d;
+
+  --success: #79c394;
+  --success-soft: #1b3123;
+  --warning: #e5b762;
+  --warning-soft: #362912;
+  --danger: #f08882;
+  --danger-soft: #3b1e1c;
+  --info: #83bddb;
+  --info-soft: #1c2e38;
+
+  --focus: #a5cbb4;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 10px 28px -12px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 22px 50px -18px rgba(0, 0, 0, 0.65);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161410;
+    --surface: #1f1b16;
+    --surface-alt: #29241d;
+    --surface-sand: #342d23;
+    --surface-elevated: #2d271f;
+    --surface-inverted: #101613;
+    --text-inverted: #f2ece0;
+    --text-inverted-muted: #c1ccc4;
+
+    --text: #f2ece0;
+    --text-muted: #c4b8a5;
+    --text-subtle: #b1a490;
+
+    --border: #3d352a;
+    --border-subtle: #2f2921;
+    --border-strong: #736552;
+
+    --accent: #7da38c;
+    --accent-hover: #94b6a1;
+    --accent-foreground: #121a15;
+    --accent-soft: #223027;
+    --accent-text: #a5cbb4;
+
+    --secondary: #df8e79;
+    --secondary-hover: #eaa592;
+    --secondary-foreground: #20120e;
+    --secondary-soft: #3a231d;
+    --secondary-text: #f0b1a0;
+
+    --bronze-accent: #c8ad83;
+    --bronze-text: #d4b98d;
+
+    --success: #79c394;
+    --success-soft: #1b3123;
+    --warning: #e5b762;
+    --warning-soft: #362912;
+    --danger: #f08882;
+    --danger-soft: #3b1e1c;
+    --info: #83bddb;
+    --info-soft: #1c2e38;
+
+    --focus: #a5cbb4;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 10px 28px -12px rgba(0, 0, 0, 0.55);
+    --shadow-lg: 0 22px 50px -18px rgba(0, 0, 0, 0.65);
+  }
+}
