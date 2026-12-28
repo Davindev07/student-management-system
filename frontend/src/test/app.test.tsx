@@ -5,6 +5,7 @@ import { MotionConfig } from "motion/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import App from "../app/App";
 import { ThemeProvider } from "../context/ThemeContext";
+import { AuthProvider } from "../context/AuthContext";
 import { ToastProvider } from "../components/ui/Toast";
 import {
   createMockStudent,
@@ -21,11 +22,13 @@ function renderApp(initialRoute = "/") {
     <MotionConfig reducedMotion="user">
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
-          <ToastProvider>
-            <MemoryRouter initialEntries={[initialRoute]}>
-              <App />
-            </MemoryRouter>
-          </ToastProvider>
+          <AuthProvider>
+            <ToastProvider>
+              <MemoryRouter initialEntries={[initialRoute]}>
+                <App />
+              </MemoryRouter>
+            </ToastProvider>
+          </AuthProvider>
         </ThemeProvider>
       </QueryClientProvider>
     </MotionConfig>
@@ -95,5 +98,20 @@ describe("Phase 1 frontend foundation", () => {
   it("renders a branded 404 screen for unknown routes", () => {
     renderApp("/non-existent-route");
     expect(screen.getByRole("heading", { level: 1, name: /Page not found/i })).toBeInTheDocument();
+  });
+
+  it("renders sign-in page cleanly with no public registration form", () => {
+    renderApp("/login");
+    expect(
+      screen.getByRole("heading", { level: 1, name: /Sign in to your academic workspace/i })
+    ).toBeInTheDocument();
+    expect(screen.getByText(/No public self-registration/i)).toBeInTheDocument();
+  });
+
+  it("redirects unauthenticated visitors away from /platform to /login", async () => {
+    renderApp("/platform");
+    expect(
+      await screen.findByRole("heading", { level: 1, name: /Sign in to your academic workspace/i })
+    ).toBeInTheDocument();
   });
 });

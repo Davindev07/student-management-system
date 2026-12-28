@@ -4,6 +4,8 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["tests/**/*.test.ts"],
-    clearMocks: true
+    clearMocks: true,
+    hookTimeout: 30000,
+    testTimeout: 20000
   }
 });

@@ -11,13 +11,16 @@ async function startServer(): Promise<void> {
 
   const app = createApp({
     studentRepository: mongooseStudentRepository,
-    allowedOrigin: env.FRONTEND_URL ?? "http://localhost:5173"
+    allowedOrigin: env.FRONTEND_URL ?? "http://localhost:5173",
+    isProduction: env.NODE_ENV === "production",
+    enableLegacyRoutes: env.NODE_ENV !== "production"
   });
 
   app.listen(env.PORT, () => {
     logger.info("Modular TypeScript API listening", {
       port: env.PORT,
-      env: env.NODE_ENV
+      env: env.NODE_ENV,
+      apiVersion: "v1"
     });
   });
 }

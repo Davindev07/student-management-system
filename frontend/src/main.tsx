@@ -5,6 +5,7 @@ import { BrowserRouter } from "react-router-dom";
 import { MotionConfig } from "motion/react";
 import App from "./app/App";
 import { ThemeProvider } from "./context/ThemeContext";
+import { AuthProvider } from "./context/AuthContext";
 import { ToastProvider } from "./components/ui/Toast";
 import { ErrorBoundary } from "./components/ui/Feedback";
 import "./styles/global.css";
@@ -24,11 +25,13 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
       <MotionConfig reducedMotion="user">
         <QueryClientProvider client={queryClient}>
           <ThemeProvider>
-            <ToastProvider>
-              <BrowserRouter>
-                <App />
-              </BrowserRouter>
-            </ToastProvider>
+            <AuthProvider>
+              <ToastProvider>
+                <BrowserRouter>
+                  <App />
+                </BrowserRouter>
+              </ToastProvider>
+            </AuthProvider>
           </ThemeProvider>
         </QueryClientProvider>
       </MotionConfig>

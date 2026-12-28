@@ -66,10 +66,10 @@ export function LandingNavbar() {
         <div className="flex items-center gap-2 shrink-0">
           <ThemeToggle />
           <Link
-            to="/app"
+            to="/login"
             className={buttonClasses("primary", "sm", "hidden sm:inline-flex whitespace-nowrap px-3 lg:px-3.5")}
           >
-            Open workspace
+            Sign in
           </Link>
           <button
             ref={toggleBtnRef}
@@ -121,9 +121,16 @@ export function LandingNavbar() {
           <Link
             to="/app"
             onClick={() => setMenuOpen(false)}
+            className="px-3 py-2.5 rounded-[var(--radius-md)] text-[1rem] font-medium text-text-muted hover:text-text hover:bg-surface-alt no-underline"
+          >
+            Sample preview
+          </Link>
+          <Link
+            to="/login"
+            onClick={() => setMenuOpen(false)}
             className={buttonClasses("primary", "md", "mt-2 w-full")}
           >
-            Open workspace
+            Sign in
           </Link>
         </nav>
       )}
