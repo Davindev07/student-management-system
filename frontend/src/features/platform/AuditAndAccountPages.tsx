@@ -134,14 +134,15 @@ export function AccountPage() {
   const { preference, setTheme } = useTheme();
   const {
     soundEnabled,
-    setSoundEnabled,
+    toggleSoundWithFeedback,
     soundVolume,
     setSoundVolume,
     reducedMotion,
     setReducedMotion,
     tableDensity,
     setTableDensity,
-    playCue
+    playCue,
+    playTestCue
   } = usePreferences();
   const { notify } = useToast();
   const queryClient = useQueryClient();
@@ -369,9 +370,8 @@ export function AccountPage() {
                 <input
                   type="checkbox"
                   checked={soundEnabled}
-                  onChange={(e) => {
-                    setSoundEnabled(e.target.checked);
-                    if (e.target.checked) window.setTimeout(() => playCue("toggle"), 40);
+                  onChange={() => {
+                    toggleSoundWithFeedback();
                   }}
                   className="mt-1 accent-[var(--accent)]"
                 />
@@ -381,29 +381,27 @@ export function AccountPage() {
                 </span>
               </label>
 
-              {soundEnabled && (
-                <div className="flex flex-wrap items-center gap-4">
-                  <div className="flex-1 min-w-[200px]">
-                    <label htmlFor="pref-volume" className="text-[0.84rem] font-medium text-text-muted block mb-1.5">
-                      Sound volume: {Math.round(soundVolume * 100)}%
-                    </label>
-                    <input
-                      id="pref-volume"
-                      type="range"
-                      min={0}
-                      max={1}
-                      step={0.05}
-                      value={soundVolume}
-                      onChange={(e) => setSoundVolume(Number(e.target.value))}
-                      className="w-full accent-[var(--accent)]"
-                    />
-                  </div>
-                  <Button variant="outline" size="sm" onClick={() => playCue("confirm")}>
-                    <Volume2 className="w-4 h-4" aria-hidden="true" />
-                    Test cue
-                  </Button>
+              <div className="flex flex-wrap items-center gap-4">
+                <div className="flex-1 min-w-[200px]">
+                  <label htmlFor="pref-volume" className="text-[0.84rem] font-medium text-text-muted block mb-1.5">
+                    Sound volume: {Math.round(soundVolume * 100)}%
+                  </label>
+                  <input
+                    id="pref-volume"
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.05}
+                    value={soundVolume}
+                    onChange={(e) => setSoundVolume(Number(e.target.value))}
+                    className="w-full accent-[var(--accent)]"
+                  />
                 </div>
-              )}
+                <Button variant="outline" size="sm" onClick={playTestCue}>
+                  <Volume2 className="w-4 h-4" aria-hidden="true" />
+                  Test sound
+                </Button>
+              </div>
             </div>
           </CardContent>
         </Card>

@@ -34,11 +34,11 @@ const ACTIVE_NAV = [
 ];
 
 const PLANNED_NAV = [
-  { label: "Attendance", phase: "Phase 3", icon: CalendarDays },
-  { label: "Academics", phase: "Phase 3", icon: BookOpen },
-  { label: "Exams & marks", phase: "Phase 4", icon: GraduationCap },
-  { label: "Notices & family", phase: "Phase 4", icon: MessageSquare },
-  { label: "Institution setup", phase: "Phase 2", icon: Settings }
+  { label: "Attendance", phase: "Available", icon: CalendarDays },
+  { label: "Academics", phase: "Available", icon: BookOpen },
+  { label: "Exams & marks", phase: "Available", icon: GraduationCap },
+  { label: "Notices & family", phase: "Available", icon: MessageSquare },
+  { label: "Institution setup", phase: "Available", icon: Settings }
 ];
 
 export function AppShell({ children, onModeChange }: AppShellProps) {
@@ -152,7 +152,7 @@ export function AppShell({ children, onModeChange }: AppShellProps) {
             ))}
           </select>
           <p className="mt-1.5 text-[0.75rem] text-text-subtle leading-snug">
-            Not access control. Real authentication and RBAC arrive in Phase 2.
+            Preview selector only—actual permissions are enforced on the server.
           </p>
         </div>
       </div>

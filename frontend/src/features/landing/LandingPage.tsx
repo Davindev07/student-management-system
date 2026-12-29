@@ -6,7 +6,6 @@ import {
   Check,
   ChevronDown,
   GraduationCap,
-  Lock,
   Mail,
   Shield,
   ShieldCheck,
@@ -211,15 +210,14 @@ export function LandingPage() {
             </div>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 border-t border-b border-border divide-y sm:divide-y-0 sm:gap-x-8 lg:divide-x lg:gap-x-0 lg:divide-border-subtle">
             {SECURITY_PILLARS.map((pillar) => (
               <div
                 key={pillar.title}
-                className="scroll-reveal-card rounded-[var(--radius-lg)] border border-border bg-surface p-5"
+                className="scroll-reveal-card py-6 sm:py-7 lg:px-6 lg:first:pl-0 lg:last:pr-0"
               >
-                <Lock className="w-4 h-4 text-accent-text mb-3" aria-hidden="true" />
-                <h3 className="text-[1rem] font-semibold text-text">{pillar.title}</h3>
-                <p className="mt-2 text-[0.875rem] text-text-muted leading-relaxed">
+                <h3 className="font-display text-[1.18rem] font-medium text-text tracking-[-0.015em]">{pillar.title}</h3>
+                <p className="mt-2.5 text-[0.9rem] text-text-muted leading-[1.65] m-0">
                   {pillar.detail}
                 </p>
               </div>

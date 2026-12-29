@@ -139,4 +139,68 @@ describe("Scholia Academic OS public & platform experience", () => {
     renderApp("/does-not-exist");
     expect(await screen.findByRole("heading", { name: /Page not found/i })).toBeInTheDocument();
   });
+
+  it("synthesizes Web Audio cues synchronously inside the user gesture on opt-in and Test sound", async () => {
+    let oscStarted = 0;
+    let resumeCalls = 0;
+    let maxPeakGain = 0;
+
+    class MockAudioContext {
+      state = "suspended";
+      currentTime = 0;
+      destination = {};
+      resume() {
+        resumeCalls += 1;
+        this.state = "running";
+        return Promise.resolve();
+      }
+      close() {
+        this.state = "closed";
+        return Promise.resolve();
+      }
+      createGain() {
+        return {
+          gain: {
+            setValueAtTime: (v: number) => {
+              if (v > maxPeakGain) maxPeakGain = v;
+            },
+            linearRampToValueAtTime: (v: number) => {
+              if (v > maxPeakGain) maxPeakGain = v;
+            },
+            exponentialRampToValueAtTime: () => {}
+          },
+          connect: () => {}
+        };
+      }
+      createOscillator() {
+        return {
+          type: "sine",
+          frequency: {
+            setValueAtTime: () => {},
+            exponentialRampToValueAtTime: () => {}
+          },
+          connect: () => {},
+          start: () => {
+            oscStarted += 1;
+          },
+          stop: () => {}
+        };
+      }
+    }
+
+    vi.stubGlobal("AudioContext", MockAudioContext);
+    renderApp("/developer");
+
+    const [testBtn] = await screen.findAllByRole("button", { name: /Test sound/i });
+    fireEvent.click(testBtn);
+    expect(resumeCalls).toBeGreaterThanOrEqual(1);
+    await vi.waitFor(() => expect(oscStarted).toBeGreaterThanOrEqual(2));
+    expect(maxPeakGain).toBeGreaterThan(0.05);
+
+    const prevOsc = oscStarted;
+    const soundBtn = screen.getByRole("button", { name: /Sound off/i });
+    fireEvent.click(soundBtn);
+    expect(screen.getByRole("button", { name: /Sound on/i })).toHaveAttribute("aria-pressed", "true");
+    expect(oscStarted).toBeGreaterThan(prevOsc);
+  });
 });

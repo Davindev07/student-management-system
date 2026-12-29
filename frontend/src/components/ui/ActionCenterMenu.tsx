@@ -122,7 +122,7 @@ export function ActionCenterMenu() {
         <div
           role="dialog"
           aria-label="Scholia Action Center"
-          className="absolute right-0 mt-2 w-[min(360px,calc(100vw-2rem))] rounded-[var(--radius-xl)] border border-border bg-surface shadow-[var(--shadow-lg)] z-50 overflow-hidden"
+          className="popover-enter origin-top-right absolute right-0 mt-2 w-[min(360px,calc(100vw-2rem))] rounded-[var(--radius-xl)] border border-border bg-surface shadow-[var(--shadow-lg)] z-50 overflow-hidden"
         >
           <div className="px-4 py-3 border-b border-border-subtle flex items-center justify-between gap-2">
             <div>

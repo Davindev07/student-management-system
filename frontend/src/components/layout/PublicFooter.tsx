@@ -5,16 +5,7 @@ import { SITE_CONFIG } from "../../config/siteConfig";
 import { usePreferences } from "../../context/PreferencesContext";
 
 export function PublicFooter() {
-  const { soundEnabled, setSoundEnabled, playCue } = usePreferences();
-
-  const toggleSound = () => {
-    const next = !soundEnabled;
-    setSoundEnabled(next);
-    if (next) {
-      // Explicit opt-in interaction — gentle confirmation tone
-      window.setTimeout(() => playCue("toggle"), 40);
-    }
-  };
+  const { soundEnabled, toggleSoundWithFeedback, playTestCue } = usePreferences();
 
   return (
     <footer className="border-t border-border bg-surface py-12 sm:py-14">
@@ -28,12 +19,12 @@ export function PublicFooter() {
               {SITE_CONFIG.tagline} Built for schools and colleges with clear role boundaries,
               consent-gated family access, and zero ad tracking.
             </p>
-            <div className="mt-4 flex flex-wrap items-center gap-3">
+            <div className="mt-4 flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={toggleSound}
+                onClick={toggleSoundWithFeedback}
                 aria-pressed={soundEnabled}
-                className="min-h-[36px] px-3 inline-flex items-center gap-1.5 rounded-[var(--radius-md)] border border-border bg-bg text-[0.8rem] font-medium text-text-muted hover:text-text hover:bg-surface-alt cursor-pointer transition-colors"
+                className="min-h-[36px] px-3 inline-flex items-center gap-1.5 rounded-[var(--radius-md)] border border-border bg-bg text-[0.8rem] font-medium text-text-muted hover:text-text hover:bg-surface-alt cursor-pointer transition-colors active:scale-[0.97]"
               >
                 {soundEnabled ? (
                   <Volume2 className="w-3.5 h-3.5 text-accent-text" aria-hidden="true" />
@@ -41,6 +32,13 @@ export function PublicFooter() {
                   <VolumeX className="w-3.5 h-3.5" aria-hidden="true" />
                 )}
                 <span>Interface sound: {soundEnabled ? "On" : "Off"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={playTestCue}
+                className="min-h-[36px] px-2.5 inline-flex items-center rounded-[var(--radius-md)] border border-border-subtle bg-transparent text-[0.78rem] font-medium text-text-subtle hover:text-text hover:bg-surface-alt cursor-pointer transition-colors active:scale-[0.97]"
+              >
+                Test sound
               </button>
             </div>
           </div>

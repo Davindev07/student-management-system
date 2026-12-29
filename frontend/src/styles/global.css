@@ -177,7 +177,15 @@ details.faq-item[open] .faq-chevron {
     box-shadow var(--duration-base) var(--ease-out),
     border-color var(--duration-base) var(--ease-out);
 }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+.popover-enter {
+  transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.97) translateY(-4px);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .creator-card:hover {
     transform: translateY(-2px);
     box-shadow: var(--shadow-lg);

@@ -8,7 +8,6 @@ import {
   Copy,
   Mail,
   ShieldCheck,
-  Sparkles,
   Volume2,
   VolumeX
 } from "lucide-react";
@@ -48,7 +47,7 @@ const CAPABILITIES = [
 
 export function DeveloperPage() {
   const { creator } = SITE_CONFIG;
-  const { soundEnabled, setSoundEnabled, playCue } = usePreferences();
+  const { soundEnabled, toggleSoundWithFeedback, playCue, playTestCue } = usePreferences();
   const [copied, setCopied] = useState(false);
   const [contactDialogOpen, setContactDialogOpen] = useState(false);
 
@@ -110,13 +109,9 @@ export function DeveloperPage() {
                 </a>
                 <button
                   type="button"
-                  onClick={() => {
-                    const next = !soundEnabled;
-                    setSoundEnabled(next);
-                    if (next) window.setTimeout(() => playCue("toggle"), 40);
-                  }}
+                  onClick={toggleSoundWithFeedback}
                   aria-pressed={soundEnabled}
-                  className="min-h-[42px] px-3 inline-flex items-center gap-1.5 rounded-[var(--radius-md)] border border-border bg-surface text-[0.82rem] font-medium text-text-muted hover:text-text hover:bg-surface-alt cursor-pointer transition-colors"
+                  className="min-h-[42px] px-3 inline-flex items-center gap-1.5 rounded-[var(--radius-md)] border border-border bg-surface text-[0.82rem] font-medium text-text-muted hover:text-text hover:bg-surface-alt cursor-pointer transition-colors active:scale-[0.97]"
                 >
                   {soundEnabled ? (
                     <Volume2 className="w-4 h-4 text-accent-text" aria-hidden="true" />
@@ -124,6 +119,13 @@ export function DeveloperPage() {
                     <VolumeX className="w-4 h-4" aria-hidden="true" />
                   )}
                   Sound {soundEnabled ? "on" : "off"}
+                </button>
+                <button
+                  type="button"
+                  onClick={playTestCue}
+                  className="min-h-[42px] px-3 inline-flex items-center rounded-[var(--radius-md)] border border-border-subtle bg-transparent text-[0.82rem] font-medium text-text-subtle hover:text-text hover:bg-surface-alt cursor-pointer transition-colors active:scale-[0.97]"
+                >
+                  Test sound
                 </button>
               </div>
             </div>
@@ -227,15 +229,14 @@ export function DeveloperPage() {
               Every architectural and visual decision in Scholia follows a short set of standards.
             </p>
           </div>
-          <div className="grid sm:grid-cols-2 gap-6">
+          <div className="grid sm:grid-cols-2 gap-x-12 gap-y-8 border-t border-border pt-8">
             {PRINCIPLES.map((item) => (
               <div
                 key={item.title}
-                className="scroll-reveal-card rounded-[var(--radius-xl)] border border-border bg-surface p-6"
+                className="scroll-reveal-card border-b border-border-subtle pb-7"
               >
-                <Sparkles className="w-4 h-4 text-secondary-text mb-3" aria-hidden="true" />
-                <h3 className="font-display text-[1.25rem] font-medium text-text">{item.title}</h3>
-                <p className="mt-2 text-[0.92rem] text-text-muted leading-relaxed">{item.body}</p>
+                <h3 className="font-display text-[1.35rem] font-medium text-text tracking-[-0.015em]">{item.title}</h3>
+                <p className="mt-2.5 text-[0.94rem] text-text-muted leading-[1.7] max-w-[46ch] m-0">{item.body}</p>
               </div>
             ))}
           </div>

@@ -8,7 +8,6 @@ import {
   Clock,
   FileBarChart2,
   GraduationCap,
-  ShieldCheck,
   Users
 } from "lucide-react";
 import { HorizontalBarChart, SparklineTrend } from "../../components/ui/Charts";
@@ -33,12 +32,12 @@ function MetricTile({
   sub?: string;
 }) {
   return (
-    <div className="rounded-[var(--radius-lg)] border border-border bg-surface p-4 sm:p-5">
-      <p className="text-[0.8rem] uppercase tracking-[0.06em] text-text-muted m-0">{label}</p>
-      <p className="font-display text-[1.95rem] font-medium leading-tight text-text tabular-nums mt-1.5 m-0">
+    <div className="py-4 px-4 sm:px-5 border-b border-r border-border-subtle lg:border-b-0 last:border-r-0 lg:[&:nth-child(4)]:border-r-0 bg-surface">
+      <p className="text-[0.76rem] font-medium text-text-muted m-0">{label}</p>
+      <p className="font-display text-[1.9rem] font-medium leading-tight text-text tabular-nums mt-1 m-0">
         {value}
       </p>
-      {sub && <p className="text-[0.8rem] text-text-subtle mt-1 m-0">{sub}</p>}
+      {sub && <p className="text-[0.78rem] text-text-subtle mt-1 m-0">{sub}</p>}
     </div>
   );
 }
@@ -48,7 +47,7 @@ export function AdminDashboard({ data }: { data: any }) {
   const completedTasks = data.setupTasks.filter((s: any) => s.done).length;
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div className="grid grid-cols-2 lg:grid-cols-4 rounded-[var(--radius-lg)] border border-border bg-surface overflow-hidden">
         <MetricTile label="Active students" value={t.activeStudents} sub={`${t.archivedStudents} archived`} />
         <MetricTile label="Active faculty" value={t.activeFaculty} sub={`${t.activeUsers} active accounts`} />
         <MetricTile label="Classes / batches" value={t.activeGroups} sub={`${t.subjectsCount} subjects`} />
@@ -92,7 +91,6 @@ export function AdminDashboard({ data }: { data: any }) {
                 {completedTasks} of {data.setupTasks.length} foundations ready
               </p>
             </div>
-            <ShieldCheck className="w-4 h-4 text-accent-text" aria-hidden="true" />
           </CardHeader>
           <CardContent>
             <ul className="space-y-2 list-none p-0 m-0">
@@ -191,7 +189,7 @@ export function PrincipalDashboard({ data }: { data: any }) {
   const t = data.totals;
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div className="grid grid-cols-2 lg:grid-cols-4 rounded-[var(--radius-lg)] border border-border bg-surface overflow-hidden">
         <MetricTile
           label="Campus attendance"
           value={data.attendanceOverall.percentage === null ? "No data" : `${data.attendanceOverall.percentage}%`}
@@ -297,7 +295,7 @@ export function PrincipalDashboard({ data }: { data: any }) {
 export function HodDashboard({ data }: { data: any }) {
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div className="grid grid-cols-2 lg:grid-cols-4 rounded-[var(--radius-lg)] border border-border bg-surface overflow-hidden">
         <MetricTile label="Assigned cohorts" value={data.coordinatedGroups.length} sub={`${data.departments.length} department(s)`} />
         <MetricTile label="Marks to review" value={data.pendingApprovals.length} sub="Submitted by faculty" />
         <MetricTile label="Awaiting publish" value={data.awaitingPublish.length} sub="Approved, not yet live" />
@@ -408,7 +406,7 @@ export function HodDashboard({ data }: { data: any }) {
 export function TeacherDashboard({ data }: { data: any }) {
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div className="grid grid-cols-2 lg:grid-cols-4 rounded-[var(--radius-lg)] border border-border bg-surface overflow-hidden">
         <MetricTile label="Classes today" value={data.todaySchedule.length} sub="Active timetable slots" />
         <MetricTile label="Registers pending" value={data.attendancePending.length} sub="Not recorded today" />
         <MetricTile label="Draft / returned exams" value={data.draftAssessments.length} sub="Awaiting completion" />
@@ -525,7 +523,7 @@ export function StudentOrParentDashboard({
         </div>
       )}
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div className="grid grid-cols-2 lg:grid-cols-4 rounded-[var(--radius-lg)] border border-border bg-surface overflow-hidden">
         <MetricTile
           label="Attendance"
           value={data.attendanceOverall?.percentage === null || !data.attendanceOverall ? "No data" : `${data.attendanceOverall.percentage}%`}
