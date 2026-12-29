@@ -13,6 +13,16 @@ jobs:
   backend:
     name: Backend (Typecheck, Lint, Test, Build)
     runs-on: ubuntu-latest
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 127.0.0.1:27099:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 }).ok'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     defaults:
       run:
         working-directory: backend
@@ -42,8 +52,8 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Unit & API tests (mocked repository, no live DB)
-        run: npm run test
+      - name: Unit & integration tests (isolated CI MongoDB)
+        run: npx vitest run --no-file-parallelism
 
       - name: Build TypeScript output
         run: npm run build
