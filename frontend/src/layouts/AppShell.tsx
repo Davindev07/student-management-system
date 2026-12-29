@@ -33,12 +33,12 @@ const ACTIVE_NAV = [
   { to: "/add", label: "Add student", icon: Plus, end: true }
 ];
 
-const PLANNED_NAV = [
-  { label: "Attendance", phase: "Available", icon: CalendarDays },
-  { label: "Academics", phase: "Available", icon: BookOpen },
-  { label: "Exams & marks", phase: "Available", icon: GraduationCap },
-  { label: "Notices & family", phase: "Available", icon: MessageSquare },
-  { label: "Institution setup", phase: "Available", icon: Settings }
+const MODULE_NAV = [
+  { label: "Attendance", status: "Active", icon: CalendarDays },
+  { label: "Academics", status: "Active", icon: BookOpen },
+  { label: "Exams & marks", status: "Active", icon: GraduationCap },
+  { label: "Notices & family", status: "Active", icon: MessageSquare },
+  { label: "Institution setup", status: "Active", icon: Settings }
 ];
 
 export function AppShell({ children, onModeChange }: AppShellProps) {
@@ -111,9 +111,9 @@ export function AppShell({ children, onModeChange }: AppShellProps) {
 
         <div className="space-y-1 pt-4 border-t border-border-subtle">
           <p className="px-3 mb-2 text-[0.75rem] font-medium text-text-subtle">
-            Planned navigation
+            Platform modules
           </p>
-          {PLANNED_NAV.map((item) => {
+          {MODULE_NAV.map((item) => {
             const Icon = item.icon;
             return (
               <div
@@ -125,7 +125,7 @@ export function AppShell({ children, onModeChange }: AppShellProps) {
                   <Icon className="w-4 h-4 shrink-0 opacity-70" aria-hidden="true" />
                   <span className="truncate">{item.label}</span>
                 </span>
-                <span className="font-mono text-[0.7rem] shrink-0">{item.phase}</span>
+                <span className="font-mono text-[0.7rem] shrink-0">{item.status}</span>
               </div>
             );
           })}

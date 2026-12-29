@@ -117,8 +117,7 @@ export function FamiliesSection() {
             </AnimatePresence>
 
             <p className="mt-4 text-[0.8rem] text-text-subtle">
-              Fictional names used for layout demonstration. Live guardian access controls arrive in
-              Phases 2 and 4.
+              Fictional records shown for preview. Authenticated workspaces enforce explicit guardian links and adult-student consent.
             </p>
           </div>
         </div>
@@ -133,7 +132,7 @@ export function FamiliesSection() {
           </h2>
           <p className="mt-5 text-[1.03rem] text-text-muted leading-[1.68] max-w-[50ch]">
             A student record should never require chasing screenshots across chat groups. Parent
-            and guardian access is designed as a core Version 1 role—giving families one calm,
+            and guardian access is built in as a core role—giving families one calm,
             explicitly linked view of attendance, marks, assignments, schedules, and official
             institution notices.
           </p>

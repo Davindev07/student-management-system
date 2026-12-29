@@ -40,7 +40,7 @@ const OPERATIONS_STEPS = [
     title: "Examination ledger",
     actor: "Academic office",
     summary: "Marks sit beside credit or subject structure so term transcripts reconcile cleanly without spreadsheets.",
-    detail: "Planned with explicit draft, approved, and published states.",
+    detail: "Supports explicit draft, approved, and published states.",
     icon: FileSpreadsheet
   },
   {
@@ -56,7 +56,7 @@ const OPERATIONS_STEPS = [
     title: "Guardian digest",
     actor: "Parent / Guardian",
     summary: "Families receive calm, verified summaries scoped strictly to their linked children.",
-    detail: "Designed as a core Version 1 pillar, not an afterthought or external add-on.",
+    detail: "Built directly into the core platform, not bolted on as an external add-on.",
     icon: BellRing
   }
 ];
@@ -80,16 +80,12 @@ export function OperationsSection() {
               id="operations-heading"
               className="font-display text-[clamp(2rem,4vw,3rem)] font-medium leading-[1.08] tracking-[-0.025em] text-[var(--text-inverted)]"
             >
-              How daily academic work moves without getting lost
+              From classroom to clarity.
             </h2>
             <p className="mt-4 text-[1.03rem] text-[var(--text-inverted-muted)] leading-[1.68]">
-              Select any stage below to trace how records travel from classroom entry to verified
-              family visibility. These workflow modules are planned across Phases 2 through 4.
+              Explore how attendance, assessments and academic updates flow securely across your institution.
             </p>
           </div>
-          <span className="text-[0.8125rem] text-[var(--text-inverted-muted)] border border-white/20 rounded-[var(--radius-pill)] px-3 py-1 self-start lg:self-auto whitespace-nowrap">
-            Planned architecture · Phases 2–4
-          </span>
         </div>
 
         <div className="grid lg:grid-cols-12 gap-8 items-start">

@@ -13,7 +13,7 @@ const ROLE_PREVIEW_ROWS: Record<
     context: "Institution registry · Single-campus setup",
     rows: [
       { label: "Institution mode", value: "Configurable", note: "School or college schema" },
-      { label: "User directory", value: "6 roles planned", note: "Deny-by-default permissions" },
+      { label: "User directory", value: "6 active roles", note: "Deny-by-default permissions" },
       { label: "Guardian linking", value: "Explicit opt-in", note: "Verified family-to-student map" }
     ]
   },
@@ -81,8 +81,8 @@ export function WorkspacesSection() {
           </h2>
           <p className="mt-4 text-[1.03rem] text-text-muted leading-[1.68]">
             Every role works on the same academic records—scoped deliberately to the information
-            and actions that belong to their job. Switch roles below to inspect the planned
-            workspace design.
+            and actions that belong to their job. Switch roles below to explore how each
+            workspace is tailored.
           </p>
         </div>
 
@@ -116,7 +116,7 @@ export function WorkspacesSection() {
                 <div>
                   <StatusBadge tone={role === "parent" ? "secondary" : "accent"}>
                     <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-                    Illustrative role preview
+                    Sample role preview
                   </StatusBadge>
                   <h3 className="font-display text-[1.65rem] font-medium mt-4 leading-tight">
                     {definition.label}
