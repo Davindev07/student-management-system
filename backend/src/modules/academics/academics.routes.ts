@@ -291,7 +291,7 @@ export function createAcademicsRouter(): Router {
         const updated = await AcademicGroupModel.findOneAndUpdate(
           { _id: getParamId(req.params.id), institutionId: req.auth!.institutionId },
           { $set: { status: "archived" } },
-          { new: true }
+          { returnDocument: "after" }
         ).lean();
         if (!updated) {
           next(new AppError(404, "GROUP_NOT_FOUND", "Academic group not found."));

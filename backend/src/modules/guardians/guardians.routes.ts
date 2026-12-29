@@ -175,7 +175,7 @@ export function createGuardiansRouter(): Router {
         const updated = await GuardianLinkModel.findOneAndUpdate(
           { _id: getParamId(req.params.id), institutionId: auth.institutionId },
           { $set: { consentStatus: req.body.consentStatus } },
-          { new: true }
+          { returnDocument: "after" }
         ).lean();
         if (!updated) {
           next(new AppError(404, "LINK_NOT_FOUND", "Guardian link not found."));
@@ -208,7 +208,7 @@ export function createGuardiansRouter(): Router {
         const updated = await GuardianLinkModel.findOneAndUpdate(
           { _id: getParamId(req.params.id), institutionId: auth.institutionId },
           { $set: { status: "revoked", consentStatus: "revoked", revokedAt: new Date() } },
-          { new: true }
+          { returnDocument: "after" }
         ).lean();
         if (!updated) {
           next(new AppError(404, "LINK_NOT_FOUND", "Guardian link not found."));

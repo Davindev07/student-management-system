@@ -220,7 +220,7 @@ export function createAssessmentsRouter(): Router {
         const updated = await AssessmentModel.findOneAndUpdate(
           { _id: assessment._id, status: { $in: ["draft", "returned"] } },
           { $set: { marks: body.marks } },
-          { new: true }
+          { returnDocument: "after" }
         ).lean();
 
         if (!updated) {
@@ -314,7 +314,7 @@ export function createAssessmentsRouter(): Router {
               ...(nextStatus === "published" ? { publishedAt: new Date() } : {})
             }
           },
-          { new: true }
+          { returnDocument: "after" }
         ).lean();
 
         if (!updated) {
@@ -417,7 +417,7 @@ export function createAssessmentsRouter(): Router {
               }
             }
           },
-          { new: true }
+          { returnDocument: "after" }
         ).lean();
 
         void recordAuditEvent({

@@ -1,75 +1,111 @@
 import mongoose from "mongoose";
+import { z } from "zod";
 import { InstitutionModel, UserModel } from "../src/modules/core/models.js";
 import { hashPassword } from "../src/utilities/crypto.js";
 
 /**
- * Safe, explicit local-only first-administrator initialization script.
- * Refuses to execute unless ALLOW_LOCAL_BOOTSTRAP=true AND the URI points to
- * loopback MongoDB (127.0.0.1 / localhost). Never runs automatically.
+ * Owner-operated one-time first-administrator provisioning script (Option B — Clean Launch).
  *
- * Usage (local dev only):
- *   ALLOW_LOCAL_BOOTSTRAP=true \
- *   BOOTSTRAP_DB_URI="mongodb://127.0.0.1:27017/scholia_dev" \
- *   BOOTSTRAP_ADMIN_EMAIL="admin@local.edu" \
- *   BOOTSTRAP_ADMIN_PASSWORD="<10+ char password>" \
- *   npx tsx scripts/bootstrap-admin.ts
+ * Security invariants:
+ * - NO default password, NO hardcoded credentials, NO public HTTP bootstrap endpoint.
+ * - Creates ZERO fake/demo student records in the production institution.
+ * - Refuses non-loopback MongoDB URIs unless --allow-remote-bootstrap is passed explicitly.
+ * - Refuses to create a second bootstrap admin if an administrator already exists for the institution.
+ * - Hashes the password with OWASP scrypt(65536, 8, 2) and never logs secret values.
  */
-async function main(): Promise<void> {
-  if (process.env.ALLOW_LOCAL_BOOTSTRAP !== "true") {
-    throw new Error("Refusing to run: set ALLOW_LOCAL_BOOTSTRAP=true for explicit local initialization.");
+const inputSchema = z.object({
+  MONGODB_URI: z.string().min(1),
+  INSTITUTION_NAME: z.string().trim().min(2).max(160),
+  INSTITUTION_CODE: z.string().trim().min(2).max(32).transform((v) => v.toUpperCase()),
+  INSTITUTION_TYPE: z.enum(["school", "college"]),
+  INSTITUTION_TIMEZONE: z.string().trim().min(2).max(64).default("Asia/Kolkata"),
+  BOOTSTRAP_ADMIN_EMAIL: z.string().trim().email().max(160).transform((v) => v.toLowerCase()),
+  BOOTSTRAP_ADMIN_FULL_NAME: z.string().trim().min(2).max(120),
+  BOOTSTRAP_ADMIN_PASSWORD: z.string().min(12, "Bootstrap admin password must be at least 12 characters.").max(128)
+});
+
+async function run(): Promise<void> {
+  const allowRemote = process.argv.includes("--allow-remote-bootstrap");
+  const parsed = inputSchema.safeParse(process.env);
+  if (!parsed.success) {
+    const fields = parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ");
+    throw new Error(`Invalid bootstrap configuration: ${fields}`);
   }
 
-  const uri = process.env.BOOTSTRAP_DB_URI || "";
-  if (!uri.startsWith("mongodb://127.0.0.1:") && !uri.startsWith("mongodb://localhost:")) {
-    throw new Error("Safety stop: BOOTSTRAP_DB_URI must point to loopback MongoDB only.");
+  const cfg = parsed.data;
+  const isLoopback =
+    cfg.MONGODB_URI.startsWith("mongodb://127.0.0.1:") ||
+    cfg.MONGODB_URI.startsWith("mongodb://localhost:");
+  if (!isLoopback && !allowRemote) {
+    throw new Error(
+      "Safety stop: refusing non-loopback MONGODB_URI without explicit --allow-remote-bootstrap flag."
+    );
   }
 
-  const email = (process.env.BOOTSTRAP_ADMIN_EMAIL || "").trim().toLowerCase();
-  const password = process.env.BOOTSTRAP_ADMIN_PASSWORD || "";
-  const fullName = (process.env.BOOTSTRAP_ADMIN_NAME || "Institution Administrator").trim();
-  const instName = (process.env.BOOTSTRAP_INSTITUTION_NAME || "Scholia Demo Institution").trim();
-  const instType = process.env.BOOTSTRAP_INSTITUTION_TYPE === "college" ? "college" : "school";
-
-  if (!email || password.length < 10) {
-    throw new Error("Provide BOOTSTRAP_ADMIN_EMAIL and a BOOTSTRAP_ADMIN_PASSWORD of at least 10 characters.");
-  }
-
-  await mongoose.connect(uri);
+  await mongoose.connect(cfg.MONGODB_URI);
   try {
-    let institution = await InstitutionModel.findOne({ code: "DEFAULT" });
+    let institution = await InstitutionModel.findOne({ code: cfg.INSTITUTION_CODE }).lean();
     if (!institution) {
-      institution = await InstitutionModel.create({
-        name: instName,
-        code: "DEFAULT",
-        type: instType,
-        requireAdultGuardianConsent: true
+      const created = await InstitutionModel.create({
+        name: cfg.INSTITUTION_NAME,
+        code: cfg.INSTITUTION_CODE,
+        type: cfg.INSTITUTION_TYPE,
+        timezone: cfg.INSTITUTION_TIMEZONE,
+        requireAdultGuardianConsent: true,
+        status: "active"
       });
+      institution = created.toObject();
     }
 
-    const existingAdmin = await UserModel.findOne({ institutionId: institution._id, email });
-    if (existingAdmin) {
-      console.log("Administrator account already exists for this email. No changes made.");
-      return;
-    }
-
-    const passwordHash = await hashPassword(password);
-    await UserModel.create({
+    const existingAdmin = await UserModel.findOne({
       institutionId: institution._id,
-      email,
-      fullName,
+      roles: "administrator"
+    }).lean();
+    if (existingAdmin) {
+      throw new Error(
+        `Bootstrap aborted: an administrator account already exists for institution "${cfg.INSTITUTION_CODE}".`
+      );
+    }
+
+    const passwordHash = await hashPassword(cfg.BOOTSTRAP_ADMIN_PASSWORD);
+    const admin = await UserModel.create({
+      institutionId: institution._id,
+      email: cfg.BOOTSTRAP_ADMIN_EMAIL,
+      fullName: cfg.BOOTSTRAP_ADMIN_FULL_NAME,
       passwordHash,
       roles: ["administrator"],
       status: "active",
       mustChangePassword: false
     });
 
-    console.log(`Initialized administrator (${email}) for ${institution.name} (${institution.type}).`);
+    console.log(
+      JSON.stringify(
+        {
+          status: "BOOTSTRAPPED",
+          institution: {
+            name: institution.name,
+            code: institution.code,
+            type: institution.type
+          },
+          administrator: {
+            id: String(admin._id),
+            email: admin.email,
+            roles: admin.roles
+          },
+          fakeRecordsCreated: 0,
+          nextStep:
+            "Sign in immediately over HTTPS, complete mandatory TOTP MFA enrollment, and store the 8 one-time recovery codes offline."
+        },
+        null,
+        2
+      )
+    );
   } finally {
     await mongoose.disconnect();
   }
 }
 
-main().catch((err) => {
-  console.error(err.message);
+run().catch((err) => {
+  console.error("Bootstrap failed:", err instanceof Error ? err.message : err);
   process.exit(1);
 });

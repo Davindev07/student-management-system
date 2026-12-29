@@ -2,7 +2,6 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter } from "react-router-dom";
-import { MotionConfig } from "motion/react";
 import App from "./app/App";
 import { ThemeProvider } from "./context/ThemeContext";
 import { AuthProvider } from "./context/AuthContext";
@@ -23,21 +22,19 @@ const queryClient = new QueryClient({
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <ErrorBoundary>
-      <MotionConfig reducedMotion="user">
-        <QueryClientProvider client={queryClient}>
-          <ThemeProvider>
-            <PreferencesProvider>
-              <AuthProvider>
-                <ToastProvider>
-                  <BrowserRouter>
-                    <App />
-                  </BrowserRouter>
-                </ToastProvider>
-              </AuthProvider>
-            </PreferencesProvider>
-          </ThemeProvider>
-        </QueryClientProvider>
-      </MotionConfig>
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider>
+          <PreferencesProvider>
+            <AuthProvider>
+              <ToastProvider>
+                <BrowserRouter>
+                  <App />
+                </BrowserRouter>
+              </ToastProvider>
+            </AuthProvider>
+          </PreferencesProvider>
+        </ThemeProvider>
+      </QueryClientProvider>
     </ErrorBoundary>
   </React.StrictMode>
 );

@@ -321,7 +321,7 @@ export function createAttendanceRouter(): Router {
               ...(body.status ? { status: body.status } : {})
             }
           },
-          { new: true }
+          { returnDocument: "after" }
         ).lean();
 
         void recordAuditEvent({

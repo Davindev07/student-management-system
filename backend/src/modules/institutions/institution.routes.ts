@@ -70,7 +70,7 @@ export function createInstitutionRouter(): Router {
         const updated = await InstitutionModel.findByIdAndUpdate(
           auth.institutionId,
           { $set: payload },
-          { new: true, runValidators: true }
+          { returnDocument: "after", runValidators: true }
         ).lean();
 
         if (!updated) {

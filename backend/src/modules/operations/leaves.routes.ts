@@ -163,7 +163,7 @@ export function createLeavesRouter(): Router {
               ...(comment ? { reviewerComment: comment } : {})
             }
           },
-          { new: true }
+          { returnDocument: "after" }
         ).lean();
 
         if (!updated) {

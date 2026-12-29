@@ -45,6 +45,9 @@ export function createApp(options: CreateAppOptions): Express {
   const isProduction = Boolean(options.isProduction ?? process.env.NODE_ENV === "production");
 
   app.disable("x-powered-by");
+  if (isProduction) {
+    app.set("trust proxy", 1);
+  }
   app.use(helmet());
   app.use(
     cors(
@@ -72,7 +75,7 @@ export function createApp(options: CreateAppOptions): Express {
     res.json({
       service: "scholia-academic-os-api",
       status: "ok",
-      phase: "4-complete-product"
+      phase: "5-release-ready"
     });
   });
 
@@ -80,8 +83,13 @@ export function createApp(options: CreateAppOptions): Express {
     res.json({ status: "healthy" });
   });
 
-  // Phase 2 Versioned Authenticated API (/api/v1)
+  // Versioned Authenticated API (/api/v1) — never cached by shared proxies or browsers
   if (options.enableV1Routes !== false) {
+    app.use("/api/v1", (_req, res, next) => {
+      res.setHeader("Cache-Control", "no-store");
+      res.setHeader("Pragma", "no-cache");
+      next();
+    });
     const csrfGuard = createCsrfGuard(options.allowedOrigin);
     app.use("/api/v1", csrfGuard);
     app.use("/api/v1/auth", createAuthRouter({ isProduction, enableRateLimit: options.enableRateLimit, csrfGuard }));

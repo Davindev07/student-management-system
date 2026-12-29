@@ -285,7 +285,7 @@ export function createStudentsV1Router(): Router {
         const updated = await StudentProfileModel.findOneAndUpdate(
           { _id: getParamId(req.params.id), institutionId: auth.institutionId },
           { $set: req.body },
-          { new: true, runValidators: true }
+          { returnDocument: "after", runValidators: true }
         ).lean();
         if (!updated) {
           next(new AppError(404, "STUDENT_NOT_FOUND", "Student record not found."));

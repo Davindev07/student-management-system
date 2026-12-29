@@ -49,7 +49,7 @@ export const mongooseStudentRepository: StudentRepository = {
     const updated = await StudentModel.findByIdAndUpdate(
       id,
       { $set: input },
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     ).lean<RawStudentDoc | null>();
     return updated ? toStudentRecord(updated) : null;
   },

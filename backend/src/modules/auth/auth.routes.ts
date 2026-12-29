@@ -141,7 +141,7 @@ export function createAuthRouter(options: {
               },
               ...(mfa.secretCiphertext ? {} : { $unset: { secretBase32: "" } })
             },
-            { new: true }
+            { returnDocument: "after" }
           ).lean();
           if (replayGuard) {
             mfaAccepted = true;
@@ -462,7 +462,7 @@ export function createAuthRouter(options: {
         const resetRecord = await PasswordResetTokenModel.findOneAndUpdate(
           { tokenHash, usedAt: { $exists: false }, expiresAt: { $gt: new Date() } },
           { $set: { usedAt: new Date() } },
-          { new: true }
+          { returnDocument: "after" }
         ).lean();
 
         if (!resetRecord) {
@@ -552,7 +552,7 @@ export function createAuthRouter(options: {
             },
             $unset: { secretBase32: "", lastUsedStep: "" }
           },
-          { upsert: true, new: true }
+          { upsert: true, returnDocument: "after" }
         );
         res.json({
           secret: secretBase32,

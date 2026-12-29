@@ -9,17 +9,35 @@ import {
   updateMockStudent
 } from "./mockStore";
 
-const baseURL = import.meta.env.VITE_API_URL || "http://localhost:5000/api/students";
+const LEGACY_PROD_HOST = "student-management-system-ashy-rho.vercel.app";
+
+function resolveLegacyBaseUrl(): string {
+  const configured = import.meta.env.VITE_API_URL?.trim();
+  if (!configured) {
+    return "http://localhost:5000/api/students";
+  }
+  // Hard guard: NEVER let Preview or upgraded builds call the legacy unauthenticated production API
+  if (configured.includes(LEGACY_PROD_HOST)) {
+    return "";
+  }
+  return configured;
+}
+
+const baseURL = resolveLegacyBaseUrl();
 
 const SAMPLE_MODE_KEY = "scholia-sample-mode";
 
 const client = axios.create({
-  baseURL,
+  baseURL: baseURL || "/api/disabled-legacy-students",
   timeout: 6000
 });
 
 export function isSampleModeEnabled(): boolean {
   if (import.meta.env.VITE_USE_MOCK_API === "true") return true;
+  // Legacy /app & /students views stay isolated in synthetic sample mode on Vercel hosts
+  if (typeof window !== "undefined" && window.location.hostname.endsWith(".vercel.app")) {
+    return true;
+  }
   try {
     return window.localStorage.getItem(SAMPLE_MODE_KEY) === "true";
   } catch {

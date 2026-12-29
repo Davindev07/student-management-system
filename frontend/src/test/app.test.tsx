@@ -62,7 +62,9 @@ describe("Scholia frontend & Phase 4 product suite", () => {
       })
     ).toBeInTheDocument();
 
-    expect(screen.getByText(/Riverbend Public School/i)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Riverbend Public School/i, {}, { timeout: 5000 })
+    ).toBeInTheDocument();
 
     const collegeTab = screen.getByRole("tab", { name: /College hierarchy/i });
     fireEvent.click(collegeTab);

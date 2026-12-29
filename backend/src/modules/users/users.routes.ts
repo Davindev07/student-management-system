@@ -201,7 +201,7 @@ export function createUsersRouter(): Router {
         const updated = await UserModel.findByIdAndUpdate(
           targetId,
           { $set: updatePayload },
-          { new: true, runValidators: true }
+          { returnDocument: "after", runValidators: true }
         ).lean();
 
         // Revoke active sessions immediately on deactivation or role change

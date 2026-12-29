@@ -175,6 +175,54 @@
         transform: translateY(0);
       }
     }
+
+    .hero-parallax-sheet {
+      animation: scholia-hero-sheet linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 700px;
+    }
+
+    @keyframes scholia-hero-sheet {
+      from {
+        transform: translateY(0);
+      }
+      to {
+        transform: translateY(34px);
+      }
+    }
+
+    .hero-parallax-note {
+      animation: scholia-hero-note linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 700px;
+    }
+
+    @keyframes scholia-hero-note {
+      from {
+        transform: translateY(0);
+      }
+      to {
+        transform: translateY(-20px);
+      }
+    }
+  }
+}
+
+/* Zero-JS initial hero entrance (keeps TBT near 0 ms while preserving editorial poise) */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-enter {
+    animation: scholia-hero-enter 0.42s cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+
+  @keyframes scholia-hero-enter {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 }
 

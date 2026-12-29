@@ -214,7 +214,7 @@ export function createTimetableRouter(): Router {
               status
             }
           },
-          { new: true }
+          { returnDocument: "after" }
         ).lean();
         void recordAuditEvent({
           institutionId: auth.institutionId,
@@ -241,7 +241,7 @@ export function createTimetableRouter(): Router {
         const updated = await TimetableEntryModel.findOneAndUpdate(
           { _id: paramId(req.params.id), institutionId: req.auth!.institutionId },
           { $set: { status: "cancelled" } },
-          { new: true }
+          { returnDocument: "after" }
         ).lean();
         if (!updated) {
           next(new AppError(404, "TIMETABLE_NOT_FOUND", "Schedule entry not found."));

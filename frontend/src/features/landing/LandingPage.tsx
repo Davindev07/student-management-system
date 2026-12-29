@@ -1,6 +1,5 @@
-import { useRef } from "react";
+import { lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import {
   ArrowRight,
   BookOpenCheck,
@@ -14,10 +13,35 @@ import { BrandMark } from "../../components/ui/BrandMark";
 import { buttonClasses } from "../../components/ui/Button";
 import { StatusBadge } from "../../components/ui/Surface";
 import { LandingNavbar } from "./LandingNavbar";
-import { EcosystemSection } from "./EcosystemSection";
-import { WorkspacesSection } from "./WorkspacesSection";
-import { OperationsSection } from "./OperationsSection";
-import { FamiliesSection } from "./FamiliesSection";
+
+// Defer below-the-fold sections & Motion runtime so the hero paints with near-zero TBT
+const LazyMotionSections = lazy(async () => {
+  const [motionMod, eco, work, ops, fam] = await Promise.all([
+    import("motion/react"),
+    import("./EcosystemSection"),
+    import("./WorkspacesSection"),
+    import("./OperationsSection"),
+    import("./FamiliesSection")
+  ]);
+  const { MotionConfig } = motionMod;
+  const { EcosystemSection } = eco;
+  const { WorkspacesSection } = work;
+  const { OperationsSection } = ops;
+  const { FamiliesSection } = fam;
+
+  return {
+    default: function BelowFoldSections() {
+      return (
+        <MotionConfig reducedMotion="user">
+          <EcosystemSection />
+          <WorkspacesSection />
+          <OperationsSection />
+          <FamiliesSection />
+        </MotionConfig>
+      );
+    }
+  };
+});
 
 const AVAILABLE_NOW = [
   "Six role-specific dashboards backed by scoped server-side aggregations",
@@ -28,7 +52,7 @@ const AVAILABLE_NOW = [
   "OWASP scrypt hashing, encrypted TOTP MFA, and HttpOnly CSRF-protected sessions"
 ];
 
-const SCHEDULED_NEXT = [
+const PLATFORM_PRINCIPLES = [
   "Configurable institution hierarchies for both schools and colleges",
   "No paid email API required — in-app notices and admin-assisted reset tokens",
   "Text and validated link submissions — no third-party file bucket required",
@@ -36,17 +60,6 @@ const SCHEDULED_NEXT = [
 ];
 
 export function LandingPage() {
-  const heroRef = useRef<HTMLElement>(null);
-  const prefersReducedMotion = useReducedMotion();
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ["start start", "end start"]
-  });
-
-  // Subtle GPU-composited scroll parallax on the hero ledger artifact
-  const sheetY = useTransform(scrollYProgress, [0, 1], [0, prefersReducedMotion ? 0 : 42]);
-  const noteY = useTransform(scrollYProgress, [0, 1], [0, prefersReducedMotion ? 0 : -24]);
-
   return (
     <div className="min-h-screen flex flex-col bg-bg text-text">
       <a href="#main-content" className="skip-link visually-hidden">
@@ -56,19 +69,13 @@ export function LandingPage() {
       <LandingNavbar />
 
       <main id="main-content" className="flex-1">
-        {/* Section 1 — Editorial Hero */}
+        {/* Section 1 — Editorial Hero (zero-JS entrance & CSS Scroll-Driven parallax) */}
         <section
-          ref={heroRef}
           aria-labelledby="hero-heading"
           className="relative overflow-x-clip py-14 sm:py-22 lg:py-26"
         >
           <div className="mx-auto max-w-[var(--container-max)] px-5 sm:px-8 grid lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-            <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: [0.23, 1, 0.32, 1] }}
-              className="lg:col-span-7"
-            >
+            <div className="lg:col-span-7 hero-enter">
               <h1
                 id="hero-heading"
                 className="font-display text-[clamp(2.55rem,5.4vw,4.35rem)] font-medium leading-[1.04] tracking-[-0.03em] text-text max-w-[16ch]"
@@ -100,14 +107,11 @@ export function LandingPage() {
                 <span className="hidden sm:inline" aria-hidden="true">·</span>
                 <span>Isolated demo uses fictional data only</span>
               </p>
-            </motion.div>
+            </div>
 
             {/* Original tactile academic artifact composition */}
             <div className="lg:col-span-5 relative pt-2 lg:pt-0">
-              <motion.div
-                style={{ y: sheetY }}
-                className="rounded-[var(--radius-xl)] border border-border bg-surface p-5 sm:p-6 shadow-[var(--shadow-lg)]"
-              >
+              <div className="hero-parallax-sheet rounded-[var(--radius-xl)] border border-border bg-surface p-5 sm:p-6 shadow-[var(--shadow-lg)]">
                 <div className="flex items-center justify-between gap-3 pb-4 border-b border-border-subtle">
                   <div>
                     <p className="text-[0.82rem] text-text-muted">Academic record snapshot</p>
@@ -148,39 +152,31 @@ export function LandingPage() {
                     <Users className="w-3.5 h-3.5 text-secondary-text" aria-hidden="true" />6 v1 roles
                   </span>
                 </div>
-              </motion.div>
+              </div>
 
               {/* Secondary floating parchment note */}
-              <motion.div
-                style={{ y: noteY }}
+              <div
                 aria-hidden="true"
-                className="hidden sm:flex items-center gap-3 mt-4 ml-auto max-w-[290px] rounded-[var(--radius-lg)] border border-border bg-surface-alt px-4 py-3 shadow-[var(--shadow-md)]"
+                className="hero-parallax-note hidden sm:flex items-center gap-3 mt-4 ml-auto max-w-[290px] rounded-[var(--radius-lg)] border border-border bg-surface-alt px-4 py-3 shadow-[var(--shadow-md)]"
               >
                 <span className="w-8 h-8 rounded-[var(--radius-sm)] bg-secondary-soft text-secondary-text inline-flex items-center justify-center shrink-0">
                   <BookOpenCheck className="w-4 h-4" />
                 </span>
                 <div className="text-[0.8rem] leading-snug">
-                  <p className="font-medium text-text">Existing CRUD preserved</p>
-                  <p className="text-text-muted">Student records flow intact</p>
+                  <p className="font-medium text-text">Clean architecture</p>
+                  <p className="text-text-muted">Role-scoped by default</p>
                 </div>
-              </motion.div>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Section 2 — One Academic Ecosystem (Sticky School / College Explorer) */}
-        <EcosystemSection />
+        {/* Sections 2–5 — Lazy-loaded storytelling bands + MotionConfig */}
+        <Suspense fallback={<div className="min-h-[1600px]" aria-hidden="true" />}>
+          <LazyMotionSections />
+        </Suspense>
 
-        {/* Section 3 — Connected Academic Workspaces (6 Roles) */}
-        <WorkspacesSection />
-
-        {/* Section 4 — Academic Operations in Action (Forest Green Editorial Band) */}
-        <OperationsSection />
-
-        {/* Section 5 — Families & Education (Parent v1 Spotlight) */}
-        <FamiliesSection />
-
-        {/* Section 6 — Honest Delivery Status */}
+        {/* Section 6 — Platform Architecture & Principles */}
         <section
           aria-labelledby="status-heading"
           className="py-20 sm:py-24 border-b border-border-subtle"
@@ -226,7 +222,7 @@ export function LandingPage() {
                   Built without hidden costs
                 </h3>
                 <ul className="mt-4 space-y-3 list-none p-0 m-0">
-                  {SCHEDULED_NEXT.map((item) => (
+                  {PLATFORM_PRINCIPLES.map((item) => (
                     <li key={item} className="flex items-start gap-2.5 text-[0.9375rem] text-text-muted">
                       <Clock className="w-4 h-4 text-bronze-text shrink-0 mt-1" aria-hidden="true" />
                       <span>{item}</span>

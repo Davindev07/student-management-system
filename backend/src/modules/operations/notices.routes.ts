@@ -152,7 +152,7 @@ export function createNoticesRouter(): Router {
       const updated = await NoticeModel.findOneAndUpdate(
         filter,
         { $addToSet: { readByUserIds: auth.userId } },
-        { new: true }
+        { returnDocument: "after" }
       ).lean();
       if (!updated) {
         next(new AppError(404, "NOTICE_NOT_FOUND", "Notice not found."));
@@ -213,7 +213,7 @@ export function createNoticesRouter(): Router {
             ...(Object.keys($set).length ? { $set } : {}),
             ...(Object.keys($unset).length ? { $unset } : {})
           },
-          { new: true }
+          { returnDocument: "after" }
         ).lean();
         void recordAuditEvent({
           institutionId: auth.institutionId,

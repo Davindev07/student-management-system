@@ -122,7 +122,7 @@ export function createAssignmentsRouter(): Router {
         const updated = await AssignmentModel.findOneAndUpdate(
           { _id: existing._id, institutionId: auth.institutionId },
           { $set: req.body },
-          { new: true }
+          { returnDocument: "after" }
         ).lean();
         res.json(updated);
       } catch (err) {
@@ -201,7 +201,7 @@ export function createAssignmentsRouter(): Router {
               status: "submitted"
             }
           },
-          { upsert: true, new: true }
+          { upsert: true, returnDocument: "after" }
         ).lean();
 
         res.status(201).json(saved);
@@ -254,7 +254,7 @@ export function createAssignmentsRouter(): Router {
               reviewedByUserId: auth.userId
             }
           },
-          { new: true }
+          { returnDocument: "after" }
         ).lean();
 
         res.json(updated);
