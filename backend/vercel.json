@@ -3,6 +3,7 @@
   "framework": null,
   "installCommand": "npm install --include=dev",
   "buildCommand": "npm run vercel-build",
+  "outputDirectory": "public",
   "functions": {
     "api/index.js": {
       "includeFiles": "dist/**"

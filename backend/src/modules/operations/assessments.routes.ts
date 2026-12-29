@@ -138,7 +138,7 @@ export function createAssessmentsRouter(): Router {
         marks: []
       });
 
-      void recordAuditEvent({
+      await recordAuditEvent({
         institutionId: auth.institutionId,
         actorUserId: auth.userId,
         actorRoles: auth.roles,
@@ -228,7 +228,7 @@ export function createAssessmentsRouter(): Router {
           return;
         }
 
-        void recordAuditEvent({
+        await recordAuditEvent({
           institutionId: auth.institutionId,
           actorUserId: auth.userId,
           actorRoles: auth.roles,
@@ -328,7 +328,7 @@ export function createAssessmentsRouter(): Router {
           return;
         }
 
-        void recordAuditEvent({
+        await recordAuditEvent({
           institutionId: auth.institutionId,
           actorUserId: auth.userId,
           actorRoles: auth.roles,
@@ -420,7 +420,7 @@ export function createAssessmentsRouter(): Router {
           { returnDocument: "after" }
         ).lean();
 
-        void recordAuditEvent({
+        await recordAuditEvent({
           institutionId: auth.institutionId,
           actorUserId: auth.userId,
           actorRoles: auth.roles,
