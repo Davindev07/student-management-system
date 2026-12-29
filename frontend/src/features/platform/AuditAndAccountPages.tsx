@@ -1,13 +1,17 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import QRCode from "qrcode";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowRight, Laptop, ShieldCheck, Volume2 } from "lucide-react";
 import { apiV1 } from "../../lib/v1Api";
 import { useAuth } from "../../context/AuthContext";
-import { usePreferences } from "../../context/PreferencesContext";
-import { Button } from "../../components/ui/Button";
-import { Field, Input } from "../../components/ui/FormControls";
+import { usePreferences, type ReducedMotionPref, type TableDensity } from "../../context/PreferencesContext";
+import { useTheme, type ThemeMode } from "../../context/ThemeContext";
+import { Button, buttonClasses } from "../../components/ui/Button";
+import { Field, Input, Select } from "../../components/ui/FormControls";
 import { Card, CardContent, CardHeader, StatusBadge } from "../../components/ui/Surface";
 import { EmptyState, Skeleton } from "../../components/ui/Feedback";
+import { Tabs } from "../../components/ui/Tabs";
 import { useToast } from "../../components/ui/Toast";
 
 interface AuditEvent {
@@ -19,6 +23,16 @@ interface AuditEvent {
   actorRoles: string[];
   createdAt: string;
 }
+
+interface ActiveSession {
+  id: string;
+  userAgent: string;
+  createdAt: string;
+  expiresAt: string;
+  isCurrent: boolean;
+}
+
+type SettingsTab = "profile" | "appearance" | "security" | "sessions" | "privacy";
 
 export function AuditPage() {
   const query = useQuery({
@@ -116,9 +130,25 @@ function LocalQrCode({ value }: { value: string }) {
 }
 
 export function AccountPage() {
-  const { user, logout, refreshSession } = useAuth();
-  const { soundEnabled, setSoundEnabled, playCue } = usePreferences();
+  const { user, institution, logout, refreshSession } = useAuth();
+  const { preference, setTheme } = useTheme();
+  const {
+    soundEnabled,
+    setSoundEnabled,
+    soundVolume,
+    setSoundVolume,
+    reducedMotion,
+    setReducedMotion,
+    tableDensity,
+    setTableDensity,
+    playCue
+  } = usePreferences();
   const { notify } = useToast();
+  const queryClient = useQueryClient();
+
+  const [tab, setTab] = useState<SettingsTab>(() =>
+    user?.mfaEnrollmentRequired ? "security" : "security"
+  );
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [mfaReauthPassword, setMfaReauthPassword] = useState("");
@@ -130,6 +160,12 @@ export function AccountPage() {
     queryKey: ["v1", "mfa", "status"],
     queryFn: () =>
       apiV1<{ enabled: boolean; mandatory?: boolean; enrollmentRequired?: boolean }>("/auth/mfa/status")
+  });
+
+  const sessionsQuery = useQuery({
+    queryKey: ["v1", "auth", "sessions"],
+    queryFn: () => apiV1<{ data: ActiveSession[] }>("/auth/sessions"),
+    enabled: tab === "sessions"
   });
 
   const startMfa = useMutation({
@@ -157,7 +193,7 @@ export function AccountPage() {
       setRecoveryCodes(res.recoveryCodes);
       void mfaStatus.refetch();
       void refreshSession();
-      playCue("confirm");
+      playCue("confirm", { sensitive: true });
       notify("Two-factor authentication enabled. Other active sessions were revoked.", "success");
     },
     onError: (err: Error) => notify(err.message, "error")
@@ -173,7 +209,6 @@ export function AccountPage() {
       setMfaReauthPassword("");
       setRecoveryCodes(null);
       void mfaStatus.refetch();
-      playCue("notice");
       notify("Two-factor authentication disabled.", "info");
     },
     onError: (err: Error) => notify(err.message, "error")
@@ -189,8 +224,30 @@ export function AccountPage() {
       setCurrentPassword("");
       setNewPassword("");
       void refreshSession();
-      playCue("confirm");
       notify("Password updated and other active sessions revoked.", "success");
+    },
+    onError: (err: Error) => notify(err.message, "error")
+  });
+
+  const revokeSession = useMutation({
+    mutationFn: (id: string) =>
+      apiV1<{ revoked: boolean; revokedCurrent: boolean }>(`/auth/sessions/${id}`, { method: "DELETE" }),
+    onSuccess: (res) => {
+      void queryClient.invalidateQueries({ queryKey: ["v1", "auth", "sessions"] });
+      if (res.revokedCurrent) {
+        void logout();
+      } else {
+        notify("Session revoked.", "info");
+      }
+    },
+    onError: (err: Error) => notify(err.message, "error")
+  });
+
+  const revokeOthers = useMutation({
+    mutationFn: () => apiV1<{ revokedCount: number }>("/auth/sessions/revoke-others", { method: "POST" }),
+    onSuccess: (res) => {
+      void queryClient.invalidateQueries({ queryKey: ["v1", "auth", "sessions"] });
+      notify(`Revoked ${res.revokedCount} other active session(s).`, "info");
     },
     onError: (err: Error) => notify(err.message, "error")
   });
@@ -205,13 +262,13 @@ export function AccountPage() {
   });
 
   return (
-    <div className="space-y-6 max-w-2xl">
+    <div className="space-y-6 max-w-3xl">
       <div>
         <h1 className="font-display text-[clamp(1.75rem,3vw,2.35rem)] font-medium tracking-[-0.025em]">
-          Account &amp; sessions
+          Account settings
         </h1>
         <p className="text-[0.95rem] text-text-muted mt-1">
-          Signed in as {user?.email} ({user?.roles.join(", ")}).
+          Manage your profile, appearance, optional sound feedback, MFA, active sessions, and privacy options.
         </p>
       </div>
 
@@ -224,185 +281,372 @@ export function AccountPage() {
         </div>
       )}
 
-      <Card>
-        <CardHeader>
-          <h2 className="font-display text-[1.2rem] font-medium">Two-factor authentication (TOTP)</h2>
-          <StatusBadge tone={mfaStatus.data?.enabled ? "success" : "warning"}>
-            {mfaStatus.data?.enabled ? "Enabled" : "Not enabled"}
-          </StatusBadge>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <p className="text-[0.875rem] text-text-muted leading-relaxed">
-            Authenticator secrets are encrypted at rest with AES-256-GCM and protected against code replay. QR codes are generated locally in your browser.
-          </p>
+      <Tabs<SettingsTab>
+        ariaLabel="Account settings categories"
+        value={tab}
+        onChange={setTab}
+        options={[
+          { id: "security", label: "Security & MFA", shortLabel: "MFA" },
+          { id: "sessions", label: "Active sessions", shortLabel: "Sessions" },
+          { id: "appearance", label: "Appearance & sound", shortLabel: "Display" },
+          { id: "profile", label: "Profile" },
+          { id: "privacy", label: "Privacy & help", shortLabel: "Privacy" }
+        ]}
+      />
 
-          {recoveryCodes && (
-            <div className="rounded-[var(--radius-md)] border border-warning/40 bg-warning-soft p-4 space-y-2">
-              <p className="font-medium text-[0.9rem] text-warning m-0">
-                Save these one-time recovery codes now (shown once)
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 font-mono text-[0.8rem] text-text">
-                {recoveryCodes.map((c) => (
-                  <span key={c}>{c}</span>
-                ))}
-              </div>
+      {tab === "profile" && (
+        <Card>
+          <CardHeader>
+            <h2 className="font-display text-[1.2rem] font-medium">Identity summary</h2>
+          </CardHeader>
+          <CardContent className="space-y-3 text-[0.92rem]">
+            <div className="flex flex-wrap justify-between gap-2 py-2 border-b border-border-subtle">
+              <span className="text-text-muted">Full name</span>
+              <span className="font-medium text-text">{user?.fullName}</span>
             </div>
-          )}
+            <div className="flex flex-wrap justify-between gap-2 py-2 border-b border-border-subtle">
+              <span className="text-text-muted">Email</span>
+              <span className="font-mono text-[0.86rem] text-text">{user?.email}</span>
+            </div>
+            <div className="flex flex-wrap justify-between gap-2 py-2 border-b border-border-subtle">
+              <span className="text-text-muted">Institution</span>
+              <span className="text-text">{institution?.name ?? "—"}</span>
+            </div>
+            <div className="flex flex-wrap justify-between gap-2 py-2">
+              <span className="text-text-muted">Assigned roles</span>
+              <StatusBadge tone="accent">{user?.roles.join(", ")}</StatusBadge>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
-          {!mfaStatus.data?.enabled && !mfaSetup && (
-            <Button variant="outline" size="sm" onClick={() => startMfa.mutate()}>
-              Set up authenticator app
-            </Button>
-          )}
-
-          {mfaStatus.data?.enabled && !mfaSetup && (
-            <div className="space-y-3 pt-1">
-              <Field
-                label="Current password (required to rotate or disable MFA)"
-                htmlFor="mfa-reauth-pw"
+      {tab === "appearance" && (
+        <Card>
+          <CardHeader>
+            <h2 className="font-display text-[1.2rem] font-medium">Appearance, accessibility &amp; sound</h2>
+          </CardHeader>
+          <CardContent className="space-y-5">
+            <Field label="Theme mode" htmlFor="pref-theme">
+              <Select
+                id="pref-theme"
+                value={preference}
+                onChange={(e) => {
+                  setTheme(e.target.value as ThemeMode | "system");
+                  playCue("toggle");
+                }}
               >
-                <Input
-                  id="mfa-reauth-pw"
-                  type="password"
-                  autoComplete="current-password"
-                  value={mfaReauthPassword}
-                  onChange={(e) => setMfaReauthPassword(e.target.value)}
+                <option value="system">System default</option>
+                <option value="light">Light (Warm Ivory)</option>
+                <option value="dark">Dark (Evening Study)</option>
+              </Select>
+            </Field>
+
+            <Field label="Motion preference" htmlFor="pref-motion">
+              <Select
+                id="pref-motion"
+                value={reducedMotion}
+                onChange={(e) => setReducedMotion(e.target.value as ReducedMotionPref)}
+              >
+                <option value="system">Follow device setting</option>
+                <option value="reduce">Reduce motion</option>
+                <option value="no-preference">Allow subtle transitions</option>
+              </Select>
+            </Field>
+
+            <Field label="Table density" htmlFor="pref-density">
+              <Select
+                id="pref-density"
+                value={tableDensity}
+                onChange={(e) => setTableDensity(e.target.value as TableDensity)}
+              >
+                <option value="comfortable">Comfortable (default)</option>
+                <option value="compact">Compact (more rows visible)</option>
+              </Select>
+            </Field>
+
+            <div className="pt-4 border-t border-border-subtle space-y-4">
+              <label className="flex items-start gap-2.5 text-[0.9rem] text-text cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={soundEnabled}
+                  onChange={(e) => {
+                    setSoundEnabled(e.target.checked);
+                    if (e.target.checked) window.setTimeout(() => playCue("toggle"), 40);
+                  }}
+                  className="mt-1 accent-[var(--accent)]"
                 />
-              </Field>
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={!mfaReauthPassword || startMfa.isPending}
-                  onClick={() => startMfa.mutate()}
-                >
-                  Rotate authenticator
-                </Button>
-                {!mfaStatus.data?.mandatory && (
-                  <Button
-                    variant="danger"
-                    size="sm"
-                    disabled={!mfaReauthPassword || disableMfa.isPending}
-                    onClick={() => disableMfa.mutate()}
-                  >
-                    Disable MFA
+                <span>
+                  Enable subtle synthesized interface sounds (off by default; suppressed during
+                  sensitive account and MFA steps).
+                </span>
+              </label>
+
+              {soundEnabled && (
+                <div className="flex flex-wrap items-center gap-4">
+                  <div className="flex-1 min-w-[200px]">
+                    <label htmlFor="pref-volume" className="text-[0.84rem] font-medium text-text-muted block mb-1.5">
+                      Sound volume: {Math.round(soundVolume * 100)}%
+                    </label>
+                    <input
+                      id="pref-volume"
+                      type="range"
+                      min={0}
+                      max={1}
+                      step={0.05}
+                      value={soundVolume}
+                      onChange={(e) => setSoundVolume(Number(e.target.value))}
+                      className="w-full accent-[var(--accent)]"
+                    />
+                  </div>
+                  <Button variant="outline" size="sm" onClick={() => playCue("confirm")}>
+                    <Volume2 className="w-4 h-4" aria-hidden="true" />
+                    Test cue
                   </Button>
-                )}
-              </div>
-              {mfaStatus.data?.mandatory && (
-                <p className="text-[0.8rem] text-text-muted m-0">
-                  Administrator MFA policy is active — you may rotate to a new device, but disabling MFA is blocked.
-                </p>
+                </div>
               )}
             </div>
-          )}
+          </CardContent>
+        </Card>
+      )}
 
-          {mfaSetup && (
-            <div className="space-y-4">
-              <div className="flex flex-col sm:flex-row gap-4 items-start">
-                <LocalQrCode value={mfaSetup.otpauthUri} />
-                <div className="space-y-2 flex-1 min-w-0">
-                  <p className="text-[0.875rem] text-text-muted m-0">
-                    Scan this local QR code in your authenticator app, or enter the Base32 key manually:
+      {tab === "security" && (
+        <div className="space-y-6">
+          <Card>
+            <CardHeader>
+              <h2 className="font-display text-[1.2rem] font-medium">Two-factor authentication (TOTP)</h2>
+              <StatusBadge tone={mfaStatus.data?.enabled ? "success" : "warning"}>
+                {mfaStatus.data?.enabled ? "Enabled" : "Not enabled"}
+              </StatusBadge>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-[0.875rem] text-text-muted leading-relaxed">
+                Authenticator secrets are encrypted at rest with AES-256-GCM and protected against code replay. QR codes are generated locally in your browser.
+              </p>
+
+              {recoveryCodes && (
+                <div className="rounded-[var(--radius-md)] border border-warning/40 bg-warning-soft p-4 space-y-2">
+                  <p className="font-medium text-[0.9rem] text-warning m-0">
+                    Save these one-time recovery codes now (shown once)
                   </p>
-                  <code className="block break-all rounded-[var(--radius-md)] border border-border bg-bg p-3 font-mono text-[0.82rem]">
-                    {mfaSetup.secret}
-                  </code>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 font-mono text-[0.8rem] text-text">
+                    {recoveryCodes.map((c) => (
+                      <span key={c}>{c}</span>
+                    ))}
+                  </div>
                 </div>
-              </div>
-              <div className="flex flex-wrap gap-2 items-end">
-                <Field label="6-digit code" htmlFor="mfa-confirm-code">
-                  <Input
-                    id="mfa-confirm-code"
-                    inputMode="numeric"
-                    maxLength={6}
-                    value={mfaCode}
-                    onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, ""))}
-                    className="font-mono w-36"
-                    placeholder="123456"
-                  />
-                </Field>
-                <Button
-                  size="sm"
-                  disabled={mfaCode.length !== 6 || confirmMfa.isPending}
-                  onClick={() => confirmMfa.mutate()}
-                >
-                  Confirm MFA
+              )}
+
+              {!mfaStatus.data?.enabled && !mfaSetup && (
+                <Button variant="outline" size="sm" onClick={() => startMfa.mutate()}>
+                  Set up authenticator app
                 </Button>
-                <Button variant="ghost" size="sm" onClick={() => setMfaSetup(null)}>
-                  Cancel
-                </Button>
-              </div>
+              )}
+
+              {mfaStatus.data?.enabled && !mfaSetup && (
+                <div className="space-y-3 pt-1">
+                  <Field
+                    label="Current password (required to rotate or disable MFA)"
+                    htmlFor="mfa-reauth-pw"
+                  >
+                    <Input
+                      id="mfa-reauth-pw"
+                      type="password"
+                      autoComplete="current-password"
+                      value={mfaReauthPassword}
+                      onChange={(e) => setMfaReauthPassword(e.target.value)}
+                    />
+                  </Field>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={!mfaReauthPassword || startMfa.isPending}
+                      onClick={() => startMfa.mutate()}
+                    >
+                      Rotate authenticator
+                    </Button>
+                    {!mfaStatus.data?.mandatory && (
+                      <Button
+                        variant="danger"
+                        size="sm"
+                        disabled={!mfaReauthPassword || disableMfa.isPending}
+                        onClick={() => disableMfa.mutate()}
+                      >
+                        Disable MFA
+                      </Button>
+                    )}
+                  </div>
+                  {mfaStatus.data?.mandatory && (
+                    <p className="text-[0.8rem] text-text-muted m-0">
+                      Administrator MFA policy is active — you may rotate to a new device, but disabling MFA is blocked.
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {mfaSetup && (
+                <div className="space-y-4">
+                  <div className="flex flex-col sm:flex-row gap-4 items-start">
+                    <LocalQrCode value={mfaSetup.otpauthUri} />
+                    <div className="space-y-2 flex-1 min-w-0">
+                      <p className="text-[0.875rem] text-text-muted m-0">
+                        Scan this local QR code in your authenticator app, or enter the Base32 key manually:
+                      </p>
+                      <code className="block break-all rounded-[var(--radius-md)] border border-border bg-bg p-3 font-mono text-[0.82rem]">
+                        {mfaSetup.secret}
+                      </code>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2 items-end">
+                    <Field label="6-digit code" htmlFor="mfa-confirm-code">
+                      <Input
+                        id="mfa-confirm-code"
+                        inputMode="numeric"
+                        maxLength={6}
+                        value={mfaCode}
+                        onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, ""))}
+                        className="font-mono w-36"
+                        placeholder="123456"
+                      />
+                    </Field>
+                    <Button
+                      size="sm"
+                      disabled={mfaCode.length !== 6 || confirmMfa.isPending}
+                      onClick={() => confirmMfa.mutate()}
+                    >
+                      Confirm MFA
+                    </Button>
+                    <Button variant="ghost" size="sm" onClick={() => setMfaSetup(null)}>
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <h2 className="font-display text-[1.2rem] font-medium">Change password</h2>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <Field label="Current password" htmlFor="acc-cur-pw" required>
+                <Input
+                  id="acc-cur-pw"
+                  type="password"
+                  autoComplete="current-password"
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                />
+              </Field>
+              <Field label="New password" htmlFor="acc-new-pw" required hint="Minimum 10 characters.">
+                <Input
+                  id="acc-new-pw"
+                  type="password"
+                  autoComplete="new-password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                />
+              </Field>
+              <Button
+                disabled={!currentPassword || newPassword.length < 10 || changePassword.isPending}
+                onClick={() => changePassword.mutate()}
+              >
+                {changePassword.isPending ? "Updating..." : "Update password"}
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {tab === "sessions" && (
+        <Card>
+          <CardHeader>
+            <h2 className="font-display text-[1.2rem] font-medium">Active sessions</h2>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={revokeOthers.isPending}
+              onClick={() => revokeOthers.mutate()}
+            >
+              Sign out other sessions
+            </Button>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {sessionsQuery.isLoading ? (
+              <Skeleton className="h-32 w-full" />
+            ) : (sessionsQuery.data?.data.length ?? 0) === 0 ? (
+              <EmptyState title="No active sessions found" description="Sign in again to establish a new session." />
+            ) : (
+              <ul className="divide-y divide-border-subtle list-none p-0 m-0">
+                {sessionsQuery.data!.data.map((s) => (
+                  <li key={s.id} className="py-3.5 flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-start gap-3 min-w-0">
+                      <Laptop className="w-4 h-4 text-text-muted shrink-0 mt-1" aria-hidden="true" />
+                      <div className="min-w-0">
+                        <p className="text-[0.88rem] font-medium text-text truncate flex items-center gap-2 m-0">
+                          <span className="truncate">{s.userAgent}</span>
+                          {s.isCurrent && <StatusBadge tone="success">Current</StatusBadge>}
+                        </p>
+                        <p className="text-[0.78rem] text-text-subtle m-0 tabular-nums">
+                          Started {new Date(s.createdAt).toLocaleString()} · Expires{" "}
+                          {new Date(s.expiresAt).toLocaleDateString()}
+                        </p>
+                      </div>
+                    </div>
+                    <Button
+                      variant={s.isCurrent ? "danger" : "outline"}
+                      size="sm"
+                      onClick={() => revokeSession.mutate(s.id)}
+                    >
+                      {s.isCurrent ? "Sign out" : "Revoke"}
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <div className="pt-4 border-t border-border-subtle">
+              <Button variant="danger" size="sm" disabled={revokeAll.isPending} onClick={() => revokeAll.mutate()}>
+                Revoke all sessions (including this browser)
+              </Button>
             </div>
-          )}
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      )}
 
-      <Card>
-        <CardHeader>
-          <h2 className="font-display text-[1.2rem] font-medium">Change password</h2>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <Field label="Current password" htmlFor="acc-cur-pw" required>
-            <Input
-              id="acc-cur-pw"
-              type="password"
-              autoComplete="current-password"
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-            />
-          </Field>
-          <Field label="New password" htmlFor="acc-new-pw" required hint="Minimum 10 characters.">
-            <Input
-              id="acc-new-pw"
-              type="password"
-              autoComplete="new-password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-            />
-          </Field>
-          <Button
-            disabled={!currentPassword || newPassword.length < 10 || changePassword.isPending}
-            onClick={() => changePassword.mutate()}
-          >
-            {changePassword.isPending ? "Updating..." : "Update password"}
-          </Button>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <h2 className="font-display text-[1.2rem] font-medium">Preferences</h2>
-        </CardHeader>
-        <CardContent>
-          <label className="flex items-start gap-2.5 text-[0.9rem] text-text cursor-pointer">
-            <input
-              type="checkbox"
-              checked={soundEnabled}
-              onChange={(e) => {
-                setSoundEnabled(e.target.checked);
-                if (e.target.checked) playCue("confirm");
-              }}
-              className="mt-1 accent-[var(--accent)]"
-            />
-            <span>Enable subtle synthesized confirmation sounds (off by default; visual feedback is always shown).</span>
-          </label>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <h2 className="font-display text-[1.2rem] font-medium">Session security</h2>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <p className="text-[0.9rem] text-text-muted leading-relaxed">
-            Revoke every active session associated with your account, including this browser tab.
-          </p>
-          <Button variant="danger" disabled={revokeAll.isPending} onClick={() => revokeAll.mutate()}>
-            Revoke all sessions
-          </Button>
-        </CardContent>
-      </Card>
+      {tab === "privacy" && (
+        <Card>
+          <CardHeader>
+            <h2 className="font-display text-[1.2rem] font-medium">Privacy, data rights &amp; support</h2>
+          </CardHeader>
+          <CardContent className="space-y-4 text-[0.92rem] text-text-muted leading-relaxed">
+            <p className="m-0">
+              Scholia uses strictly essential cookies (<code>scholia_session</code> and{" "}
+              <code>scholia_csrf</code>) and zero third-party tracking. Institutional retention rules
+              may require archiving academic records rather than permanently deleting them.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <Link to="/contact?category=privacy" className={buttonClasses("outline", "sm")}>
+                <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+                Request data access or correction
+              </Link>
+              <Link to="/contact?category=bug" className={buttonClasses("outline", "sm")}>
+                Report a problem
+              </Link>
+              <Link to="/help" className={buttonClasses("ghost", "sm")}>
+                Help center
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
+            </div>
+            <div className="pt-3 border-t border-border-subtle flex flex-wrap gap-4 text-[0.84rem]">
+              <Link to="/privacy" className="text-accent-text hover:underline no-underline">Privacy policy</Link>
+              <Link to="/security" className="text-accent-text hover:underline no-underline">Security overview</Link>
+              <Link to="/terms" className="text-accent-text hover:underline no-underline">Terms of use</Link>
+            </div>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

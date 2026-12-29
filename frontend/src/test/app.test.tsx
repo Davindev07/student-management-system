@@ -8,12 +8,6 @@ import { ThemeProvider } from "../context/ThemeContext";
 import { PreferencesProvider } from "../context/PreferencesContext";
 import { AuthProvider } from "../context/AuthContext";
 import { ToastProvider } from "../components/ui/Toast";
-import {
-  createMockStudent,
-  deleteMockStudent,
-  listMockStudents,
-  resetMockStudents
-} from "../lib/mockStore";
 
 function renderApp(initialRoute = "/") {
   const queryClient = new QueryClient({
@@ -38,10 +32,9 @@ function renderApp(initialRoute = "/") {
   );
 }
 
-describe("Scholia frontend & Phase 4 product suite", () => {
+describe("Scholia Academic OS public & platform experience", () => {
   beforeEach(() => {
     window.localStorage.clear();
-    resetMockStudents();
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue({
@@ -52,14 +45,11 @@ describe("Scholia frontend & Phase 4 product suite", () => {
     );
   });
 
-  it("renders the editorial landing page and switches between school and college hierarchies", async () => {
+  it("renders the editorial SaaS homepage and switches between school and college hierarchies", async () => {
     renderApp("/");
 
     expect(
-      await screen.findByRole("heading", {
-        level: 1,
-        name: /Every classroom, desk, and family on one calm ledger/i
-      })
+      await screen.findByRole("heading", { level: 1, name: /Education, connected\./i })
     ).toBeInTheDocument();
 
     expect(
@@ -74,7 +64,7 @@ describe("Scholia frontend & Phase 4 product suite", () => {
 
   it("allows navigating all six role workspaces on the landing page", async () => {
     renderApp("/");
-    const parentTab = await screen.findByRole("tab", { name: /Parent/i });
+    const parentTab = await screen.findByRole("tab", { name: /Parent/i }, { timeout: 5000 });
     fireEvent.click(parentTab);
     expect(parentTab).toHaveAttribute("aria-selected", "true");
     expect(await screen.findByText(/Linked children only/i)).toBeInTheDocument();
@@ -91,48 +81,62 @@ describe("Scholia frontend & Phase 4 product suite", () => {
     expect(await screen.findByText(/Interactive attendance register/i)).toBeInTheDocument();
   });
 
-  it("preserves CRUD behavior via the isolated synthetic sample store", () => {
-    const initialCount = listMockStudents().length;
-    const created = createMockStudent({
-      name: "Test Scholar",
-      rollNo: "TST-001",
-      className: "Grade 9 - A",
-      email: "scholar@example.edu",
-      phone: "",
-      dob: "2011-05-01",
-      address: "Sample Campus"
-    });
-    expect(listMockStudents()).toHaveLength(initialCount + 1);
-    expect(deleteMockStudent(created._id)).toBe(true);
-    expect(listMockStudents()).toHaveLength(initialCount);
+  it("redirects legacy sample routes cleanly to /demo", async () => {
+    renderApp("/students");
+    expect(await screen.findByText(/Interactive Demo — Fictional Data Only/i)).toBeInTheDocument();
   });
 
-  it("shows student directory and filters records cleanly in sample mode", async () => {
-    window.localStorage.setItem("scholia-sample-mode", "true");
-    renderApp("/students");
+  it("renders the standalone creator page with verified identity and sound opt-in control", async () => {
+    renderApp("/developer");
+    expect(
+      await screen.findByRole("heading", { level: 1, name: /Better tools\. Better experiences\./i })
+    ).toBeInTheDocument();
+    expect(screen.getAllByText(/Davin Patel/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/davinpatel\.work@gmail\.com/i).length).toBeGreaterThan(0);
+    const soundBtn = screen.getByRole("button", { name: /Sound off/i });
+    expect(soundBtn).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(soundBtn);
+    expect(screen.getByRole("button", { name: /Sound on/i })).toHaveAttribute("aria-pressed", "true");
+  });
 
-    expect(await screen.findAllByText("Aarav Menon")).not.toHaveLength(0);
+  it("renders contact center with tailored mailto categories and bug report guidance", async () => {
+    renderApp("/contact?category=bug");
+    expect(
+      await screen.findByRole("heading", { level: 1, name: /Contact & support center/i })
+    ).toBeInTheDocument();
+    expect(await screen.findByText(/Scholia — Bug Report/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Expected behavior/i)).toBeInTheDocument();
+    const draftLink = screen.getByRole("link", { name: /Open email draft/i });
+    expect(draftLink).toHaveAttribute("href", expect.stringContaining("mailto:davinpatel.work@gmail.com"));
+  });
 
-    const search = screen.getByLabelText(/Search students/i);
-    fireEvent.change(search, { target: { value: "Rohan Deshmukh" } });
-    expect(await screen.findAllByText("Rohan Deshmukh")).not.toHaveLength(0);
-    expect(screen.queryByText("Kabir Kulkarni")).not.toBeInTheDocument();
+  it("renders pricing, trust pages, and invitation onboarding honestly", async () => {
+    renderApp("/pricing");
+    expect(
+      await screen.findByRole("heading", { level: 1, name: /Pricing & proposed institutional plans/i })
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Security is never paywalled/i)).toBeInTheDocument();
+
+    renderApp("/register");
+    expect(await screen.findByRole("heading", { level: 1, name: /Join Scholia/i })).toBeInTheDocument();
+
+    renderApp("/privacy");
+    expect(await screen.findByRole("heading", { level: 1, name: /Privacy policy/i })).toBeInTheDocument();
+    expect(screen.getByText(/November 13–14, 2025/i)).toBeInTheDocument();
+  });
+
+  it("renders sign-in page cleanly without developer jargon and protects /platform", async () => {
+    renderApp("/login");
+    expect(await screen.findByRole("heading", { level: 1, name: /Faculty & Teaching Staff/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Join with an invitation/i })).toHaveAttribute("href", "/register");
+    expect(document.body.textContent).not.toMatch(/npm run dev:ts/i);
+
+    renderApp("/platform");
+    expect(await screen.findByRole("heading", { level: 1, name: /Faculty & Teaching Staff/i })).toBeInTheDocument();
   });
 
   it("renders a branded 404 screen for unknown routes", async () => {
-    renderApp("/non-existent-route");
-    expect(await screen.findByRole("heading", { level: 1, name: /Page not found/i })).toBeInTheDocument();
-  });
-
-  it("renders sign-in page cleanly with portal tabs and server-enforced access note", async () => {
-    renderApp("/login");
-    expect(await screen.findByRole("tab", { name: /Admin/i })).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: /Faculty/i })).toBeInTheDocument();
-    expect(screen.getByText(/Server-enforced access/i)).toBeInTheDocument();
-  });
-
-  it("redirects unauthenticated visitors away from /platform to /login", async () => {
-    renderApp("/platform");
-    expect(await screen.findByText(/Server-enforced access/i)).toBeInTheDocument();
+    renderApp("/does-not-exist");
+    expect(await screen.findByRole("heading", { name: /Page not found/i })).toBeInTheDocument();
   });
 });

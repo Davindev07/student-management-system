@@ -1,7 +1,10 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowRight, CheckCircle2, Clock } from "lucide-react";
 import { apiV1 } from "../../lib/v1Api";
 import { useAuth } from "../../context/AuthContext";
+import { readWorkspacePrefs } from "../../lib/workspacePrefs";
 import { Tabs } from "../../components/ui/Tabs";
 import { Skeleton } from "../../components/ui/Feedback";
 import { StatusBadge } from "../../components/ui/Surface";
@@ -59,8 +62,9 @@ export function WorkspaceHomePage() {
   });
 
   const handleChildSwitch = (nextId: string) => {
-    // Immediately purge previous child's cached dashboard payload so data never flashes across children
+    // Immediately purge previous child's cached dashboard & action-center payload
     queryClient.removeQueries({ queryKey: ["v1", "analytics", "dashboard", "parent"] });
+    queryClient.removeQueries({ queryKey: ["v1", "workspace", "action-center"] });
     setSelectedChildId(nextId);
   };
 
@@ -76,6 +80,9 @@ export function WorkspaceHomePage() {
   }
 
   const payload = dashboardQuery.data;
+  const recentPages = readWorkspacePrefs(user?.id, payload?.institution?.id).recents.filter(
+    (r) => r.to !== "/platform"
+  );
 
   return (
     <div className="space-y-6">
@@ -104,6 +111,61 @@ export function WorkspaceHomePage() {
           onChange={setSelectedRole}
           options={user.roles.map((r) => ({ id: r, label: r.charAt(0).toUpperCase() + r.slice(1) }))}
         />
+      )}
+
+      {recentPages.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 text-[0.8rem]">
+          <span className="inline-flex items-center gap-1 text-text-subtle">
+            <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+            Recent:
+          </span>
+          {recentPages.slice(0, 4).map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className="px-2.5 py-1 rounded-[var(--radius-pill)] border border-border bg-surface text-text-muted hover:text-text hover:border-accent no-underline transition-colors"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </div>
+      )}
+
+      {activeRole === "administrator" && payload?.dashboard?.kind === "administrator" && (
+        <section
+          aria-label="Institution onboarding checklist"
+          className="rounded-[var(--radius-xl)] border border-border bg-surface p-5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 className="text-[0.95rem] font-semibold text-text m-0">
+              Institution onboarding checklist
+            </h2>
+            <span className="text-[0.78rem] text-text-subtle">
+              Quick links to configure your workspace
+            </span>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-[0.83rem]">
+            {[
+              { label: "Academic structure", to: "/platform/academics" },
+              { label: "Faculty & teaching", to: "/platform/faculty" },
+              { label: "Students & enrollment", to: "/platform/students" },
+              { label: "Guardian links", to: "/platform/guardians" },
+              { label: "Invitations & MFA", to: "/platform/users" }
+            ].map((step) => (
+              <Link
+                key={step.to}
+                to={step.to}
+                className="flex items-center justify-between gap-2 rounded-[var(--radius-md)] border border-border-subtle bg-bg/70 px-3 py-2.5 text-text hover:border-accent no-underline transition-colors"
+              >
+                <span className="inline-flex items-center gap-1.5 min-w-0">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-accent-text shrink-0" aria-hidden="true" />
+                  <span className="truncate">{step.label}</span>
+                </span>
+                <ArrowRight className="w-3.5 h-3.5 text-text-subtle shrink-0" aria-hidden="true" />
+              </Link>
+            ))}
+          </div>
+        </section>
       )}
 
       {dashboardQuery.isLoading ? (

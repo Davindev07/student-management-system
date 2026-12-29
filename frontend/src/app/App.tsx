@@ -1,15 +1,24 @@
 import { lazy, Suspense, useEffect } from "react";
-import { Route, Routes, useLocation } from "react-router-dom";
-import { AppShell } from "../layouts/AppShell";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { ProtectedPlatformRoute } from "../layouts/PlatformShell";
 import { LandingPage } from "../features/landing/LandingPage";
 import { Skeleton } from "../components/ui/Feedback";
+import { SITE_CONFIG } from "../config/siteConfig";
 import { NotFoundPage } from "./NotFoundPage";
 
 // Route-based code splitting for fast initial landing-page load
 const LoginPage = lazy(() => import("../features/auth/LoginPage").then((m) => ({ default: m.LoginPage })));
 const ResetPasswordPage = lazy(() => import("../features/auth/ResetPasswordPage").then((m) => ({ default: m.ResetPasswordPage })));
+const RegisterPage = lazy(() => import("../features/developer/RegisterPage").then((m) => ({ default: m.RegisterPage })));
 const DemoPage = lazy(() => import("../features/demo/DemoPage").then((m) => ({ default: m.DemoPage })));
+const DeveloperPage = lazy(() => import("../features/developer/DeveloperPage").then((m) => ({ default: m.DeveloperPage })));
+const ContactPage = lazy(() => import("../features/developer/ContactPage").then((m) => ({ default: m.ContactPage })));
+const PricingPage = lazy(() => import("../features/developer/PricingPage").then((m) => ({ default: m.PricingPage })));
+const PrivacyPage = lazy(() => import("../features/developer/TrustPages").then((m) => ({ default: m.PrivacyPage })));
+const TermsPage = lazy(() => import("../features/developer/TrustPages").then((m) => ({ default: m.TermsPage })));
+const SecurityPage = lazy(() => import("../features/developer/TrustPages").then((m) => ({ default: m.SecurityPage })));
+const HelpPage = lazy(() => import("../features/developer/TrustPages").then((m) => ({ default: m.HelpPage })));
+
 const WorkspaceHomePage = lazy(() => import("../features/platform/WorkspaceHomePage").then((m) => ({ default: m.WorkspaceHomePage })));
 const InstitutionPage = lazy(() => import("../features/platform/InstitutionPage").then((m) => ({ default: m.InstitutionPage })));
 const UsersPage = lazy(() => import("../features/platform/UsersPage").then((m) => ({ default: m.UsersPage })));
@@ -28,11 +37,6 @@ const NoticesPage = lazy(() => import("../features/operations/NoticesAndCalendar
 const CalendarPage = lazy(() => import("../features/operations/NoticesAndCalendarPages").then((m) => ({ default: m.CalendarPage })));
 const StudentWorkspacePage = lazy(() => import("../features/operations/StudentWorkspacePage").then((m) => ({ default: m.StudentWorkspacePage })));
 const ReportsPage = lazy(() => import("../features/reports/ReportsPage").then((m) => ({ default: m.ReportsPage })));
-const DashboardPage = lazy(() => import("../features/students/DashboardPage").then((m) => ({ default: m.DashboardPage })));
-const StudentListPage = lazy(() => import("../features/students/StudentListPage").then((m) => ({ default: m.StudentListPage })));
-const AddStudentPage = lazy(() => import("../features/students/AddStudentPage").then((m) => ({ default: m.AddStudentPage })));
-const EditStudentPage = lazy(() => import("../features/students/EditStudentPage").then((m) => ({ default: m.EditStudentPage })));
-const StudentDetailsPage = lazy(() => import("../features/students/StudentDetailsPage").then((m) => ({ default: m.StudentDetailsPage })));
 
 function RouteFallback() {
   return (
@@ -43,15 +47,89 @@ function RouteFallback() {
   );
 }
 
+const ROUTE_META: Record<string, { title: string; description: string; noindex?: boolean }> = {
+  "/": {
+    title: "Scholia Academic OS — Education, connected.",
+    description:
+      "Every classroom. Every learner. One connected workspace. Unified school and college management software for attendance, timetables, exams, assignments, reports, and guardian portals."
+  },
+  "/demo": {
+    title: "Interactive Demo | Scholia Academic OS",
+    description:
+      "Explore all six Scholia Academic OS workspaces locally in your browser using fictional school and college scenarios."
+  },
+  "/pricing": {
+    title: "Pricing & Plans | Scholia Academic OS",
+    description:
+      "Starter (Free), Institution, and Enterprise plans for schools and colleges. Security, MFA, RBAC, and privacy are always included."
+  },
+  "/developer": {
+    title: "Davin Patel — Creator & Developer | Scholia Academic OS",
+    description:
+      "Meet Davin Patel, Creator & Developer of Scholia Academic OS. Better tools. Better experiences."
+  },
+  "/contact": {
+    title: "Contact & Support Center | Scholia Academic OS",
+    description:
+      "Reach Scholia for institutional onboarding, pricing, technical support, bug reports, privacy requests, or responsible vulnerability disclosure."
+  },
+  "/help": {
+    title: "Help Center | Scholia Academic OS",
+    description:
+      "Quick guides for signing in, mandatory MFA enrollment, invitation-based onboarding, password recovery, and active session management."
+  },
+  "/security": {
+    title: "Security Overview | Scholia Academic OS",
+    description:
+      "Defense-in-depth architecture including OWASP scrypt hashing, AES-256-GCM TOTP MFA, HttpOnly CSRF-protected sessions, and deny-by-default RBAC."
+  },
+  "/privacy": {
+    title: "Privacy Policy | Scholia Academic OS",
+    description:
+      "Transparent data inventory, essential cookies, consent-gated family access, and India DPDP Act/Rules context for Scholia Academic OS."
+  },
+  "/terms": {
+    title: "Terms of Use | Scholia Academic OS",
+    description:
+      "Draft plain-language terms covering acceptable institutional use, credential security, public demo boundaries, and evaluation availability."
+  },
+  "/login": {
+    title: "Sign in | Scholia Academic OS",
+    description: "Sign in to your institution's Scholia Academic OS workspace.",
+    noindex: true
+  },
+  "/register": {
+    title: "Join with Invitation | Scholia Academic OS",
+    description: "Activate your account using a single-use invitation from your institution administrator.",
+    noindex: true
+  },
+  "/reset-password": {
+    title: "Password Recovery | Scholia Academic OS",
+    description: "Redeem a single-use administrator-issued password reset token.",
+    noindex: true
+  }
+};
+
+function upsertMeta(selector: string, attrs: Record<string, string>) {
+  let el = document.head.querySelector(selector);
+  if (!el) {
+    el = document.createElement("meta");
+    document.head.appendChild(el);
+  }
+  for (const [k, v] of Object.entries(attrs)) {
+    el.setAttribute(k, v);
+  }
+}
+
 function RouteTitleManager() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
 
   useEffect(() => {
-    let title = "Scholia — The operating system for modern education";
-    if (pathname === "/login") title = "Sign in | Scholia Academic OS";
-    else if (pathname === "/demo") title = "Interactive Demo | Scholia Academic OS";
-    else if (pathname === "/reset-password") title = "Reset Password | Scholia Academic OS";
-    else if (pathname.startsWith("/platform/attendance")) title = "Attendance | Scholia";
+    const exact = ROUTE_META[pathname];
+    const isPrivate = pathname.startsWith("/platform");
+
+    let title = exact?.title ?? "Scholia Academic OS — Education, connected.";
+    if (pathname.startsWith("/platform/attendance")) title = "Attendance | Scholia";
     else if (pathname.startsWith("/platform/timetable")) title = "Timetable | Scholia";
     else if (pathname.startsWith("/platform/assessments")) title = "Exams & Marks | Scholia";
     else if (pathname.startsWith("/platform/assignments")) title = "Assignments | Scholia";
@@ -59,14 +137,40 @@ function RouteTitleManager() {
     else if (pathname.startsWith("/platform/notices")) title = "Notices | Scholia";
     else if (pathname.startsWith("/platform/calendar")) title = "Calendar | Scholia";
     else if (pathname.startsWith("/platform/reports")) title = "Reports | Scholia";
+    else if (pathname.startsWith("/platform/account")) title = "Account Settings | Scholia";
     else if (pathname.startsWith("/platform")) title = "Workspace | Scholia Academic OS";
-    else if (pathname.startsWith("/app") || pathname.startsWith("/dashboard")) title = "Sample Dashboard | Scholia";
-    else if (pathname === "/students") title = "Sample Students | Scholia";
-    else if (pathname === "/add") title = "Add Student | Scholia";
-    else if (pathname.startsWith("/edit/")) title = "Edit Student | Scholia";
-    else if (pathname.startsWith("/student/")) title = "Student Profile | Scholia";
+
+    const description =
+      exact?.description ??
+      "Scholia Academic OS — School and college management platform for educators, students, and families.";
+
     document.title = title;
-  }, [pathname]);
+    upsertMeta('meta[name="description"]', { name: "description", content: description });
+    upsertMeta('meta[property="og:title"]', { property: "og:title", content: title });
+    upsertMeta('meta[property="og:description"]', { property: "og:description", content: description });
+    upsertMeta('meta[name="robots"]', {
+      name: "robots",
+      content: isPrivate || exact?.noindex ? "noindex, nofollow" : "index, follow"
+    });
+
+    const canonicalUrl = `${SITE_CONFIG.canonicalOrigin}${pathname === "/" ? "/" : pathname}`;
+    let canonical = document.head.querySelector('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement("link");
+      canonical.setAttribute("rel", "canonical");
+      document.head.appendChild(canonical);
+    }
+    canonical.setAttribute("href", canonicalUrl);
+
+    if (hash) {
+      const target = document.getElementById(hash.slice(1));
+      if (target) {
+        target.scrollIntoView();
+        return;
+      }
+    }
+    window.scrollTo(0, 0);
+  }, [pathname, hash]);
 
   return null;
 }
@@ -77,10 +181,18 @@ export function App() {
       <RouteTitleManager />
       <Suspense fallback={<RouteFallback />}>
         <Routes>
-          {/* Public editorial landing, isolated interactive demo & auth portals */}
+          {/* Public SaaS website, interactive demo, creator, contact, trust & onboarding */}
           <Route path="/" element={<LandingPage />} />
           <Route path="/demo" element={<DemoPage />} />
+          <Route path="/pricing" element={<PricingPage />} />
+          <Route path="/developer" element={<DeveloperPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/help" element={<HelpPage />} />
+          <Route path="/security" element={<SecurityPage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/terms" element={<TermsPage />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
 
           {/* Authenticated Scholia Academic OS Routes */}
@@ -103,13 +215,14 @@ export function App() {
           <Route path="/platform/audit" element={<ProtectedPlatformRoute allowedRoles={["administrator", "principal"]}><AuditPage /></ProtectedPlatformRoute>} />
           <Route path="/platform/account" element={<ProtectedPlatformRoute><AccountPage /></ProtectedPlatformRoute>} />
 
-          {/* Preserved Phase 1 Student CRUD Demo / Local API routes (isolated from /platform) */}
-          <Route path="/app" element={<AppShell><DashboardPage /></AppShell>} />
-          <Route path="/dashboard" element={<AppShell><DashboardPage /></AppShell>} />
-          <Route path="/students" element={<AppShell><StudentListPage /></AppShell>} />
-          <Route path="/add" element={<AppShell><AddStudentPage /></AppShell>} />
-          <Route path="/edit/:id" element={<AppShell><EditStudentPage /></AppShell>} />
-          <Route path="/student/:id" element={<AppShell><StudentDetailsPage /></AppShell>} />
+          {/* Preserved bookmark redirects from earlier sample routes to isolated interactive demo */}
+          <Route path="/app" element={<Navigate to="/demo" replace />} />
+          <Route path="/dashboard" element={<Navigate to="/demo" replace />} />
+          <Route path="/students" element={<Navigate to="/demo" replace />} />
+          <Route path="/add" element={<Navigate to="/demo" replace />} />
+          <Route path="/edit/:id" element={<Navigate to="/demo" replace />} />
+          <Route path="/student/:id" element={<Navigate to="/demo" replace />} />
+
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>

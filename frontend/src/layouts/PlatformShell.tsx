@@ -17,19 +17,23 @@ import {
   Menu,
   Search,
   ShieldCheck,
+  Star,
   UserCog,
   Users,
   UsersRound,
   X
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { usePreferences } from "../context/PreferencesContext";
 import { PLATFORM_ROLES, type PlatformRole } from "../types/academic";
+import { ActionCenterMenu } from "../components/ui/ActionCenterMenu";
 import { BrandMark } from "../components/ui/BrandMark";
 import { CommandPalette } from "../components/ui/CommandPalette";
 import { StatusBadge } from "../components/ui/Surface";
 import { ThemeToggle } from "../components/ui/ThemeToggle";
 import { Skeleton } from "../components/ui/Feedback";
 import { UnauthorizedPage } from "../features/auth/UnauthorizedPage";
+import { readWorkspacePrefs, writeWorkspacePrefs, type WorkspaceShortcut } from "../lib/workspacePrefs";
 import { cn } from "../lib/utils";
 
 interface NavItem {
@@ -99,9 +103,48 @@ export function ProtectedPlatformRoute({
 
 export function PlatformShell({ children }: { children: ReactNode }) {
   const { user, institution, logout } = useAuth();
+  const { playCue } = usePreferences();
+  const location = useLocation();
   const navigate = useNavigate();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
+  const scopeKey = `${institution?.id ?? ""}:${user?.id ?? ""}`;
+  const [favOverride, setFavOverride] = useState<{ scope: string; items: WorkspaceShortcut[] } | null>(null);
+  const favorites =
+    favOverride && favOverride.scope === scopeKey
+      ? favOverride.items
+      : readWorkspacePrefs(user?.id, institution?.id).favorites;
+
+  // Track recently accessed authorized pages (strictly user- and institution-scoped)
+  useEffect(() => {
+    if (!user?.id || !institution?.id) return;
+    const match = PLATFORM_NAV.find((item) =>
+      item.end ? location.pathname === item.to : location.pathname.startsWith(item.to)
+    );
+    if (!match) return;
+    const prefs = readWorkspacePrefs(user.id, institution.id);
+    const nextRecents = [
+      { to: match.to, label: match.label },
+      ...prefs.recents.filter((r) => r.to !== match.to)
+    ].slice(0, 5);
+    writeWorkspacePrefs(user.id, institution.id, { ...prefs, recents: nextRecents });
+  }, [location.pathname, user?.id, institution?.id]);
+
+  const currentNav = PLATFORM_NAV.find((item) =>
+    item.end ? location.pathname === item.to : location.pathname === item.to
+  );
+  const isFavorited = currentNav ? favorites.some((f) => f.to === currentNav.to) : false;
+
+  const toggleFavorite = () => {
+    if (!currentNav || !user?.id || !institution?.id) return;
+    const prefs = readWorkspacePrefs(user.id, institution.id);
+    const nextFavorites = isFavorited
+      ? prefs.favorites.filter((f) => f.to !== currentNav.to)
+      : [{ to: currentNav.to, label: currentNav.label }, ...prefs.favorites].slice(0, 6);
+    writeWorkspacePrefs(user.id, institution.id, { ...prefs, favorites: nextFavorites });
+    setFavOverride({ scope: scopeKey, items: nextFavorites });
+    playCue("toggle");
+  };
 
   const handleSignOut = async () => {
     navigate("/login", { replace: true, state: null });
@@ -150,6 +193,30 @@ export function PlatformShell({ children }: { children: ReactNode }) {
       </div>
 
       <nav aria-label="Scholia Academic OS" className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+        {favorites.length > 0 && (
+          <div className="space-y-0.5">
+            <p className="px-3 mb-1.5 text-[0.73rem] font-medium text-text-subtle">Pinned</p>
+            {favorites
+              .filter((fav) => visibleNav.some((n) => n.to === fav.to))
+              .map((fav) => (
+                <NavLink
+                  key={`fav-${fav.to}`}
+                  to={fav.to}
+                  end={fav.to === "/platform"}
+                  onClick={() => setDrawerOpen(false)}
+                  className={({ isActive }) =>
+                    cn(
+                      "flex items-center gap-2 px-3 py-1.5 rounded-[var(--radius-md)] text-[0.83rem] font-medium no-underline",
+                      isActive ? "bg-accent-soft text-accent-text" : "text-text-muted hover:bg-surface-alt hover:text-text"
+                    )
+                  }
+                >
+                  <Star className="w-3.5 h-3.5 shrink-0 text-bronze-text" aria-hidden="true" />
+                  <span className="truncate">{fav.label}</span>
+                </NavLink>
+              ))}
+          </div>
+        )}
         {sections.map((section) => {
           const items = visibleNav.filter((i) => i.section === section.key);
           if (items.length === 0) return null;
@@ -189,6 +256,11 @@ export function PlatformShell({ children }: { children: ReactNode }) {
         <div className="px-3 py-1.5">
           <p className="text-[0.85rem] font-medium text-text truncate">{user?.fullName}</p>
           <p className="text-[0.76rem] text-text-muted truncate">{user?.email}</p>
+        </div>
+        <div className="flex items-center gap-3 px-3 pb-1 text-[0.76rem] text-text-subtle">
+          <Link to="/help" className="hover:text-text no-underline">Help</Link>
+          <Link to="/contact?category=support" className="hover:text-text no-underline">Support</Link>
+          <Link to="/privacy" className="hover:text-text no-underline">Privacy</Link>
         </div>
         <button
           type="button"
@@ -243,6 +315,21 @@ export function PlatformShell({ children }: { children: ReactNode }) {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            {currentNav && (
+              <button
+                type="button"
+                onClick={toggleFavorite}
+                aria-pressed={isFavorited}
+                aria-label={isFavorited ? `Unpin ${currentNav.label}` : `Pin ${currentNav.label}`}
+                title={isFavorited ? "Unpin from sidebar" : "Pin to sidebar"}
+                className="hidden sm:inline-flex min-w-[38px] min-h-[38px] items-center justify-center rounded-[var(--radius-md)] border border-border bg-surface text-text-muted hover:bg-surface-alt hover:text-text cursor-pointer transition-colors"
+              >
+                <Star
+                  className={cn("w-4 h-4", isFavorited && "fill-[var(--bronze-accent)] text-bronze-text")}
+                  aria-hidden="true"
+                />
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setCmdOpen(true)}
@@ -255,6 +342,7 @@ export function PlatformShell({ children }: { children: ReactNode }) {
                 Ctrl+K
               </kbd>
             </button>
+            <ActionCenterMenu />
             <ThemeToggle />
           </div>
         </header>

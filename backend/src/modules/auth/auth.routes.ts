@@ -669,5 +669,112 @@ export function createAuthRouter(options: {
     }
   );
 
+  // Active session listing & revocation (never exposes token hashes or raw tokens)
+  router.get("/sessions", requireAuth, async (req, res, next) => {
+    try {
+      const auth = req.auth!;
+      const now = new Date();
+      const sessions = await SessionModel.find({
+        userId: auth.userId,
+        institutionId: auth.institutionId,
+        revokedAt: { $exists: false },
+        expiresAt: { $gt: now }
+      })
+        .select("_id userAgent createdAt expiresAt")
+        .sort({ createdAt: -1 })
+        .limit(25)
+        .lean();
+
+      res.json({
+        data: sessions.map((s) => ({
+          id: String(s._id),
+          userAgent: s.userAgent || "Browser session",
+          createdAt: s.createdAt,
+          expiresAt: s.expiresAt,
+          isCurrent: String(s._id) === auth.sessionId
+        }))
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.delete(
+    "/sessions/:id",
+    requireAuth,
+    csrfCheck,
+    validateObjectIdParam("id"),
+    async (req, res, next) => {
+      try {
+        const auth = req.auth!;
+        const targetId = Array.isArray(req.params.id) ? req.params.id[0] ?? "" : req.params.id ?? "";
+        const updated = await SessionModel.findOneAndUpdate(
+          {
+            _id: targetId,
+            userId: auth.userId,
+            institutionId: auth.institutionId,
+            revokedAt: { $exists: false }
+          },
+          { $set: { revokedAt: new Date() } },
+          { returnDocument: "after" }
+        ).lean();
+
+        if (!updated) {
+          next(new AppError(404, "SESSION_NOT_FOUND", "Active session not found."));
+          return;
+        }
+
+        const revokedCurrent = String(updated._id) === auth.sessionId;
+        if (revokedCurrent) {
+          clearAuthCookies(res, options.isProduction);
+        }
+
+        await recordAuditEvent({
+          institutionId: auth.institutionId,
+          actorUserId: auth.userId,
+          actorRoles: auth.roles,
+          action: "auth.session_revoked",
+          resourceType: "session",
+          resourceId: String(updated._id),
+          outcome: "success",
+          metadata: { revokedCurrent }
+        });
+
+        res.json({ revoked: true, revokedCurrent });
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+
+  router.post("/sessions/revoke-others", requireAuth, csrfCheck, async (req, res, next) => {
+    try {
+      const auth = req.auth!;
+      const result = await SessionModel.updateMany(
+        {
+          userId: auth.userId,
+          institutionId: auth.institutionId,
+          _id: { $ne: auth.sessionId },
+          revokedAt: { $exists: false }
+        },
+        { $set: { revokedAt: new Date() } }
+      );
+
+      await recordAuditEvent({
+        institutionId: auth.institutionId,
+        actorUserId: auth.userId,
+        actorRoles: auth.roles,
+        action: "auth.other_sessions_revoked",
+        resourceType: "session",
+        outcome: "success",
+        metadata: { count: result.modifiedCount }
+      });
+
+      res.json({ revokedCount: result.modifiedCount });
+    } catch (err) {
+      next(err);
+    }
+  });
+
   return router;
 }

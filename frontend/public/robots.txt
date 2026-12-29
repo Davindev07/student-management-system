@@ -1,5 +1,9 @@
 User-agent: *
 Allow: /
-Allow: /demo
 Disallow: /platform/
 Disallow: /api/
+Disallow: /login
+Disallow: /register
+Disallow: /reset-password
+
+Sitemap: https://student-management-system-hmt8.vercel.app/sitemap.xml

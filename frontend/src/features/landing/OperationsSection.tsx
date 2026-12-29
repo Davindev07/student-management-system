@@ -24,7 +24,7 @@ const OPERATIONS_STEPS = [
     title: "Coursework & submissions",
     actor: "Teacher → Student",
     summary: "Assignments attach directly to a subject and cohort, keeping due dates visible to students and parents.",
-    detail: "Planned for Phase 4 with submission status tracking and calm deadline reminders.",
+    detail: "Supports text and validated link submissions with review statuses and clear deadline visibility.",
     icon: BookMarked
   },
   {

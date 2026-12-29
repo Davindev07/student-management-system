@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { BrandMark } from "../../components/ui/BrandMark";
 import { buttonClasses } from "../../components/ui/Button";
@@ -7,13 +7,15 @@ import { ThemeToggle } from "../../components/ui/ThemeToggle";
 import { cn } from "../../lib/utils";
 
 const NAV_ITEMS = [
-  { href: "#ecosystem", label: "Ecosystem" },
-  { href: "#workspaces", label: "Workspaces" },
-  { href: "#operations", label: "Operations" },
-  { href: "#families", label: "Families" }
+  { to: "/#ecosystem", label: "Platform", hash: "#ecosystem" },
+  { to: "/#workspaces", label: "Workspaces", hash: "#workspaces" },
+  { to: "/pricing", label: "Pricing" },
+  { to: "/security", label: "Security" },
+  { to: "/contact", label: "Contact" }
 ];
 
 export function LandingNavbar() {
+  const { pathname } = useLocation();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const toggleBtnRef = useRef<HTMLButtonElement>(null);
@@ -51,16 +53,25 @@ export function LandingNavbar() {
           <BrandMark />
         </Link>
 
-        <nav aria-label="Primary" className="hidden md:flex items-center gap-0.5 lg:gap-1">
-          {NAV_ITEMS.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="px-2.5 lg:px-3.5 py-2 rounded-[var(--radius-md)] text-[0.9rem] lg:text-[0.9375rem] font-medium text-text-muted hover:text-text hover:bg-surface-alt/70 no-underline transition-[background-color,color] duration-[var(--duration-fast)] whitespace-nowrap"
-            >
-              {item.label}
-            </a>
-          ))}
+        <nav aria-label="Primary" className="hidden lg:flex items-center gap-0.5">
+          {NAV_ITEMS.map((item) => {
+            const isActive = !item.hash && pathname === item.to;
+            const classes = cn(
+              "px-3 py-2 rounded-[var(--radius-md)] text-[0.9rem] font-medium no-underline transition-[background-color,color] duration-[var(--duration-fast)] whitespace-nowrap",
+              isActive
+                ? "text-accent-text bg-accent-soft/80"
+                : "text-text-muted hover:text-text hover:bg-surface-alt/70"
+            );
+            return item.hash && pathname === "/" ? (
+              <a key={item.label} href={item.hash} className={classes}>
+                {item.label}
+              </a>
+            ) : (
+              <Link key={item.label} to={item.to} className={classes}>
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-2 shrink-0">
@@ -73,14 +84,14 @@ export function LandingNavbar() {
           </Link>
           <Link
             to="/login"
-            className={buttonClasses("primary", "sm", "hidden sm:inline-flex whitespace-nowrap px-3 lg:px-3.5")}
+            className={buttonClasses("primary", "sm", "hidden sm:inline-flex whitespace-nowrap px-3.5")}
           >
             Sign in
           </Link>
           <button
             ref={toggleBtnRef}
             type="button"
-            className="md:hidden min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-[var(--radius-md)] border border-border bg-surface text-text cursor-pointer"
+            className="lg:hidden min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-[var(--radius-md)] border border-border bg-surface text-text cursor-pointer"
             aria-expanded={menuOpen}
             aria-controls="mobile-landing-nav"
             aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
@@ -105,24 +116,49 @@ export function LandingNavbar() {
         <nav
           id="mobile-landing-nav"
           aria-label="Mobile navigation"
-          className="md:hidden border-t border-border bg-surface px-5 py-4 flex flex-col gap-1"
+          className="lg:hidden border-t border-border bg-surface px-5 py-4 flex flex-col gap-1"
         >
-          {NAV_ITEMS.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              onClick={() => setMenuOpen(false)}
-              className="px-3 py-2.5 rounded-[var(--radius-md)] text-[1rem] font-medium text-text hover:bg-surface-alt no-underline"
-            >
-              {item.label}
-            </a>
-          ))}
+          {NAV_ITEMS.map((item) =>
+            item.hash && pathname === "/" ? (
+              <a
+                key={item.label}
+                href={item.hash}
+                onClick={() => setMenuOpen(false)}
+                className="px-3 py-2.5 rounded-[var(--radius-md)] text-[1rem] font-medium text-text hover:bg-surface-alt no-underline"
+              >
+                {item.label}
+              </a>
+            ) : (
+              <Link
+                key={item.label}
+                to={item.to}
+                onClick={() => setMenuOpen(false)}
+                className="px-3 py-2.5 rounded-[var(--radius-md)] text-[1rem] font-medium text-text hover:bg-surface-alt no-underline"
+              >
+                {item.label}
+              </Link>
+            )
+          )}
+          <Link
+            to="/developer"
+            onClick={() => setMenuOpen(false)}
+            className="px-3 py-2.5 rounded-[var(--radius-md)] text-[1rem] font-medium text-text-muted hover:bg-surface-alt no-underline"
+          >
+            Creator
+          </Link>
           <Link
             to="/demo"
             onClick={() => setMenuOpen(false)}
             className="px-3 py-2.5 rounded-[var(--radius-md)] text-[1rem] font-medium text-text hover:bg-surface-alt no-underline"
           >
             Interactive demo
+          </Link>
+          <Link
+            to="/register"
+            onClick={() => setMenuOpen(false)}
+            className="px-3 py-2.5 rounded-[var(--radius-md)] text-[1rem] font-medium text-text-muted hover:bg-surface-alt no-underline"
+          >
+            Join with invitation
           </Link>
           <Link
             to="/login"

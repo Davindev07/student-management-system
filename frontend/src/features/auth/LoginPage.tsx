@@ -78,7 +78,7 @@ export function LoginPage() {
         }
       } else {
         setServerError(
-          "Could not reach the authentication server. Start the local TypeScript backend (`npm run dev:ts`) to sign in."
+          "We could not reach the sign-in service right now. Please try again in a moment."
         );
       }
     }
@@ -206,17 +206,28 @@ export function LoginPage() {
               </Button>
             </form>
 
-            <div className="mt-6 pt-5 border-t border-border-subtle flex flex-wrap items-center justify-between gap-3 text-[0.875rem]">
-              <Link
-                to="/reset-password"
-                className="inline-flex items-center gap-1.5 font-medium text-accent-text hover:underline no-underline"
-              >
-                <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
-                Have a reset token?
-              </Link>
-              <Link to="/app" className="text-text-muted hover:text-text no-underline">
-                View public sample preview
-              </Link>
+            <div className="mt-6 pt-5 border-t border-border-subtle flex flex-col gap-3 text-[0.875rem]">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <Link
+                  to="/register"
+                  className="font-medium text-accent-text hover:underline no-underline"
+                >
+                  Join with an invitation
+                </Link>
+                <Link
+                  to="/reset-password"
+                  className="inline-flex items-center gap-1.5 text-text-muted hover:text-text no-underline"
+                >
+                  <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
+                  Have a reset token?
+                </Link>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.8rem] text-text-subtle">
+                <Link to="/demo" className="hover:text-text no-underline">Try public demo</Link>
+                <Link to="/security" className="hover:text-text no-underline">Security</Link>
+                <Link to="/privacy" className="hover:text-text no-underline">Privacy</Link>
+                <Link to="/help" className="hover:text-text no-underline">Help</Link>
+              </div>
             </div>
           </div>
         </div>

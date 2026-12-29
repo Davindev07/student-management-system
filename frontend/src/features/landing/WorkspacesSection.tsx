@@ -136,7 +136,7 @@ export function WorkspacesSection() {
 
                 <p className="text-[0.8125rem] text-text-subtle flex items-center gap-2 pt-4 border-t border-border-subtle">
                   <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  Server-side authorization and session controls are scheduled for Phase 2.
+                  Every route and record is protected by server-side RBAC, HttpOnly sessions, and institution scoping.
                 </p>
               </div>
 

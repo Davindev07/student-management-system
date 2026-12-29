@@ -8,6 +8,7 @@ import {
   type AuthSessionPayload,
   type AuthUser
 } from "../lib/v1Api";
+import { clearWorkspacePrefsForSession } from "../lib/workspacePrefs";
 
 interface AuthContextValue {
   user: AuthUser | null;
@@ -34,8 +35,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
     setInstitution(null);
     setCsrfToken("");
-    // Prevent any cached record from one user ever showing to another user
+    // Prevent any cached record or shortcut from one user ever showing to another user
     queryClient.clear();
+    clearWorkspacePrefsForSession();
   }, [queryClient]);
 
   const refreshSession = useCallback(async () => {

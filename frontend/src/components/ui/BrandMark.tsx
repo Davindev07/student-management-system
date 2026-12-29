@@ -8,9 +8,8 @@ interface BrandMarkProps {
 }
 
 /**
- * Original provisional geometric brand emblem for Scholia.
- * Depicts an open academic ledger / courtyard fold with a terracotta marker dot.
- * Name is provisional pending owner approval (documented in docs/DESIGN.md).
+ * Original geometric brand emblem for Scholia Academic OS.
+ * Depicts an open academic ledger fold with a terracotta marker dot.
  */
 export function BrandMark({
   className,

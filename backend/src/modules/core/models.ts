@@ -484,7 +484,49 @@ guardianLinkSchema.index(
 guardianLinkSchema.index({ institutionId: 1, studentId: 1, status: 1 });
 
 /* ==========================================================================
-   8. Append-Only Security & Administrative Audit Log
+   8. Account Invitations (admin-controlled, single-use SHA-256 hash only)
+   ========================================================================== */
+export interface IInvitation {
+  _id: Types.ObjectId;
+  institutionId: Types.ObjectId;
+  email: string;
+  fullName: string;
+  roles: PlatformRole[];
+  tokenHash: string;
+  createdByUserId: Types.ObjectId;
+  expiresAt: Date;
+  acceptedAt?: Date;
+  acceptedUserId?: Types.ObjectId;
+  revokedAt?: Date;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+const invitationSchema = new Schema<IInvitation>(
+  {
+    institutionId: { type: Schema.Types.ObjectId, ref: "Institution", required: true, index: true },
+    email: { type: String, required: true, trim: true, lowercase: true, maxlength: 160 },
+    fullName: { type: String, required: true, trim: true, maxlength: 120 },
+    roles: {
+      type: [String],
+      enum: PLATFORM_ROLES,
+      required: true,
+      validate: [(v: string[]) => v.length > 0, "At least one role is required."]
+    },
+    tokenHash: { type: String, required: true, unique: true },
+    createdByUserId: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    expiresAt: { type: Date, required: true },
+    acceptedAt: { type: Date },
+    acceptedUserId: { type: Schema.Types.ObjectId, ref: "User" },
+    revokedAt: { type: Date }
+  },
+  { timestamps: true, versionKey: false }
+);
+invitationSchema.index({ institutionId: 1, email: 1, createdAt: -1 });
+invitationSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+
+/* ==========================================================================
+   9. Append-Only Security & Administrative Audit Log
    ========================================================================== */
 export interface IAuditLog {
   _id: Types.ObjectId;
@@ -546,4 +588,5 @@ export const TeachingAssignmentModel = modelFor<ITeachingAssignment>(
   teachingAssignmentSchema
 );
 export const GuardianLinkModel = modelFor<IGuardianLink>("GuardianLink", guardianLinkSchema);
+export const InvitationModel = modelFor<IInvitation>("Invitation", invitationSchema);
 export const AuditLogModel = modelFor<IAuditLog>("AuditLog", auditLogSchema);

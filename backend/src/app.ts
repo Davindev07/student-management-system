@@ -10,6 +10,7 @@ import { createAuditRouter } from "./modules/audit/audit.routes.js";
 import { createAuthRouter } from "./modules/auth/auth.routes.js";
 import { createGuardiansRouter } from "./modules/guardians/guardians.routes.js";
 import { createInstitutionRouter } from "./modules/institutions/institution.routes.js";
+import { createInvitationsRouter } from "./modules/invitations/invitations.routes.js";
 import { createAssessmentsRouter } from "./modules/operations/assessments.routes.js";
 import { createAssignmentsRouter } from "./modules/operations/assignments.routes.js";
 import { createAttendanceRouter } from "./modules/operations/attendance.routes.js";
@@ -93,6 +94,7 @@ export function createApp(options: CreateAppOptions): Express {
     const csrfGuard = createCsrfGuard(options.allowedOrigin);
     app.use("/api/v1", csrfGuard);
     app.use("/api/v1/auth", createAuthRouter({ isProduction, enableRateLimit: options.enableRateLimit, csrfGuard }));
+    app.use("/api/v1/invitations", createInvitationsRouter({ enableRateLimit: options.enableRateLimit }));
     app.use("/api/v1/institution", createInstitutionRouter());
     app.use("/api/v1/users", createUsersRouter());
     app.use("/api/v1/academics", createAcademicsRouter());

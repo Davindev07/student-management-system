@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Scholia Academic OS — Education, connected.">
+  <rect width="1200" height="630" fill="#F7F2E8"/>
+  <rect x="48" y="48" width="1104" height="534" rx="28" fill="#FBF8F2" stroke="#D8C9B2" stroke-width="2"/>
+  <rect x="96" y="108" width="64" height="64" rx="16" fill="#344A3D"/>
+  <path d="M114 128c8-4 14-4 14 2v24c0-4-6-4-14-1v-25zm28 0c-8-4-14-4-14 2v24c0-4 6-4 14-1v-25z" fill="#F7F2E8"/>
+  <circle cx="144" cy="126" r="5" fill="#984E3C"/>
+  <text x="178" y="151" font-family="Georgia, serif" font-size="36" fill="#29241D" font-weight="600">Scholia</text>
+  <text x="96" y="290" font-family="Georgia, serif" font-size="88" fill="#29241D" font-weight="500" letter-spacing="-2">Education, connected.</text>
+  <text x="96" y="362" font-family="system-ui, -apple-system, sans-serif" font-size="32" fill="#5A5043">Every classroom. Every learner. One connected workspace.</text>
+  <line x1="96" y1="446" x2="1104" y2="446" stroke="#E5DAC6" stroke-width="2"/>
+  <text x="96" y="502" font-family="system-ui, -apple-system, sans-serif" font-size="24" fill="#344A3D" font-weight="500">Schools &amp; Colleges · Six Role Workspaces · Consent-Gated Access</text>
+  <text x="96" y="540" font-family="monospace" font-size="20" fill="#665A4B">scholia · academic os</text>
+</svg>

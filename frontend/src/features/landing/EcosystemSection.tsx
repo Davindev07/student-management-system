@@ -148,7 +148,7 @@ export function EcosystemSection() {
             </AnimatePresence>
 
             <p className="mt-5 pt-4 border-t border-border-subtle text-[0.8125rem] text-text-subtle">
-              Illustrative data model proposal. Database hierarchy modules are scheduled for Phase 3.
+              Configurable per institution at setup—one unified platform serves both school and college structures.
             </p>
           </div>
         </div>
