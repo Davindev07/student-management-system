@@ -1,3 +1,29 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "student-management-system-hmt8.vercel.app"
+        }
+      ],
+      "destination": "https://student-management-system-ashy-rho.vercel.app/api/:path*"
+    },
+    {
+      "source": "/api/:path((?!staging-proxy$).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "student-management-system-h-git-401f18-dap07tdec-5041s-projects.vercel.app"
+        }
+      ],
+      "destination": "/api/staging-proxy?__path=:path"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
 }

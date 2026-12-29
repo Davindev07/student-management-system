@@ -3,12 +3,87 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Student Management System</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem("color-scheme");
+          var meta = document.querySelector('meta[name="color-scheme"]');
+          if (stored === "light" || stored === "dark") {
+            if (meta) meta.setAttribute("content", stored);
+            document.documentElement.setAttribute("data-theme", stored);
+          } else {
+            var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+            document.documentElement.setAttribute("data-theme", prefersDark ? "dark" : "light");
+          }
+          var motion = localStorage.getItem("scholia-reduced-motion");
+          if (motion === "reduce" || motion === "no-preference") {
+            document.documentElement.setAttribute("data-reduced-motion", motion);
+          }
+          var density = localStorage.getItem("scholia-table-density");
+          if (density === "compact" || density === "comfortable") {
+            document.documentElement.setAttribute("data-density", density);
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <meta
+      name="description"
+      content="Every classroom. Every learner. One connected workspace. Unified school and college management software for attendance, timetables, exams, assignments, reports, and guardian portals."
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://student-management-system-hmt8.vercel.app/" />
+    <meta property="og:site_name" content="Scholia Academic OS" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Scholia Academic OS — Education, connected." />
+    <meta
+      property="og:description"
+      content="Every classroom. Every learner. One connected workspace. School and college academic operations with role-based workspaces and consent-gated family access."
+    />
+    <meta property="og:url" content="https://student-management-system-hmt8.vercel.app/" />
+    <meta property="og:image" content="https://student-management-system-hmt8.vercel.app/og-scholia.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Scholia Academic OS — Education, connected." />
+    <meta
+      name="twitter:description"
+      content="School and college management software uniting attendance, timetables, exams, assignments, reports, and consent-gated family portals."
+    />
+    <meta name="twitter:image" content="https://student-management-system-hmt8.vercel.app/og-scholia.svg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Scholia Academic OS — Education, connected.</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Scholia Academic OS",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Web",
+        "url": "https://student-management-system-hmt8.vercel.app/",
+        "description": "Every classroom. Every learner. One connected workspace. School and college academic operations platform with role-based workspaces, attendance, timetables, exams, assignments, reports, and guardian portals.",
+        "author": {
+          "@type": "Person",
+          "name": "Davin Patel",
+          "email": "mailto:davinpatel.work@gmail.com"
+        }
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+      onload="this.onload=null;this.rel='stylesheet'"
+    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -1,0 +1,291 @@
+@import "tailwindcss";
+@import "./tokens.css";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-alt: var(--surface-alt);
+  --color-surface-sand: var(--surface-sand);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-inverted: var(--surface-inverted);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-text-subtle: var(--text-subtle);
+  --color-text-inverted: var(--text-inverted);
+  --color-border: var(--border);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-secondary: var(--secondary);
+  --color-secondary-soft: var(--secondary-soft);
+  --color-secondary-text: var(--secondary-text);
+  --color-bronze: var(--bronze-accent);
+  --color-bronze-text: var(--bronze-text);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    scrollbar-color: var(--border-strong) var(--surface-alt);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  h1, h2, h3, h4 {
+    color: var(--text);
+    text-wrap: balance;
+  }
+
+  /* High-visibility keyboard focus outline (WCAG 2.4.7 & 1.4.11) */
+  :where(a, button, input, select, textarea, [tabindex="0"]):focus-visible {
+    outline: 2.5px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* Native dialog styling */
+  dialog {
+    color: var(--text);
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    padding: 0;
+    max-width: min(500px, calc(100vw - 2rem));
+    width: 100%;
+    margin: auto;
+  }
+
+  dialog::backdrop {
+    background-color: rgba(22, 20, 16, 0.56);
+    backdrop-filter: blur(2px);
+  }
+}
+
+/* Visually hidden utility (preserves focus visibility for skip links) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus-visible {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  padding: 0.625rem 1rem;
+  border-radius: var(--radius-md);
+  background-color: var(--accent);
+  color: var(--accent-foreground);
+  font-weight: 600;
+  box-shadow: var(--shadow-md);
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Scrollbar edge affordance for horizontal tables */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* User-selectable table density preference */
+[data-density="compact"] table th,
+[data-density="compact"] table td {
+  padding-top: 0.45rem !important;
+  padding-bottom: 0.45rem !important;
+  font-size: 0.84rem;
+}
+
+/* User-selectable reduced motion override */
+[data-reduced-motion="reduce"] *,
+[data-reduced-motion="reduce"] *::before,
+[data-reduced-motion="reduce"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Accessible FAQ disclosure styling */
+details.faq-item > summary {
+  list-style: none;
+}
+details.faq-item > summary::-webkit-details-marker {
+  display: none;
+}
+details.faq-item[open] .faq-chevron {
+  transform: rotate(180deg);
+}
+
+/* Tactile creator identity card subtle border glow on hover/focus (zero neon) */
+.creator-card {
+  transition: transform var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .creator-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--bronze-accent);
+  }
+}
+
+/* Progressive-enhancement native CSS Scroll-Driven Animation
+   (guarded by @supports + prefers-reduced-motion per Modern Web Guidance) */
+@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-progress-bar {
+      transform-origin: left center;
+      animation: scholia-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+
+    @keyframes scholia-progress {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    .scroll-reveal-card {
+      animation: scholia-card-enter linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 24%;
+    }
+
+    @keyframes scholia-card-enter {
+      from {
+        transform: translateY(16px);
+      }
+      to {
+        transform: translateY(0);
+      }
+    }
+
+    .hero-parallax-sheet {
+      animation: scholia-hero-sheet linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 700px;
+    }
+
+    @keyframes scholia-hero-sheet {
+      from {
+        transform: translateY(0);
+      }
+      to {
+        transform: translateY(34px);
+      }
+    }
+
+    .hero-parallax-note {
+      animation: scholia-hero-note linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 700px;
+    }
+
+    @keyframes scholia-hero-note {
+      from {
+        transform: translateY(0);
+      }
+      to {
+        transform: translateY(-20px);
+      }
+    }
+  }
+}
+
+/* Zero-JS initial hero entrance (keeps TBT near 0 ms while preserving editorial poise) */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-enter {
+    animation: scholia-hero-enter 0.42s cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+
+  @keyframes scholia-hero-enter {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/* Shimmer animation for skeleton loaders (opacity pulse, reduced-motion safe) */
+.skeleton {
+  background-color: var(--surface-alt);
+  border-radius: var(--radius-sm);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton {
+    animation: scholia-skeleton 1.5s ease-in-out infinite;
+  }
+
+  @keyframes scholia-skeleton {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.55;
+    }
+  }
+}

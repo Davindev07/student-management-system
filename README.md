@@ -1,466 +1,128 @@
-# Student Management System
+# Scholia — Academic OS
 
-A full-stack **MERN (MongoDB, Express.js, React.js, Node.js)** Student Management System for managing student records with a clean, responsive interface.
+> **The operating system for modern education.**
 
-## 🌐 Live Demo
-
-**Frontend:** https://student-management-system-hmt8.vercel.app
-
-**Backend API:** https://student-management-system-ashy-rho.vercel.app
-
-**Students API:** https://student-management-system-ashy-rho.vercel.app/api/students
-
-## 💻 GitHub Repository
-
-https://github.com/Davindev07/student-management-system
+Scholia upgrades a traditional MERN Student Management System into a calm, security-hardened, modular **Academic OS** supporting both **schools** and **colleges**, six backend-enforced user roles, daily academic operations, real-data analytics, formula-safe reports, and an isolated zero-network public demonstration.
 
 ---
 
-## ✨ Features
+## Core Capabilities
 
-- 📊 Dashboard with student statistics
-- 👨‍🎓 Add student records
-- 👁️ View student details
-- ✏️ Edit student records
-- 🗑️ Delete student records
-- 🔍 Search students by name, roll number, or class
-- 🌙 Dark / Light mode
-- 💾 Persistent theme preference using local storage
-- 📱 Responsive user interface
-- 🔗 REST API integration
-- ☁️ MongoDB Atlas cloud database
-- 🚀 Frontend and backend deployed on Vercel
-- 🔄 Complete CRUD functionality on the live deployment
-
----
-
-## 🛠️ Tech Stack
-
-### Frontend
-- React.js
-- Vite
-- React Router
-- Axios
-- JavaScript
-- Custom CSS
-
-### Backend
-- Node.js
-- Express.js
-- Mongoose
-- CORS
-
-### Database
-- MongoDB
-- MongoDB Atlas
-
-### Deployment
-- Vercel — Frontend
-- Vercel — Backend
-
-### Version Control
-- Git
-- GitHub
+- **Configurable Academic Hierarchies**
+  - **School:** `Institution → Academic Year → Standard/Class → Section → Subject`
+  - **College:** `Institution → Department → Programme → Academic Year → Semester → Batch → Subject`
+- **Six Role-Specific Dashboards & Enforced Permissions**
+  - **Administrator:** operations command center, users & roles, institution configuration, setup checklist, audit logs.
+  - **Principal / Director:** leadership briefing, attendance sparkline trend, published-only performance comparisons, support indicators.
+  - **HOD / Supervisor:** scoped department queues, pending marks approvals & publication, leave reviews, follow-up alerts.
+  - **Teacher / Faculty:** daily teaching desk, timetable slots, pending registers, spreadsheet-style marks entry, assignments & submissions.
+  - **Student:** personal academic ledger, subject-wise attendance, published results only, deadlines, notices, leave requests.
+  - **Parent / Guardian:** consent-gated multi-child portal with immediate cache purging when switching linked children.
+- **Core Academic Operations**
+  - Attendance registers (daily/period & lecture/batch) with approved-leave flags, duplicate prevention, and auditable corrections.
+  - Conflict-aware timetable scheduling (faculty, group, and room overlap detection).
+  - Examinations & marks workflow (`draft → submitted → returned | approved → published`) with keyboard-navigable spreadsheet entry, paste support, real student names/roll numbers, and audited post-publish corrections.
+  - Assignments (text & validated `http`/`https` link submissions) and review feedback.
+  - Digital leave management with workflow transitions.
+  - Audience-scoped institutional notices (draft/publish/expire/archive + read tracking).
+  - Unified academic calendar with built-in **RFC 5545 `.ics`** export.
+  - Permission-aware `Ctrl+K` global search and consolidated Student Workspace view.
+  - **7 Role-Scoped Academic Reports** with print/PDF layout and **CWE-1236 formula-safe CSV export**.
+- **Isolated Interactive Public Demo (`/demo`)**
+  - Explore School and College scenarios across all six roles entirely in browser-local memory (**zero API calls**, zero accounts required, fictional data only, working Reset button).
+- **₹0-First Architecture**
+  - Zero paid external APIs: in-app notifications, admin-assisted one-time password recovery tokens, text/link assignment submissions, local browser QR MFA rendering (`qrcode`), custom accessible SVG charts, and built-in `.ics` exports.
 
 ---
 
-## 🏗️ Application Architecture
+## Technology Stack
+
+- **Frontend:** React 18, Vite 5, TypeScript, React Router 7, Tailwind CSS 4, TanStack Query 5, React Hook Form + Zod 4, Motion, Lucide Icons, `qrcode`.
+- **Backend:** Node.js, Express 4, TypeScript, Mongoose 9, MongoDB, Zod 4, Helmet, `express-rate-limit` + shared MongoDB rate-limit store.
+- **Testing & QA:** Vitest, Supertest, Playwright, `axe-core`, Lighthouse, ESLint, Prettier.
+
+---
+
+## Project Structure
 
 ```text
-                    USER / BROWSER
-                         │
-                         ▼
-              ┌─────────────────────┐
-              │   Vercel Frontend   │
-              │   React + Vite      │
-              └──────────┬──────────┘
-                         │
-                    Axios / REST API
-                         │
-                         ▼
-              ┌─────────────────────┐
-              │    Vercel Backend   │
-              │ Node.js + Express   │
-              │     + Mongoose      │
-              └──────────┬──────────┘
-                         │
-                    MongoDB URI
-                         │
-                         ▼
-              ┌─────────────────────┐
-              │    MongoDB Atlas    │
-              │ Student Database    │
-              └─────────────────────┘
-```
-
-## 📁 Project Structure
-
-```text
-student-management-system/
-│
-├── backend/
-│   ├── models/
-│   │   └── Student.js
-│   ├── routes/
-│   │   └── students.js
-│   ├── .env.example
-│   ├── .gitignore
-│   ├── package.json
-│   ├── package-lock.json
-│   ├── server.js
-│   └── vercel.json
-│
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── context/
-│   │   ├── App.jsx
-│   │   ├── api.js
-│   │   ├── index.css
-│   │   └── main.jsx
-│   ├── .env.example
-│   ├── .gitignore
-│   ├── package.json
-│   ├── package-lock.json
-│   ├── vercel.json
-│   └── vite.config.js
-│
-└── README.md
+sms/
+├── .agents/skills/          # Project-owned reusable engineering & release skills
+├── docs/                    # Architecture, API, Database, Design, Security, Deployment, Phase 1–5 reports
+├── e2e/                     # Playwright + axe-core + Lighthouse verification scripts
+├── frontend/                # React + Vite + TypeScript client (code-split)
+└── backend/                 # Modular TypeScript Express API (/api/v1) + legacy migration dry-run script
+    ├── src/
+    │   ├── config/          # Validated env schema, DB deduplication, RBAC matrix
+    │   ├── middleware/      # Session auth, CSRF/Origin checks, MFA policy gate, validation
+    │   ├── modules/         # auth, institutions, users, academics, profiles, guardians, audit, operations, analytics
+    │   ├── utilities/       # OWASP scrypt, AES-256-GCM, RFC 6238 TOTP, errors, logger
+    │   ├── app.ts           # Express app factory
+    │   ├── server.ts        # Local development server entry
+    │   └── serverless.ts    # Vercel serverless entry (legacy unauthenticated routes disabled)
+    └── scripts/             # Dry-run-by-default legacy student migration script
 ```
 
 ---
 
-# 🚀 Getting Started Locally
+## Local Development Setup
 
-## Prerequisites
+> **Security note:** Never store real credentials in Git or share `.env` files. Local tests connect strictly to loopback MongoDB (`127.0.0.1`).
 
-Install:
-
-1. **Node.js** — LTS version recommended
-2. **MongoDB Community Server** for local MongoDB development, or use MongoDB Atlas
-
-## 1. Clone the Repository
-
-```bash
-git clone https://github.com/Davindev07/student-management-system.git
-cd student-management-system
-```
-
-## 2. Start the Backend
+### 1. Backend (`/api/v1`)
 
 ```bash
 cd backend
+cp .env.example .env    # Use local loopback MongoDB URI only
 npm install
-npm start
+npm run dev:ts          # Runs TypeScript API on http://localhost:5000
 ```
 
-The backend runs on:
-
-```text
-http://localhost:5000
-```
-
-For development with Nodemon:
-
-```bash
-npm run dev
-```
-
-### Backend environment variables
-
-Create `backend/.env` if you want to configure them explicitly. Use `backend/.env.example` as the template:
-
-```env
-MONGODB_URI=mongodb://127.0.0.1:27017/studentDB
-PORT=5000
-FRONTEND_URL=http://localhost:5173
-```
-
-If `MONGODB_URI` is not provided, the app falls back to:
-
-```text
-mongodb://127.0.0.1:27017/studentDB
-```
-
-**Never commit real credentials or `.env` files.**
-
-## 3. Start the Frontend
-
-Open a second terminal:
+### 2. Frontend
 
 ```bash
 cd frontend
+cp .env.example .env    # Defaults to same-origin /api/v1
 npm install
-npm run dev
-```
-
-Vite will provide a local URL similar to:
-
-```text
-http://localhost:5173
-```
-
-### Frontend environment variable
-
-Use `frontend/.env.example` as the template:
-
-```env
-VITE_API_URL=http://localhost:5000/api/students
-```
-
-If it is not provided, the frontend falls back to the same local API URL.
-
----
-
-# ☁️ Deployment
-
-The deployed architecture is:
-
-```text
-MongoDB Atlas
-      ↓
-Vercel Backend
-      ↓
-Vercel Frontend
-```
-
-## Step 1 — MongoDB Atlas
-
-1. Create/sign in to MongoDB Atlas.
-2. Create a database deployment.
-3. Create a database user.
-4. Configure Network Access for the deployed backend.
-5. Choose **Connect → Drivers → Node.js**.
-6. Copy the `mongodb+srv://...` connection string.
-7. Keep credentials private and store the connection string in Vercel Environment Variables.
-
-## Step 2 — Deploy Backend to Vercel
-
-1. Import the GitHub repository.
-2. Set **Root Directory** to `backend`.
-3. Use **Express** as the application preset.
-4. Add these environment variables:
-
-```text
-MONGODB_URI
-FRONTEND_URL
-```
-
-5. Deploy.
-
-Backend:
-
-https://student-management-system-ashy-rho.vercel.app
-
-Students API:
-
-https://student-management-system-ashy-rho.vercel.app/api/students
-
-The API returns `[]` when the database contains no students.
-
-## Step 3 — Deploy Frontend to Vercel
-
-1. Create another Vercel project from the same GitHub repository.
-2. Set **Root Directory** to `frontend`.
-3. Use **Vite** as the application preset.
-4. Add:
-
-```text
-VITE_API_URL=https://student-management-system-ashy-rho.vercel.app/api/students
-```
-
-5. Deploy.
-
-Frontend:
-
-https://student-management-system-hmt8.vercel.app
-
-## Step 4 — Configure CORS
-
-Set the backend environment variable:
-
-```text
-FRONTEND_URL=https://student-management-system-hmt8.vercel.app
-```
-
-Then redeploy the backend so the change takes effect.
-
-The frontend also includes a Vercel SPA rewrite so routes such as `/students`, `/add`, and `/edit/:id` work correctly after refresh.
-
----
-
-# 🧪 Live Verification
-
-The deployed application has been verified for:
-
-- ✅ Frontend loading
-- ✅ Backend response
-- ✅ MongoDB Atlas connection
-- ✅ Create student
-- ✅ Read student list
-- ✅ View student details
-- ✅ Update student
-- ✅ Delete student
-- ✅ Search
-- ✅ Dark / Light mode
-- ✅ Client-side navigation
-
-Request flow:
-
-```text
-React Frontend
-      ↓
-Axios
-      ↓
-Vercel Express API
-      ↓
-Mongoose
-      ↓
-MongoDB Atlas
+npm run dev             # Runs Vite dev server on http://localhost:5173
 ```
 
 ---
 
-# 🔌 API Endpoints
+## Testing & Verification Commands
 
-Base URL:
+```bash
+# Backend (requires isolated loopback MongoDB for integration suites)
+cd backend
+npm run typecheck
+npm run lint
+npm run test -- --no-file-parallelism
+npm run build
 
-```text
-https://student-management-system-ashy-rho.vercel.app/api/students
+# Frontend
+cd frontend
+npm run typecheck
+npm run lint
+npm run test
+npm run build
 ```
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/api/students` | Get all students |
-| GET | `/api/students/:id` | Get one student |
-| POST | `/api/students` | Add a student |
-| PUT | `/api/students/:id` | Update a student |
-| DELETE | `/api/students/:id` | Delete a student |
+---
+
+## Security & Privacy Highlights
+
+- **Password hashing:** OWASP-recommended `scrypt(N=65536, r=8, p=2, keylen=64)` with transparent login rehashing of legacy hashes.
+- **Sessions & CSRF:** Server-backed opaque `HttpOnly`, `SameSite=Lax`, `Secure` (production) cookies with SHA-256 hashed tokens in MongoDB, constant-time `X-CSRF-Token`, Origin validation, and `Cache-Control: no-store` on `/api/v1/*`.
+- **TOTP MFA:** RFC 6238 authenticator secrets encrypted at rest with **AES-256-GCM**, atomic replay protection (`lastUsedStep`), atomic **64-bit** single-use recovery codes, local QR generation, and mandatory administrator MFA policy in production (`REQUIRE_ADMIN_MFA`).
+- **Authorization:** Deny-by-default RBAC, server-derived `institutionId` scoping, teacher assignment checks, HOD department scoping, student/parent published-only result filtering, and adult-student guardian consent gating.
+- **Exports & Demo Isolation:** CWE-1236 formula-injection neutralization on all CSV exports; zero network requests from `/demo`.
+
+See [`docs/SECURITY.md`](./docs/SECURITY.md), [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md), and [`docs/FINAL-PROJECT-REPORT.md`](./docs/FINAL-PROJECT-REPORT.md) for full details.
 
 ---
 
-# 👨‍🎓 Student Data Model
+## Known Limitations
 
-| Field | Type | Required |
-|---|---|---|
-| `name` | String | Yes |
-| `rollNo` | String | Yes |
-| `className` | String | Yes |
-| `email` | String | No |
-| `phone` | String | No |
-| `address` | String | No |
-| `dob` | Date | No |
-| `createdAt` | Date | Automatically generated |
-
----
-
-# 🔐 Environment Variables
-
-### Backend
-
-```env
-MONGODB_URI=
-PORT=5000
-FRONTEND_URL=
-```
-
-### Frontend
-
-```env
-VITE_API_URL=
-```
-
-Never commit `.env` files or real database credentials. Use the `.env.example` files as templates.
-
----
-
-# 🖥️ UI Features
-
-### Dashboard
-- Total student count
-- Class count
-- Recently added students
-
-### Student Management
-- Add
-- View
-- Edit
-- Delete
-- Search
-
-### Theme
-- Light mode
-- Dark mode
-- Preference saved in local storage
-
-### Design
-- Responsive layout
-- Custom styling
-- Clean cards and tables
-- Consistent typography
-- Light and dark theme support
-
----
-
-# 🧪 Suggested College Report Screenshots
-
-1. Dashboard
-2. Student List
-3. Add Student form
-4. Edit Student form
-5. Student Details
-6. Live deployed application
-7. MongoDB Atlas database
-8. API testing / backend response
-
-Avoid publishing real students' personal information in public screenshots.
-
----
-
-# 📚 What This Project Demonstrates
-
-- React component development
-- React Router
-- State and context management
-- REST APIs
-- Axios
-- Express.js routing
-- Node.js backend development
-- MongoDB and Mongoose
-- CRUD operations
-- Environment variables
-- CORS
-- Git and GitHub
-- Vercel deployment
-- MongoDB Atlas
-- Frontend/backend/cloud database integration
-
----
-
-# 🔮 Future Improvements
-
-- Authentication and authorization
-- Admin/user roles
-- Pagination
-- Advanced filtering
-- Form validation improvements
-- Export student records
-- Attendance management
-- Student performance tracking
-- Automated testing
-- More detailed analytics
-
----
-
-## 👨‍💻 Author
-
-**Davin Patel**  
-Computer Engineering Student
-
-## ⭐ Project Links
-
-**Live Demo:**  
-https://student-management-system-hmt8.vercel.app
-
-**GitHub:**  
-https://github.com/Davindev07/student-management-system
+- No external email API or file-upload bucket by design (₹0-first policy).
+- Development-only tooling advisories (`vitest`/`tinypool`/`vite`/`nodemon`) exist outside production runtime (**0 runtime vulnerabilities** in `npm audit --omit=dev`).
+- Legacy production cutover (`backend/server.js` → `backend/src/serverless.ts`) requires owner approval, private env configuration, and credential rotation.
