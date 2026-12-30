@@ -141,8 +141,8 @@ export function LandingPage() {
                 Explore live demo
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
-              <Link to="/login" className={buttonClasses("outline", "lg")}>
-                Sign in
+              <Link to="/register?mode=sample" className={buttonClasses("outline", "lg")}>
+                Get started
               </Link>
             </div>
 

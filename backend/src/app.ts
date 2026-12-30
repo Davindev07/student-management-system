@@ -23,6 +23,7 @@ import { createFacultyV1Router, createStudentsV1Router } from "./modules/profile
 import { createStudentRouter } from "./modules/students/student.routes.js";
 import type { StudentRepository } from "./modules/students/student.repository.js";
 import { createUsersRouter } from "./modules/users/users.routes.js";
+import { createSandboxRouter } from "./modules/sandbox/sandbox.routes.js";
 import { createWorkspaceRouter } from "./modules/workspace/workspace.routes.js";
 import { errorHandler, notFoundHandler } from "./utilities/errors.js";
 
@@ -95,6 +96,7 @@ export function createApp(options: CreateAppOptions): Express {
     app.use("/api/v1", csrfGuard);
     app.use("/api/v1/auth", createAuthRouter({ isProduction, enableRateLimit: options.enableRateLimit, csrfGuard }));
     app.use("/api/v1/invitations", createInvitationsRouter({ enableRateLimit: options.enableRateLimit }));
+    app.use("/api/v1/sandbox", createSandboxRouter({ isProduction, enableRateLimit: options.enableRateLimit, csrfGuard }));
     app.use("/api/v1/institution", createInstitutionRouter());
     app.use("/api/v1/users", createUsersRouter());
     app.use("/api/v1/academics", createAcademicsRouter());

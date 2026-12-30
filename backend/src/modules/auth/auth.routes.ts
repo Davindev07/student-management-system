@@ -183,8 +183,16 @@ export function createAuthRouter(options: {
       }
 
       // Mandatory administrator MFA policy (active in production or REQUIRE_ADMIN_MFA=true)
+      const institution = await InstitutionModel.findById(user.institutionId).lean();
+      if (institution?.isSandbox && institution.sandboxExpiresAt && institution.sandboxExpiresAt <= new Date()) {
+        next(new AppError(403, "SANDBOX_EXPIRED", "This sample workspace has expired. Create a new sample workspace to continue exploring."));
+        return;
+      }
+
+      // Mandatory admin MFA enforced strictly on genuine institutions & DEMO-ACADEMY;
+      // ephemeral self-service sandbox workspaces hold synthetic expiring records only.
       const mfaEnrollmentRequired =
-        user.roles.includes("administrator") && !mfa && isAdminMfaMandatory();
+        user.roles.includes("administrator") && !mfa && isAdminMfaMandatory() && !institution?.isSandbox;
 
       // Transparent backward-compatible rehash to OWASP scrypt parameters (N=65536, r=8, p=2)
       if (needsPasswordRehash(user.passwordHash)) {
@@ -215,8 +223,6 @@ export function createAuthRouter(options: {
       res.cookie(SESSION_COOKIE_NAME, rawSessionToken, getCookieOptions(SESSION_TTL_MS, true, options.isProduction));
       res.cookie(CSRF_COOKIE_NAME, csrfToken, getCookieOptions(SESSION_TTL_MS, false, options.isProduction));
 
-      const institution = await InstitutionModel.findById(user.institutionId).lean();
-
       void recordAuditEvent({
         institutionId: String(user.institutionId),
         actorUserId: String(user._id),
@@ -244,7 +250,9 @@ export function createAuthRouter(options: {
               code: institution.code,
               type: institution.type,
               timezone: institution.timezone,
-              requireAdultGuardianConsent: institution.requireAdultGuardianConsent
+              requireAdultGuardianConsent: institution.requireAdultGuardianConsent,
+              isSandbox: Boolean(institution.isSandbox),
+              sandboxExpiresAt: institution.sandboxExpiresAt?.toISOString() ?? null
             }
           : null,
         csrfToken,
@@ -303,7 +311,9 @@ export function createAuthRouter(options: {
               code: institution.code,
               type: institution.type,
               timezone: institution.timezone,
-              requireAdultGuardianConsent: institution.requireAdultGuardianConsent
+              requireAdultGuardianConsent: institution.requireAdultGuardianConsent,
+              isSandbox: Boolean(institution.isSandbox),
+              sandboxExpiresAt: institution.sandboxExpiresAt?.toISOString() ?? null
             }
           : null,
         csrfToken: auth.csrfToken

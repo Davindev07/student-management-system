@@ -13,6 +13,9 @@ export interface IInstitution {
   contactEmail?: string;
   activeAcademicYearId?: Types.ObjectId;
   requireAdultGuardianConsent: boolean;
+  isSandbox?: boolean;
+  sandboxExpiresAt?: Date;
+  sandboxOwnerEmail?: string;
   status: "active" | "archived";
   createdAt: Date;
   updatedAt: Date;
@@ -27,10 +30,14 @@ const institutionSchema = new Schema<IInstitution>(
     contactEmail: { type: String, trim: true, lowercase: true, maxlength: 160 },
     activeAcademicYearId: { type: Schema.Types.ObjectId, ref: "AcademicYear" },
     requireAdultGuardianConsent: { type: Boolean, default: true },
+    isSandbox: { type: Boolean, default: false, index: true },
+    sandboxExpiresAt: { type: Date },
+    sandboxOwnerEmail: { type: String, trim: true, lowercase: true, maxlength: 160 },
     status: { type: String, enum: ["active", "archived"], default: "active" }
   },
   { timestamps: true, versionKey: false }
 );
+institutionSchema.index({ isSandbox: 1, sandboxExpiresAt: 1 });
 
 /* ==========================================================================
    2. User & Authentication

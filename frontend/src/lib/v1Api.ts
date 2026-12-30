@@ -94,6 +94,8 @@ export interface AuthInstitution {
   type: "school" | "college";
   timezone: string;
   requireAdultGuardianConsent: boolean;
+  isSandbox?: boolean;
+  sandboxExpiresAt?: string | null;
   terminology?: {
     groupPrimary: string;
     groupSecondary: string;

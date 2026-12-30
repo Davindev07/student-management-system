@@ -116,7 +116,12 @@ describe("Scholia Academic OS public & platform experience", () => {
     expect(screen.getByText(/Security is never paywalled/i)).toBeInTheDocument();
 
     renderApp("/register");
-    expect(await screen.findByRole("heading", { level: 1, name: /Join Scholia/i })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: /Start exploring Scholia/i })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Create sample workspace/i })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Accept invitation/i })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Real institution/i })).toBeInTheDocument();
+    expect(screen.getByText(/Dr\. Ananya Mehta/i)).toBeInTheDocument();
+    expect(screen.getByText(/Aarav Joshi/i)).toBeInTheDocument();
 
     renderApp("/privacy");
     expect(await screen.findByRole("heading", { level: 1, name: /Privacy policy/i }, { timeout: 6000 })).toBeInTheDocument();
