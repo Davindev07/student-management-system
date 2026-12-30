@@ -28,6 +28,7 @@ import { useAuth } from "../context/AuthContext";
 import { usePreferences } from "../context/PreferencesContext";
 import { PLATFORM_ROLES, type PlatformRole } from "../types/academic";
 import { ActionCenterMenu } from "../components/ui/ActionCenterMenu";
+import { SandboxBanner } from "../components/layout/SandboxBanner";
 import { BrandMark } from "../components/ui/BrandMark";
 import { CommandPalette } from "../components/ui/CommandPalette";
 import { SoundControlsPopover } from "../components/ui/SoundControlsPopover";
@@ -349,6 +350,7 @@ export function PlatformShell({ children }: { children: ReactNode }) {
             <ThemeToggle />
           </div>
         </header>
+        <SandboxBanner />
 
         <main id="platform-main" className="flex-1 w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9">
           {children}

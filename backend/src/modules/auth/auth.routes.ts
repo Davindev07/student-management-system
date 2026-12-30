@@ -87,7 +87,19 @@ export function createAuthRouter(options: {
   router.post("/login", authLimiter, validateBody(loginSchema), async (req, res, next) => {
     try {
       const { email, password, mfaCode } = req.body as z.infer<typeof loginSchema>;
-      const user = await UserModel.findOne({ email }).select("+passwordHash").lean();
+      const matchedUsers = await UserModel.find({ email }).select("+passwordHash").lean();
+      // If an unverified sandbox email ever precedes a genuine invited account with the same email,
+      // strictly resolve the genuine (non-sandbox) account so sandboxes can never shadow real logins.
+      let user = matchedUsers[0] ?? null;
+      if (matchedUsers.length > 1) {
+        const insts = await InstitutionModel.find({
+          _id: { $in: matchedUsers.map((m) => m.institutionId) }
+        })
+          .select("_id isSandbox")
+          .lean();
+        const nonSandboxIds = new Set(insts.filter((i) => !i.isSandbox).map((i) => String(i._id)));
+        user = matchedUsers.find((m) => nonSandboxIds.has(String(m.institutionId))) ?? matchedUsers[0];
+      }
 
       const passwordMatches = user
         ? await verifyPassword(password, user.passwordHash)
@@ -183,8 +195,16 @@ export function createAuthRouter(options: {
       }
 
       // Mandatory administrator MFA policy (active in production or REQUIRE_ADMIN_MFA=true)
+      const institution = await InstitutionModel.findById(user.institutionId).lean();
+      if (institution?.isSandbox && institution.sandboxExpiresAt && institution.sandboxExpiresAt <= new Date()) {
+        next(new AppError(403, "SANDBOX_EXPIRED", "This sample workspace has expired. Create a new sample workspace to continue exploring."));
+        return;
+      }
+
+      // Mandatory admin MFA enforced strictly on genuine institutions & DEMO-ACADEMY;
+      // ephemeral self-service sandbox workspaces hold synthetic expiring records only.
       const mfaEnrollmentRequired =
-        user.roles.includes("administrator") && !mfa && isAdminMfaMandatory();
+        user.roles.includes("administrator") && !mfa && isAdminMfaMandatory() && !institution?.isSandbox;
 
       // Transparent backward-compatible rehash to OWASP scrypt parameters (N=65536, r=8, p=2)
       if (needsPasswordRehash(user.passwordHash)) {
@@ -215,8 +235,6 @@ export function createAuthRouter(options: {
       res.cookie(SESSION_COOKIE_NAME, rawSessionToken, getCookieOptions(SESSION_TTL_MS, true, options.isProduction));
       res.cookie(CSRF_COOKIE_NAME, csrfToken, getCookieOptions(SESSION_TTL_MS, false, options.isProduction));
 
-      const institution = await InstitutionModel.findById(user.institutionId).lean();
-
       void recordAuditEvent({
         institutionId: String(user.institutionId),
         actorUserId: String(user._id),
@@ -244,7 +262,9 @@ export function createAuthRouter(options: {
               code: institution.code,
               type: institution.type,
               timezone: institution.timezone,
-              requireAdultGuardianConsent: institution.requireAdultGuardianConsent
+              requireAdultGuardianConsent: institution.requireAdultGuardianConsent,
+              isSandbox: Boolean(institution.isSandbox),
+              sandboxExpiresAt: institution.sandboxExpiresAt?.toISOString() ?? null
             }
           : null,
         csrfToken,
@@ -303,7 +323,9 @@ export function createAuthRouter(options: {
               code: institution.code,
               type: institution.type,
               timezone: institution.timezone,
-              requireAdultGuardianConsent: institution.requireAdultGuardianConsent
+              requireAdultGuardianConsent: institution.requireAdultGuardianConsent,
+              isSandbox: Boolean(institution.isSandbox),
+              sandboxExpiresAt: institution.sandboxExpiresAt?.toISOString() ?? null
             }
           : null,
         csrfToken: auth.csrfToken
