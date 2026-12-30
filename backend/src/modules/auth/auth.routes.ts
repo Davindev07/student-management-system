@@ -87,7 +87,19 @@ export function createAuthRouter(options: {
   router.post("/login", authLimiter, validateBody(loginSchema), async (req, res, next) => {
     try {
       const { email, password, mfaCode } = req.body as z.infer<typeof loginSchema>;
-      const user = await UserModel.findOne({ email }).select("+passwordHash").lean();
+      const matchedUsers = await UserModel.find({ email }).select("+passwordHash").lean();
+      // If an unverified sandbox email ever precedes a genuine invited account with the same email,
+      // strictly resolve the genuine (non-sandbox) account so sandboxes can never shadow real logins.
+      let user = matchedUsers[0] ?? null;
+      if (matchedUsers.length > 1) {
+        const insts = await InstitutionModel.find({
+          _id: { $in: matchedUsers.map((m) => m.institutionId) }
+        })
+          .select("_id isSandbox")
+          .lean();
+        const nonSandboxIds = new Set(insts.filter((i) => !i.isSandbox).map((i) => String(i._id)));
+        user = matchedUsers.find((m) => nonSandboxIds.has(String(m.institutionId))) ?? matchedUsers[0];
+      }
 
       const passwordMatches = user
         ? await verifyPassword(password, user.passwordHash)

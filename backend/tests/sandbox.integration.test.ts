@@ -225,5 +225,36 @@ describe("Self-Service Sample Workspaces & Tenant Isolation", () => {
     expect(delA.status).toBe(200);
     expect(await InstitutionModel.findById(instAId)).toBeNull();
     expect(await StudentProfileModel.countDocuments({ institutionId: realInstId })).toBe(1);
+
+    // 10. Email-ownership boundary: an unverified sandbox cannot shadow a genuine invited account
+    const squatRes = await request(app)
+      .post("/api/v1/sandbox/create")
+      .set("Origin", ORIGIN)
+      .send({
+        institutionType: "college",
+        email: "invited.later@example.edu",
+        password: "SquatterPass!2026"
+      });
+    expect(squatRes.status).toBe(201);
+    const realInvited = await UserModel.create({
+      institutionId: realInstId,
+      email: "invited.later@example.edu",
+      fullName: "Genuine Invited Staff",
+      passwordHash: await hashPassword("GenuineStaff!2026"),
+      roles: ["teacher"],
+      status: "active"
+    });
+    const loginReal = await request(app)
+      .post("/api/v1/auth/login")
+      .set("Origin", ORIGIN)
+      .send({ email: "invited.later@example.edu", password: "GenuineStaff!2026" });
+    expect(loginReal.status).toBe(200);
+    expect(loginReal.body.user.id).toBe(String(realInvited._id));
+    expect(loginReal.body.institution.isSandbox).toBe(false);
+    const loginSquatterBlocked = await request(app)
+      .post("/api/v1/auth/login")
+      .set("Origin", ORIGIN)
+      .send({ email: "invited.later@example.edu", password: "SquatterPass!2026" });
+    expect(loginSquatterBlocked.status).toBe(401);
   });
 });
