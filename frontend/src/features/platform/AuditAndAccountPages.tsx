@@ -136,9 +136,12 @@ export function AccountPage() {
     soundEnabled,
     toggleSoundWithFeedback,
     scrollSoundEnabled,
-    setScrollSoundEnabled,
+    toggleScrollSoundWithFeedback,
     soundVolume,
     setSoundVolume,
+    scrollSoundVolume,
+    setScrollSoundVolume,
+    playScrollTestCue,
     reducedMotion,
     setReducedMotion,
     tableDensity,
@@ -371,6 +374,7 @@ export function AccountPage() {
               <label className="flex items-start gap-2.5 text-[0.9rem] text-text cursor-pointer">
                 <input
                   type="checkbox"
+                  data-sound="custom"
                   checked={soundEnabled}
                   onChange={() => {
                     toggleSoundWithFeedback();
@@ -383,16 +387,38 @@ export function AccountPage() {
                 </span>
               </label>
 
-              <label className="flex items-start gap-2.5 text-[0.875rem] text-text-muted cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={scrollSoundEnabled}
-                  disabled={!soundEnabled}
-                  onChange={(e) => setScrollSoundEnabled(e.target.checked)}
-                  className="mt-1 accent-[var(--accent)]"
-                />
-                <span>Subtle homepage section transition cues (optional; off by default).</span>
-              </label>
+              <div className="pt-3 border-t border-border-subtle space-y-3">
+                <label className="flex items-start gap-2.5 text-[0.875rem] text-text cursor-pointer">
+                  <input
+                    type="checkbox"
+                    data-sound="custom"
+                    checked={scrollSoundEnabled}
+                    onChange={() => toggleScrollSoundWithFeedback()}
+                    className="mt-1 accent-[var(--accent)]"
+                  />
+                  <span>Subtle homepage scroll-section cues (independent opt-in; off by default).</span>
+                </label>
+                <div className="flex flex-wrap items-center gap-4">
+                  <div className="flex-1 min-w-[200px]">
+                    <label htmlFor="pref-scroll-volume" className="text-[0.82rem] font-medium text-text-muted block mb-1.5">
+                      Scroll cue volume: {Math.round(scrollSoundVolume * 100)}%
+                    </label>
+                    <input
+                      id="pref-scroll-volume"
+                      type="range"
+                      min={0}
+                      max={1}
+                      step={0.05}
+                      value={scrollSoundVolume}
+                      onChange={(e) => setScrollSoundVolume(Number(e.target.value))}
+                      className="w-full accent-[var(--accent)]"
+                    />
+                  </div>
+                  <Button variant="outline" size="sm" data-sound="custom" onClick={playScrollTestCue}>
+                    Test scroll cue
+                  </Button>
+                </div>
+              </div>
 
               <div className="flex flex-wrap items-center gap-4">
                 <div className="flex-1 min-w-[200px]">
@@ -410,7 +436,7 @@ export function AccountPage() {
                     className="w-full accent-[var(--accent)]"
                   />
                 </div>
-                <Button variant="outline" size="sm" onClick={() => void playTestCue()}>
+                <Button variant="outline" size="sm" data-sound="custom" onClick={playTestCue}>
                   <Volume2 className="w-4 h-4" aria-hidden="true" />
                   Test sound
                 </Button>

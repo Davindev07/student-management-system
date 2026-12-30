@@ -1,4 +1,5 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
+import { usePreferences } from "../../context/PreferencesContext";
 import { Link } from "react-router-dom";
 import { ArrowRight, ChevronDown, ShieldCheck } from "lucide-react";
 import { buttonClasses } from "../../components/ui/Button";
@@ -73,6 +74,47 @@ const PRICING_LEDGER_ROWS = [
 ];
 
 export function LandingPage() {
+  const { playCue, scrollSoundEnabled } = usePreferences();
+
+  // Independent opt-in scroll section cues (off by default, 550ms mount guard, 1800ms cooldown)
+  useEffect(() => {
+    if (!scrollSoundEnabled || typeof IntersectionObserver === "undefined") return;
+    const ids = [
+      "ecosystem",
+      "workspaces",
+      "operations",
+      "families",
+      "security-heading",
+      "pricing-heading",
+      "faq-heading",
+      "creator-intro-heading"
+    ];
+    const mountedAt = Date.now();
+    let lastId = "";
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (Date.now() - mountedAt < 550) return;
+        for (const entry of entries) {
+          if (entry.isIntersecting && entry.target.id !== lastId) {
+            lastId = entry.target.id;
+            playCue("section");
+          }
+        }
+      },
+      { threshold: 0.4 }
+    );
+    const timer = window.setTimeout(() => {
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el) observer.observe(el);
+      }
+    }, 300);
+    return () => {
+      window.clearTimeout(timer);
+      observer.disconnect();
+    };
+  }, [playCue, scrollSoundEnabled]);
+
   return (
     <PublicLayout>
       {/* Section 1 — Editorial Hero (3 clean layers + wide authentic Academic Register sheet) */}

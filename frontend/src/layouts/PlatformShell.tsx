@@ -30,6 +30,7 @@ import { PLATFORM_ROLES, type PlatformRole } from "../types/academic";
 import { ActionCenterMenu } from "../components/ui/ActionCenterMenu";
 import { BrandMark } from "../components/ui/BrandMark";
 import { CommandPalette } from "../components/ui/CommandPalette";
+import { SoundControlsPopover } from "../components/ui/SoundControlsPopover";
 import { ThemeToggle } from "../components/ui/ThemeToggle";
 import { Skeleton } from "../components/ui/Feedback";
 import { UnauthorizedPage } from "../features/auth/UnauthorizedPage";
@@ -264,6 +265,7 @@ export function PlatformShell({ children }: { children: ReactNode }) {
         </div>
         <button
           type="button"
+          data-sound="off"
           onClick={() => void handleSignOut()}
           className="w-full flex items-center gap-2 px-3 py-2 rounded-[var(--radius-md)] text-[0.85rem] font-medium text-danger hover:bg-danger-soft cursor-pointer transition-colors"
         >
@@ -343,6 +345,7 @@ export function PlatformShell({ children }: { children: ReactNode }) {
               </kbd>
             </button>
             <ActionCenterMenu />
+            <SoundControlsPopover />
             <ThemeToggle />
           </div>
         </header>

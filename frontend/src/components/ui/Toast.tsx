@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
 import { CheckCircle2, Info, AlertCircle, X } from "lucide-react";
+import { isSensitiveMessage, usePreferences } from "../../context/PreferencesContext";
 import { cn } from "../../lib/utils";
 
 type ToastTone = "success" | "error" | "info";
@@ -18,6 +19,7 @@ const ToastContext = createContext<ToastContextValue | null>(null);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const { playCue } = usePreferences();
 
   const dismiss = useCallback((id: number) => {
     setToasts((prev) => prev.filter((item) => item.id !== id));
@@ -27,9 +29,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     (message: string, tone: ToastTone = "info") => {
       const id = Date.now() + Math.floor(Math.random() * 1000);
       setToasts((prev) => [...prev.slice(-3), { id, message, tone }]);
+      if (!isSensitiveMessage(message)) {
+        playCue(tone === "success" ? "confirm" : tone === "error" ? "error" : "notice");
+      }
       window.setTimeout(() => dismiss(id), 4200);
     },
-    [dismiss]
+    [dismiss, playCue]
   );
 
   return (

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { usePreferences } from "../../context/PreferencesContext";
 import { cn } from "../../lib/utils";
 
 const OPERATIONS_STEPS = [
@@ -54,6 +55,7 @@ const OPERATIONS_STEPS = [
 
 export function OperationsSection() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const { playCue } = usePreferences();
   const active = OPERATIONS_STEPS[activeIndex];
   const progressScale = (activeIndex + 1) / OPERATIONS_STEPS.length;
 
@@ -85,7 +87,10 @@ export function OperationsSection() {
                 <li key={step.id}>
                   <button
                     type="button"
-                    onClick={() => setActiveIndex(index)}
+                    onClick={() => {
+                      if (index !== activeIndex) playCue("toggle");
+                      setActiveIndex(index);
+                    }}
                     aria-pressed={isActive}
                     className={cn(
                       "w-full text-left flex items-baseline gap-4 py-4 pl-4 pr-2 border-l-2 cursor-pointer bg-transparent transition-[border-color,color,background-color] duration-[var(--duration-fast)]",

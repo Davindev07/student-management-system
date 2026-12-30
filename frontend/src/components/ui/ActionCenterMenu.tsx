@@ -101,7 +101,13 @@ export function ActionCenterMenu() {
       <button
         ref={triggerRef}
         type="button"
-        onClick={() => setOpen((prev) => !prev)}
+        onClick={() => {
+          setOpen((prev) => {
+            const next = !prev;
+            playCue(next ? "notice" : "toggle");
+            return next;
+          });
+        }}
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-label={unreadCount > 0 ? `Action Center (${unreadCount} unread)` : "Action Center"}
@@ -158,7 +164,10 @@ export function ActionCenterMenu() {
               <button
                 key={key}
                 type="button"
-                onClick={() => setCategory(key)}
+                onClick={() => {
+                  if (category !== key) playCue("toggle");
+                  setCategory(key);
+                }}
                 className={`px-2.5 py-1 rounded-[var(--radius-pill)] text-[0.74rem] font-medium cursor-pointer whitespace-nowrap transition-colors ${
                   category === key
                     ? "bg-accent-soft text-accent-text"

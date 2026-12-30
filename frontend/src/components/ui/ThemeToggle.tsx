@@ -16,6 +16,7 @@ export function ThemeToggle({ className, inverted = false }: { className?: strin
   return (
     <button
       type="button"
+      data-sound="custom"
       onClick={handleToggle}
       aria-label={nextLabel}
       className={cn(

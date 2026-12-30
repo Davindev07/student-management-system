@@ -53,7 +53,9 @@ export function DeveloperPage() {
     soundEnabled,
     toggleSoundWithFeedback,
     scrollSoundEnabled,
-    setScrollSoundEnabled,
+    toggleScrollSoundWithFeedback,
+    scrollSoundVolume,
+    setScrollSoundVolume,
     playCue,
     playTestCue,
     lastSoundMessage
@@ -104,7 +106,7 @@ export function DeveloperPage() {
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Button onClick={() => setContactDialogOpen(true)}>
+                <Button data-sound="custom" onClick={() => setContactDialogOpen(true)}>
                   <Mail className="w-4 h-4" aria-hidden="true" />
                   Connect with {creator.name.split(" ")[0]}
                 </Button>
@@ -187,6 +189,7 @@ export function DeveloperPage() {
                     <dd className="m-0 mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-2">
                       <button
                         type="button"
+                        data-sound="custom"
                         onClick={toggleSoundWithFeedback}
                         aria-pressed={soundEnabled}
                         className="inline-flex items-center gap-1.5 text-[0.84rem] font-medium text-text hover:text-accent-text bg-transparent border-0 p-0 cursor-pointer"
@@ -200,7 +203,8 @@ export function DeveloperPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => void playTestCue()}
+                        data-sound="custom"
+                        onClick={playTestCue}
                         className="text-[0.82rem] font-medium text-accent-text underline underline-offset-2 bg-transparent border-0 p-0 cursor-pointer"
                       >
                         Test sound
@@ -208,12 +212,24 @@ export function DeveloperPage() {
                       <label className="inline-flex items-center gap-1.5 text-[0.78rem] text-text-muted cursor-pointer">
                         <input
                           type="checkbox"
+                          data-sound="custom"
                           checked={scrollSoundEnabled}
-                          disabled={!soundEnabled}
-                          onChange={(e) => setScrollSoundEnabled(e.target.checked)}
+                          onChange={() => toggleScrollSoundWithFeedback()}
                         />
-                        Section cues
+                        Section cues ({Math.round(scrollSoundVolume * 100)}%)
                       </label>
+                      {scrollSoundEnabled && (
+                        <input
+                          type="range"
+                          aria-label="Scroll section cue volume"
+                          min={0}
+                          max={1}
+                          step={0.05}
+                          value={scrollSoundVolume}
+                          onChange={(e) => setScrollSoundVolume(Number(e.target.value))}
+                          className="w-24 accent-[var(--accent)]"
+                        />
+                      )}
                     </dd>
                     {lastSoundMessage && (
                       <p aria-live="polite" className="text-[0.76rem] text-accent-text m-0 mt-1.5">

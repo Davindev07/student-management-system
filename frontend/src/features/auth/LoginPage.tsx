@@ -85,7 +85,7 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-bg text-text flex flex-col">
+    <div data-sound-sensitive="true" className="min-h-screen bg-bg text-text flex flex-col">
       <header className="px-5 sm:px-8 h-[var(--nav-height)] flex items-center justify-between border-b border-border-subtle">
         <Link to="/" className="no-underline">
           <BrandMark subtitle="Academic OS" />
@@ -131,6 +131,7 @@ export function LoginPage() {
                 ariaLabel="Portal entrance selector"
                 value={portal}
                 onChange={setPortal}
+                silent
                 className="flex-nowrap min-w-max"
                 options={[
                   { id: "admin", label: "Admin" },

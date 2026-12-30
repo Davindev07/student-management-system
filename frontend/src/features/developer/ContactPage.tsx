@@ -53,6 +53,7 @@ export function ContactPage() {
   };
 
   const selectCategory = (id: string) => {
+    if (id !== activeCategory.id) playCue("toggle");
     const next = new URLSearchParams(searchParams);
     next.set("category", id);
     setSearchParams(next, { replace: true });
@@ -221,7 +222,7 @@ export function ContactPage() {
               )}
 
               <div className="pt-1 flex flex-wrap items-center gap-3">
-                <a href={mailtoHref} className={buttonClasses("primary", "md")}>
+                <a href={mailtoHref} onClick={() => playCue("confirm")} className={buttonClasses("primary", "md")}>
                   <Mail className="w-4 h-4" aria-hidden="true" />
                   Open email draft
                   <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />

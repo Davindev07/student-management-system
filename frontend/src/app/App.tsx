@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
+import { isSensitivePathname, usePreferences } from "../context/PreferencesContext";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { ProtectedPlatformRoute } from "../layouts/PlatformShell";
 import { LandingPage } from "../features/landing/LandingPage";
@@ -175,10 +176,27 @@ function RouteTitleManager() {
   return null;
 }
 
+function RouteSoundObserver() {
+  const { pathname } = useLocation();
+  const { playCue } = usePreferences();
+  const prevPathRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const prev = prevPathRef.current;
+    prevPathRef.current = pathname;
+    if (prev === null || prev === pathname) return;
+    if (isSensitivePathname(pathname)) return;
+    playCue("notice");
+  }, [pathname, playCue]);
+
+  return null;
+}
+
 export function App() {
   return (
     <>
       <RouteTitleManager />
+      <RouteSoundObserver />
       <Suspense fallback={<RouteFallback />}>
         <Routes>
           {/* Public SaaS website, interactive demo, creator, contact, trust & onboarding */}

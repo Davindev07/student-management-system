@@ -84,7 +84,7 @@ export function RegisterPage() {
 
   return (
     <PublicLayout>
-      <section className="py-14 sm:py-20">
+      <section className="py-14 sm:py-20" data-sound-sensitive="true">
         <div className="mx-auto max-w-[680px] px-5 sm:px-8">
           <div className="mb-8 text-center">
             <h1 className="font-display text-[clamp(2rem,4vw,3rem)] font-medium leading-[1.08] tracking-[-0.028em]">
@@ -102,6 +102,7 @@ export function RegisterPage() {
                 ariaLabel="Account onboarding option"
                 value={tab}
                 onChange={setTab}
+                silent
                 className="mb-6"
                 options={[
                   { id: "invite", label: "Accept invitation" },

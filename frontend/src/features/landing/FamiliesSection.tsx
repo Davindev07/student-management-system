@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { usePreferences } from "../../context/PreferencesContext";
 import { cn } from "../../lib/utils";
 
 interface ChildPreview {
@@ -34,6 +35,7 @@ const SAMPLE_CHILDREN: ChildPreview[] = [
 
 export function FamiliesSection() {
   const [selectedId, setSelectedId] = useState(SAMPLE_CHILDREN[0].id);
+  const { playCue } = usePreferences();
   const child = SAMPLE_CHILDREN.find((item) => item.id === selectedId) ?? SAMPLE_CHILDREN[0];
 
   return (
@@ -58,7 +60,10 @@ export function FamiliesSection() {
                       key={item.id}
                       type="button"
                       aria-pressed={selected}
-                      onClick={() => setSelectedId(item.id)}
+                      onClick={() => {
+                        if (item.id !== selectedId) playCue("toggle");
+                        setSelectedId(item.id);
+                      }}
                       className={cn(
                         "min-h-[34px] px-3 text-[0.82rem] font-medium border-b-2 cursor-pointer bg-transparent transition-colors",
                         selected

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Bell, BookOpen, GraduationCap, Search, Users } from "lucide-react";
 import { apiV1 } from "../../lib/v1Api";
+import { usePreferences } from "../../context/PreferencesContext";
 import { Dialog } from "./Dialog";
 import { Input } from "./FormControls";
 
@@ -16,6 +17,7 @@ const EMPTY_RESULTS: SearchResults = { students: [], groups: [], subjects: [], n
 
 export function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
   const navigate = useNavigate();
+  const { playCue } = usePreferences();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResults>(EMPTY_RESULTS);
   const [loading, setLoading] = useState(false);
@@ -52,6 +54,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
     activeResults.notices.length;
 
   const go = (path: string) => {
+    playCue("toggle");
     onClose();
     setQuery("");
     navigate(path);

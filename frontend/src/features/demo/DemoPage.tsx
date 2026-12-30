@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, RotateCcw, Search } from "lucide-react";
 import { BrandMark } from "../../components/ui/BrandMark";
 import { Button, buttonClasses } from "../../components/ui/Button";
+import { SoundControlsPopover } from "../../components/ui/SoundControlsPopover";
 import { ThemeToggle } from "../../components/ui/ThemeToggle";
 import { Tabs } from "../../components/ui/Tabs";
 import { HorizontalBarChart, SparklineTrend } from "../../components/ui/Charts";
@@ -207,6 +208,7 @@ export function DemoPage() {
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">Reset</span>
           </Button>
+          <SoundControlsPopover />
           <ThemeToggle />
           <Link to="/" className={buttonClasses("ghost", "sm", "hidden sm:inline-flex whitespace-nowrap")}>
             <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Home
@@ -235,7 +237,10 @@ export function DemoPage() {
                 <button
                   key={opt.id}
                   type="button"
-                  onClick={() => setRole(opt.id)}
+                  onClick={() => {
+                    if (opt.id !== role) playCue("toggle");
+                    setRole(opt.id);
+                  }}
                   aria-pressed={active}
                   className={cn(
                     "shrink-0 lg:w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-[var(--radius-sm)] text-[0.85rem] cursor-pointer transition-colors whitespace-nowrap border-l-2",

@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { BrandMark } from "../../components/ui/BrandMark";
 import { buttonClasses } from "../../components/ui/Button";
+import { SoundControlsPopover } from "../../components/ui/SoundControlsPopover";
 import { ThemeToggle } from "../../components/ui/ThemeToggle";
 import { cn } from "../../lib/utils";
 
@@ -73,6 +74,7 @@ export function LandingNavbar() {
         </nav>
 
         <div className="flex items-center gap-2 shrink-0">
+          <SoundControlsPopover />
           <ThemeToggle />
           <Link
             to="/demo"

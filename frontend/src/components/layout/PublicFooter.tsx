@@ -5,7 +5,7 @@ import { SITE_CONFIG } from "../../config/siteConfig";
 import { usePreferences } from "../../context/PreferencesContext";
 
 export function PublicFooter() {
-  const { soundEnabled, toggleSoundWithFeedback, playTestCue, lastSoundMessage, lastSoundStatus } = usePreferences();
+  const { soundEnabled, toggleSoundWithFeedback, scrollSoundEnabled, toggleScrollSoundWithFeedback, playTestCue, lastSoundMessage, lastSoundStatus } = usePreferences();
 
   return (
     <footer className="border-t border-border bg-surface py-12 sm:py-14">
@@ -127,6 +127,7 @@ export function PublicFooter() {
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
+              data-sound="custom"
               onClick={toggleSoundWithFeedback}
               aria-pressed={soundEnabled}
               className="inline-flex items-center gap-1.5 text-[0.8rem] font-medium text-text-muted hover:text-text bg-transparent border-0 p-1 cursor-pointer transition-colors"
@@ -141,6 +142,17 @@ export function PublicFooter() {
             <span aria-hidden="true" className="text-border-strong">·</span>
             <button
               type="button"
+              data-sound="custom"
+              onClick={toggleScrollSoundWithFeedback}
+              aria-pressed={scrollSoundEnabled}
+              className="text-[0.8rem] font-medium text-text-muted hover:text-text bg-transparent border-0 p-1 cursor-pointer transition-colors"
+            >
+              Scroll cues {scrollSoundEnabled ? "on" : "off"}
+            </button>
+            <span aria-hidden="true" className="text-border-strong">·</span>
+            <button
+              type="button"
+              data-sound="custom"
               onClick={playTestCue}
               className="text-[0.8rem] font-medium text-text-subtle hover:text-text underline underline-offset-2 bg-transparent border-0 p-1 cursor-pointer transition-colors"
             >

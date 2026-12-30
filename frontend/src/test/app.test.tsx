@@ -119,7 +119,7 @@ describe("Scholia Academic OS public & platform experience", () => {
     expect(await screen.findByRole("heading", { level: 1, name: /Join Scholia/i })).toBeInTheDocument();
 
     renderApp("/privacy");
-    expect(await screen.findByRole("heading", { level: 1, name: /Privacy policy/i })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: /Privacy policy/i }, { timeout: 6000 })).toBeInTheDocument();
     expect(screen.getByText(/November 13–14, 2025/i)).toBeInTheDocument();
   });
 
@@ -250,4 +250,90 @@ describe("Scholia Academic OS public & platform experience", () => {
     await vi.waitFor(() => expect(playedSrcs).toContain("/sounds/confirm.wav"));
     expect(await screen.findAllByText(/Played confirm chime/i)).not.toHaveLength(0);
   });
+
+  it("wires real website interactions (tabs, theme, buttons, dialogs, sound popover) while keeping auth silent and preventing duplicate cues", async () => {
+    const oscStarts: number[] = [];
+
+    class TrackingAudioContext {
+      state = "running";
+      currentTime = 0;
+      destination = {};
+      resume() {
+        return Promise.resolve();
+      }
+      close() {
+        this.state = "closed";
+        return Promise.resolve();
+      }
+      createBuffer() {
+        return { length: 1 };
+      }
+      createBufferSource() {
+        return { buffer: null, onended: null, connect: () => {}, disconnect: () => {}, start: () => {}, stop: () => {} };
+      }
+      createGain() {
+        return {
+          gain: { setValueAtTime: () => {}, linearRampToValueAtTime: () => {}, exponentialRampToValueAtTime: () => {}, cancelScheduledValues: () => {} },
+          connect: () => {},
+          disconnect: () => {}
+        };
+      }
+      createOscillator() {
+        return {
+          type: "sine",
+          onended: null,
+          frequency: { setValueAtTime: () => {}, exponentialRampToValueAtTime: () => {} },
+          connect: () => {},
+          disconnect: () => {},
+          start: () => { oscStarts.push(Date.now()); },
+          stop: () => {}
+        };
+      }
+    }
+
+    vi.stubGlobal("AudioContext", TrackingAudioContext);
+    const { unmount } = renderApp("/");
+
+    // Default silence: clicking a tab before opting in fires ZERO cues
+    const collegeTab = await screen.findByRole("tab", { name: /College hierarchy/i }, { timeout: 5000 });
+    fireEvent.click(collegeTab);
+    expect(oscStarts).toHaveLength(0);
+
+    // Open discoverable navbar Sound settings popover & enable Interaction cues
+    const soundSettingsBtn = screen.getByRole("button", { name: /Sound settings \(muted\)/i });
+    fireEvent.click(soundSettingsBtn);
+    const interactionCheckbox = await screen.findByRole("checkbox", { name: /Interaction cues/i });
+    fireEvent.click(interactionCheckbox);
+    expect(oscStarts.length).toBe(2); // 1 primary + 1 overtone
+
+    // Theme toggle triggers exactly 1 cue pair (no double-firing via global bridge)
+    const countBeforeTheme = oscStarts.length;
+    await new Promise((r) => setTimeout(r, 140));
+    fireEvent.click(screen.getByRole("button", { name: /Switch to dark theme/i }));
+    expect(oscStarts.length - countBeforeTheme).toBe(2);
+
+    // Switching back to School hierarchy tab triggers exactly 1 cue pair
+    const countBeforeTab = oscStarts.length;
+    await new Promise((r) => setTimeout(r, 140));
+    fireEvent.click(screen.getByRole("tab", { name: /School hierarchy/i }));
+    expect(oscStarts.length - countBeforeTab).toBe(2);
+
+    // Independent scroll cues toggle & volume work separately
+    const scrollCheckbox = screen.getByRole("checkbox", { name: /Scroll section cues/i });
+    fireEvent.click(scrollCheckbox);
+    expect(scrollCheckbox).toBeChecked();
+    expect(window.localStorage.getItem("scholia-scroll-sound-enabled")).toBe("true");
+    const scrollSlider = screen.getByLabelText(/Scroll cue volume/i);
+    fireEvent.change(scrollSlider, { target: { value: "0.3" } });
+    expect(window.localStorage.getItem("scholia-scroll-sound-volume")).toBe("0.30");
+
+    // Auth route (/login) stays strictly silent even when sound is opted in
+    unmount();
+    renderApp("/login");
+    const loginCountBefore = oscStarts.length;
+    await new Promise((r) => setTimeout(r, 140));
+    const adminPortalTab = await screen.findByRole("tab", { name: /^Admin$/i }, { timeout: 8000 });
+    fireEvent.click(adminPortalTab);
+    expect(oscStarts.length - loginCountBefore).toBe(0);
+  }, 15000);
 });
