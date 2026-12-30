@@ -6,4 +6,4 @@ Disallow: /login
 Disallow: /register
 Disallow: /reset-password
 
-Sitemap: https://student-management-system-hmt8.vercel.app/sitemap.xml
+Sitemap: https://scholia-os.vercel.app/sitemap.xml

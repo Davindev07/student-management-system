@@ -29,7 +29,7 @@
 - [ ] `GET /api/health` returns `200 {"status":"healthy"}`
 - [ ] `GET /api/students` returns `404` (legacy unauthenticated bypass closed)
 - [ ] `GET /api/v1/students` unauthenticated returns `401`
-- [ ] `https://student-management-system-hmt8.vercel.app/` loads landing page & `/demo` makes `0` API calls
+- [ ] `https://scholia-os.vercel.app/` loads landing page & `/demo` makes `0` API calls
 - [ ] Initial administrator completes mandatory TOTP MFA enrollment & saves recovery codes offline
 - [ ] All 6 roles sign in over HTTPS with `HttpOnly` `Secure` `SameSite=Lax` cookies
 - [ ] Student & Parent cannot view unpublished assessments or unlinked children

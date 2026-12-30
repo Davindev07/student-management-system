@@ -48,7 +48,7 @@ See [`docs/PRODUCTION-READINESS-AUDIT.md`](./PRODUCTION-READINESS-AUDIT.md) for 
 ## 3. Search Console & Bing Webmaster Tools (Post-Launch Owner Steps)
 
 Not registered yet (do not claim indexing before live cutover). After Production cutover:
-1. Verify ownership of the production domain in **Google Search Console** and submit `https://student-management-system-hmt8.vercel.app/sitemap.xml`.
+1. Verify ownership of the production domain in **Google Search Console** and submit `https://scholia-os.vercel.app/sitemap.xml`.
 2. Import or verify the same site in **Bing Webmaster Tools** and submit the sitemap.
 3. Confirm `/platform/*`, `/login`, `/register`, `/reset-password`, and `/api/*` remain excluded.
 

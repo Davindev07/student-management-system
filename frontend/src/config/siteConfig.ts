@@ -14,7 +14,7 @@ export const SITE_CONFIG = {
   headline: "Education, connected.",
   tagline: "Every classroom. Every learner. One connected workspace.",
   shortTagline: "The operating system for modern education.",
-  canonicalOrigin: "https://student-management-system-hmt8.vercel.app",
+  canonicalOrigin: "https://scholia-os.vercel.app",
   creator: {
     name: "Davin Patel",
     title: "Creator & Developer of Scholia Academic OS",
