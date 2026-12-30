@@ -1,13 +1,12 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, CheckCircle2, Clock } from "lucide-react";
+import { Clock } from "lucide-react";
 import { apiV1 } from "../../lib/v1Api";
 import { useAuth } from "../../context/AuthContext";
 import { readWorkspacePrefs } from "../../lib/workspacePrefs";
 import { Tabs } from "../../components/ui/Tabs";
 import { Skeleton } from "../../components/ui/Feedback";
-import { StatusBadge } from "../../components/ui/Surface";
 import {
   AdminDashboard,
   HodDashboard,
@@ -95,12 +94,17 @@ export function WorkspaceHomePage() {
             {ROLE_TITLES[activeRole] ?? "Workspace"}
           </h1>
           <p className="text-[0.92rem] text-text-muted mt-1 m-0">
-            Welcome, {user?.fullName}. Showing real authorized records only.
+            Welcome back, {user?.fullName}.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <StatusBadge tone="accent">{activeRole}</StatusBadge>
-          {payload?.institution && <StatusBadge tone="neutral">{payload.institution.code}</StatusBadge>}
+        <div className="flex flex-wrap items-center gap-2.5 font-mono text-[0.74rem] uppercase tracking-[0.06em] text-text-subtle">
+          <span className="text-accent-text">{activeRole}</span>
+          {payload?.institution && (
+            <>
+              <span aria-hidden="true" className="text-border-strong">?</span>
+              <span>{payload.institution.code}</span>
+            </>
+          )}
         </div>
       </div>
 
@@ -114,8 +118,8 @@ export function WorkspaceHomePage() {
       )}
 
       {recentPages.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 text-[0.8rem]">
-          <span className="inline-flex items-center gap-1 text-text-subtle">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.8rem] text-text-subtle">
+          <span className="inline-flex items-center gap-1">
             <Clock className="w-3.5 h-3.5" aria-hidden="true" />
             Recent:
           </span>
@@ -123,49 +127,12 @@ export function WorkspaceHomePage() {
             <Link
               key={item.to}
               to={item.to}
-              className="px-2.5 py-1 rounded-[var(--radius-pill)] border border-border bg-surface text-text-muted hover:text-text hover:border-accent no-underline transition-colors"
+              className="text-text-muted hover:text-accent-text underline-offset-4 hover:underline no-underline transition-colors"
             >
               {item.label}
             </Link>
           ))}
         </div>
-      )}
-
-      {activeRole === "administrator" && payload?.dashboard?.kind === "administrator" && (
-        <section
-          aria-label="Institution onboarding checklist"
-          className="rounded-[var(--radius-xl)] border border-border bg-surface p-5"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <h2 className="text-[0.95rem] font-semibold text-text m-0">
-              Institution onboarding checklist
-            </h2>
-            <span className="text-[0.78rem] text-text-subtle">
-              Quick links to configure your workspace
-            </span>
-          </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-[0.83rem]">
-            {[
-              { label: "Academic structure", to: "/platform/academics" },
-              { label: "Faculty & teaching", to: "/platform/faculty" },
-              { label: "Students & enrollment", to: "/platform/students" },
-              { label: "Guardian links", to: "/platform/guardians" },
-              { label: "Invitations & MFA", to: "/platform/users" }
-            ].map((step) => (
-              <Link
-                key={step.to}
-                to={step.to}
-                className="flex items-center justify-between gap-2 rounded-[var(--radius-md)] border border-border-subtle bg-bg/70 px-3 py-2.5 text-text hover:border-accent no-underline transition-colors"
-              >
-                <span className="inline-flex items-center gap-1.5 min-w-0">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-accent-text shrink-0" aria-hidden="true" />
-                  <span className="truncate">{step.label}</span>
-                </span>
-                <ArrowRight className="w-3.5 h-3.5 text-text-subtle shrink-0" aria-hidden="true" />
-              </Link>
-            ))}
-          </div>
-        </section>
       )}
 
       {dashboardQuery.isLoading ? (

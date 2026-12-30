@@ -115,9 +115,9 @@ export function AcademicsPage() {
             {data.years.length === 0 ? (
               <EmptyState title="No academic years" description="Create an academic year to organize groups." />
             ) : (
-              <ul className="space-y-2 list-none p-0 m-0">
+              <ul className="divide-y divide-border-subtle border-t border-b border-border-subtle list-none p-0 m-0">
                 {data.years.map((y) => (
-                  <li key={y._id} className="flex items-center justify-between rounded-[var(--radius-md)] border border-border-subtle bg-bg px-3.5 py-2.5">
+                  <li key={y._id} className="flex items-center justify-between py-2.5">
                     <span className="font-medium">{y.label}</span>
                     {y.isCurrent && <StatusBadge tone="success">Current</StatusBadge>}
                   </li>
@@ -150,9 +150,9 @@ export function AcademicsPage() {
             {data.subjects.length === 0 ? (
               <EmptyState title="No subjects yet" description="Add subjects to connect faculty and groups." />
             ) : (
-              <ul className="space-y-2 list-none p-0 m-0">
+              <ul className="divide-y divide-border-subtle border-t border-b border-border-subtle list-none p-0 m-0">
                 {data.subjects.map((s) => (
-                  <li key={s._id} className="flex items-center justify-between rounded-[var(--radius-md)] border border-border-subtle bg-bg px-3.5 py-2.5">
+                  <li key={s._id} className="flex items-center justify-between py-2.5">
                     <span className="font-medium">{s.name}</span>
                     <span className="font-mono text-[0.78rem] text-accent-text">{s.code}</span>
                   </li>
@@ -197,16 +197,27 @@ export function AcademicsPage() {
           {data.groups.length === 0 ? (
             <EmptyState title="No academic groups configured" description="Create sections or semester batches below." />
           ) : (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {data.groups.map((g) => (
-                <div key={g._id} className="rounded-[var(--radius-md)] border border-border-subtle bg-bg p-3.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[0.75rem] text-accent-text">{g.code}</span>
-                    <StatusBadge tone={g.status === "active" ? "success" : "neutral"}>{g.kind}</StatusBadge>
-                  </div>
-                  <p className="font-medium text-text mt-1.5">{g.label}</p>
-                </div>
-              ))}
+            <div className="table-scroll -mx-5 sm:-mx-6 border-t border-b border-border-subtle">
+              <table className="w-full border-collapse text-left text-[0.875rem]">
+                <thead className="bg-surface-alt/50 border-b border-border-subtle font-mono text-[0.72rem] uppercase tracking-[0.05em] text-text-subtle">
+                  <tr>
+                    <th scope="col" className="py-2.5 pl-5 sm:pl-6 pr-3 font-medium">Code</th>
+                    <th scope="col" className="py-2.5 px-3 font-medium">Label</th>
+                    <th scope="col" className="py-2.5 px-3 font-medium">Kind</th>
+                    <th scope="col" className="py-2.5 pl-3 pr-5 sm:pr-6 font-medium text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border-subtle">
+                  {data.groups.map((g) => (
+                    <tr key={g._id}>
+                      <td className="py-2.5 pl-5 sm:pl-6 pr-3 font-mono text-[0.78rem] text-accent-text">{g.code}</td>
+                      <td className="py-2.5 px-3 font-medium text-text">{g.label}</td>
+                      <td className="py-2.5 px-3 text-text-muted capitalize">{g.kind}</td>
+                      <td className="py-2.5 pl-3 pr-5 sm:pr-6 text-right text-text-muted capitalize">{g.status}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
 

@@ -2,12 +2,10 @@ import { Link } from "react-router-dom";
 import {
   AlertTriangle,
   ArrowRight,
-  CalendarClock,
   CheckCircle2,
   ClipboardCheck,
   Clock,
   FileBarChart2,
-  GraduationCap,
   Users
 } from "lucide-react";
 import { HorizontalBarChart, SparklineTrend } from "../../components/ui/Charts";
@@ -32,7 +30,7 @@ function MetricTile({
   sub?: string;
 }) {
   return (
-    <div className="py-4 px-4 sm:px-5 border-b border-r border-border-subtle lg:border-b-0 last:border-r-0 lg:[&:nth-child(4)]:border-r-0 bg-surface">
+    <div className="density-pad py-4 px-4 sm:px-5 bg-surface">
       <p className="text-[0.76rem] font-medium text-text-muted m-0">{label}</p>
       <p className="font-display text-[1.9rem] font-medium leading-tight text-text tabular-nums mt-1 m-0">
         {value}
@@ -47,7 +45,7 @@ export function AdminDashboard({ data }: { data: any }) {
   const completedTasks = data.setupTasks.filter((s: any) => s.done).length;
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 lg:grid-cols-4 rounded-[var(--radius-lg)] border border-border bg-surface overflow-hidden">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-border-subtle rounded-[var(--radius-lg)] border border-border overflow-hidden">
         <MetricTile label="Active students" value={t.activeStudents} sub={`${t.archivedStudents} archived`} />
         <MetricTile label="Active faculty" value={t.activeFaculty} sub={`${t.activeUsers} active accounts`} />
         <MetricTile label="Classes / batches" value={t.activeGroups} sub={`${t.subjectsCount} subjects`} />
@@ -159,18 +157,20 @@ export function AdminDashboard({ data }: { data: any }) {
             <h2 className="font-display text-[1.2rem] font-medium">Pending queue &amp; actions</h2>
           </CardHeader>
           <CardContent className="space-y-3">
-            <div className="flex justify-between items-center text-[0.9rem]">
-              <span className="text-text-muted">Marks awaiting review</span>
-              <StatusBadge tone={t.pendingApprovals > 0 ? "warning" : "neutral"}>{t.pendingApprovals}</StatusBadge>
-            </div>
-            <div className="flex justify-between items-center text-[0.9rem]">
-              <span className="text-text-muted">Pending leave requests</span>
-              <StatusBadge tone={t.pendingLeaves > 0 ? "warning" : "neutral"}>{t.pendingLeaves}</StatusBadge>
-            </div>
-            <div className="flex justify-between items-center text-[0.9rem]">
-              <span className="text-text-muted">Guardian links active</span>
-              <StatusBadge tone="info">{t.activeGuardianLinks}</StatusBadge>
-            </div>
+            <dl className="divide-y divide-border-subtle m-0">
+              <div className="py-2 flex justify-between items-baseline text-[0.9rem]">
+                <dt className="text-text-muted">Marks awaiting review</dt>
+                <dd className={`font-mono font-semibold tabular-nums m-0 ${t.pendingApprovals > 0 ? "text-warning" : "text-text"}`}>{t.pendingApprovals}</dd>
+              </div>
+              <div className="py-2 flex justify-between items-baseline text-[0.9rem]">
+                <dt className="text-text-muted">Pending leave requests</dt>
+                <dd className={`font-mono font-semibold tabular-nums m-0 ${t.pendingLeaves > 0 ? "text-warning" : "text-text"}`}>{t.pendingLeaves}</dd>
+              </div>
+              <div className="py-2 flex justify-between items-baseline text-[0.9rem]">
+                <dt className="text-text-muted">Guardian links active</dt>
+                <dd className="font-mono font-semibold tabular-nums text-accent-text m-0">{t.activeGuardianLinks}</dd>
+              </div>
+            </dl>
             <div className="pt-3 border-t border-border-subtle flex flex-wrap gap-2">
               <Link to="/platform/users" className={buttonClasses("primary", "sm")}>Manage users</Link>
               <Link to="/platform/institution" className={buttonClasses("outline", "sm")}>Institution</Link>
@@ -189,7 +189,7 @@ export function PrincipalDashboard({ data }: { data: any }) {
   const t = data.totals;
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 lg:grid-cols-4 rounded-[var(--radius-lg)] border border-border bg-surface overflow-hidden">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-border-subtle rounded-[var(--radius-lg)] border border-border overflow-hidden">
         <MetricTile
           label="Campus attendance"
           value={data.attendanceOverall.percentage === null ? "No data" : `${data.attendanceOverall.percentage}%`}
@@ -295,7 +295,7 @@ export function PrincipalDashboard({ data }: { data: any }) {
 export function HodDashboard({ data }: { data: any }) {
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 lg:grid-cols-4 rounded-[var(--radius-lg)] border border-border bg-surface overflow-hidden">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-border-subtle rounded-[var(--radius-lg)] border border-border overflow-hidden">
         <MetricTile label="Assigned cohorts" value={data.coordinatedGroups.length} sub={`${data.departments.length} department(s)`} />
         <MetricTile label="Marks to review" value={data.pendingApprovals.length} sub="Submitted by faculty" />
         <MetricTile label="Awaiting publish" value={data.awaitingPublish.length} sub="Approved, not yet live" />
@@ -314,7 +314,7 @@ export function HodDashboard({ data }: { data: any }) {
             ) : (
               <>
                 {data.pendingApprovals.map((a: any) => (
-                  <div key={a._id} className="flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-border-subtle p-3">
+                  <div key={a._id} className="ledger-row flex items-center justify-between gap-3 py-3 border-b border-border-subtle last:border-b-0">
                     <div className="min-w-0">
                       <p className="font-medium text-[0.9rem] text-text truncate m-0">{a.title}</p>
                       <p className="text-[0.78rem] text-text-muted m-0">{a.groupId?.label} · {a.subjectId?.name} · {a.date}</p>
@@ -323,7 +323,7 @@ export function HodDashboard({ data }: { data: any }) {
                   </div>
                 ))}
                 {data.awaitingPublish.map((a: any) => (
-                  <div key={a._id} className="flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-border-subtle p-3">
+                  <div key={a._id} className="ledger-row flex items-center justify-between gap-3 py-3 border-b border-border-subtle last:border-b-0">
                     <div className="min-w-0">
                       <p className="font-medium text-[0.9rem] text-text truncate m-0">{a.title}</p>
                       <p className="text-[0.78rem] text-text-muted m-0">{a.groupId?.label} · {a.subjectId?.name}</p>
@@ -348,7 +348,7 @@ export function HodDashboard({ data }: { data: any }) {
               <p className="text-[0.875rem] text-text-muted m-0">No pending leave requests in your assigned cohorts.</p>
             ) : (
               data.pendingLeaves.map((l: any) => (
-                <div key={l._id} className="rounded-[var(--radius-md)] border border-border-subtle p-3 flex justify-between gap-3">
+                <div key={l._id} className="ledger-row py-3 border-b border-border-subtle last:border-b-0 flex justify-between gap-3">
                   <div>
                     <p className="font-medium text-[0.9rem] m-0">{l.studentId?.fullName} <span className="text-text-muted font-mono text-[0.78rem]">{l.studentId?.rollNo}</span></p>
                     <p className="text-[0.8rem] text-text-muted m-0">{l.startDate} → {l.endDate}</p>
@@ -391,7 +391,7 @@ export function HodDashboard({ data }: { data: any }) {
                     <Link to={`/platform/students/${s.studentId}`} className="text-text font-medium no-underline hover:underline truncate">
                       {s.fullName} <span className="text-text-muted font-mono text-[0.78rem]">{s.rollNo}</span>
                     </Link>
-                    <StatusBadge tone="danger">{s.percentage}%</StatusBadge>
+                    <span className="font-mono text-[0.82rem] font-semibold text-danger tabular-nums shrink-0">{s.percentage}%</span>
                   </li>
                 ))}
               </ul>
@@ -406,7 +406,7 @@ export function HodDashboard({ data }: { data: any }) {
 export function TeacherDashboard({ data }: { data: any }) {
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 lg:grid-cols-4 rounded-[var(--radius-lg)] border border-border bg-surface overflow-hidden">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-border-subtle rounded-[var(--radius-lg)] border border-border overflow-hidden">
         <MetricTile label="Classes today" value={data.todaySchedule.length} sub="Active timetable slots" />
         <MetricTile label="Registers pending" value={data.attendancePending.length} sub="Not recorded today" />
         <MetricTile label="Draft / returned exams" value={data.draftAssessments.length} sub="Awaiting completion" />
@@ -416,10 +416,7 @@ export function TeacherDashboard({ data }: { data: any }) {
       <div className="grid lg:grid-cols-12 gap-5">
         <Card className="lg:col-span-7">
           <CardHeader>
-            <div className="flex items-center gap-2">
-              <CalendarClock className="w-4 h-4 text-accent-text" aria-hidden="true" />
-              <h2 className="font-display text-[1.2rem] font-medium">Today&apos;s teaching schedule</h2>
-            </div>
+            <h2 className="font-display text-[1.2rem] font-medium">Today&apos;s teaching schedule</h2>
             <Link to="/platform/timetable" className="text-[0.82rem] font-medium text-accent-text no-underline hover:underline">
               Full timetable
             </Link>
@@ -429,7 +426,7 @@ export function TeacherDashboard({ data }: { data: any }) {
               <p className="text-[0.875rem] text-text-muted m-0">No scheduled lectures or periods for today.</p>
             ) : (
               data.todaySchedule.map((slot: any) => (
-                <div key={slot._id} className="flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-border-subtle p-3">
+                <div key={slot._id} className="ledger-row flex items-center justify-between gap-3 py-3 border-b border-border-subtle last:border-b-0">
                   <div>
                     <p className="font-medium text-text m-0">{slot.subjectId?.name} · {slot.groupId?.label}</p>
                     <p className="text-[0.8rem] text-text-muted tabular-nums m-0">
@@ -523,7 +520,7 @@ export function StudentOrParentDashboard({
         </div>
       )}
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 rounded-[var(--radius-lg)] border border-border bg-surface overflow-hidden">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-border-subtle rounded-[var(--radius-lg)] border border-border overflow-hidden">
         <MetricTile
           label="Attendance"
           value={data.attendanceOverall?.percentage === null || !data.attendanceOverall ? "No data" : `${data.attendanceOverall.percentage}%`}
@@ -537,10 +534,7 @@ export function StudentOrParentDashboard({
       <div className="grid lg:grid-cols-12 gap-5">
         <Card className="lg:col-span-6">
           <CardHeader>
-            <div className="flex items-center gap-2">
-              <GraduationCap className="w-4 h-4 text-accent-text" aria-hidden="true" />
-              <h2 className="font-display text-[1.2rem] font-medium">Subject-wise attendance</h2>
-            </div>
+            <h2 className="font-display text-[1.2rem] font-medium">Subject-wise attendance</h2>
             <Link to={`/platform/students/${data.selectedStudent.id}`} className="text-[0.82rem] font-medium text-accent-text no-underline hover:underline">
               Full profile
             </Link>
@@ -569,7 +563,7 @@ export function StudentOrParentDashboard({
               <p className="text-[0.875rem] text-text-muted m-0">No published assessment results yet.</p>
             ) : (
               data.publishedResults.slice(0, 6).map((r: any) => (
-                <div key={r.assessmentId} className="flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-border-subtle p-3">
+                <div key={r.assessmentId} className="ledger-row flex items-center justify-between gap-3 py-3 border-b border-border-subtle last:border-b-0">
                   <div className="min-w-0">
                     <p className="font-medium text-text m-0 truncate">{r.title}</p>
                     <p className="text-[0.78rem] text-text-muted m-0">{r.subjectName} · {r.date}</p>

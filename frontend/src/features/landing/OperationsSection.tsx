@@ -1,98 +1,85 @@
 import { useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
-import {
-  BellRing,
-  BookMarked,
-  CalendarCheck2,
-  ClipboardCheck,
-  FileSpreadsheet,
-  Send
-} from "lucide-react";
 import { cn } from "../../lib/utils";
 
 const OPERATIONS_STEPS = [
   {
     id: "attendance",
+    num: "01",
     title: "Attendance register",
     actor: "Teacher / Faculty",
     summary: "Daily section or lecture batch roll recorded once, timestamped, and linked to the academic year.",
-    detail: "Reduces duplicate paper registers and flags consecutive absences for coordinator follow-up.",
-    icon: CalendarCheck2
+    detail: "Reduces duplicate paper registers and flags consecutive absences for coordinator follow-up."
   },
   {
     id: "assignments",
+    num: "02",
     title: "Coursework & submissions",
     actor: "Teacher → Student",
     summary: "Assignments attach directly to a subject and cohort, keeping due dates visible to students and parents.",
-    detail: "Supports text and validated link submissions with review statuses and clear deadline visibility.",
-    icon: BookMarked
+    detail: "Supports text and validated link submissions with review statuses and clear deadline visibility."
   },
   {
     id: "verification",
+    num: "03",
     title: "Coordinator review",
     actor: "HOD / Supervisor",
     summary: "Internal assessments, syllabus progress, and irregular attendance patterns route through one review queue.",
-    detail: "Keeps errors and incomplete grades from being published prematurely to families.",
-    icon: ClipboardCheck
+    detail: "Keeps errors and incomplete grades from being published prematurely to families."
   },
   {
     id: "exams",
+    num: "04",
     title: "Examination ledger",
     actor: "Academic office",
     summary: "Marks sit beside credit or subject structure so term transcripts reconcile cleanly without spreadsheets.",
-    detail: "Supports explicit draft, approved, and published states.",
-    icon: FileSpreadsheet
+    detail: "Supports explicit draft, approved, and published states."
   },
   {
     id: "notices",
+    num: "05",
     title: "Institutional notices",
     actor: "Principal / Director",
     summary: "Circulars target the right audience—whole campus, a single department, or one section.",
-    detail: "Replaces fragmented messaging groups with a durable, searchable notice board.",
-    icon: Send
+    detail: "Replaces fragmented messaging groups with a durable, searchable notice board."
   },
   {
     id: "family-update",
+    num: "06",
     title: "Guardian digest",
     actor: "Parent / Guardian",
     summary: "Families receive calm, verified summaries scoped strictly to their linked children.",
-    detail: "Built directly into the core platform, not bolted on as an external add-on.",
-    icon: BellRing
+    detail: "Built directly into the core platform, not bolted on as an external add-on."
   }
 ];
 
 export function OperationsSection() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const prefersReducedMotion = useReducedMotion();
   const active = OPERATIONS_STEPS[activeIndex];
-  const ActiveIcon = active.icon;
+  const progressScale = (activeIndex + 1) / OPERATIONS_STEPS.length;
 
   return (
     <section
       id="operations"
       aria-labelledby="operations-heading"
-      className="py-20 sm:py-28 bg-[var(--surface-inverted)] text-[var(--text-inverted)]"
+      className="py-16 sm:py-22 bg-[var(--surface-inverted)] text-[var(--text-inverted)]"
     >
       <div className="mx-auto max-w-[var(--container-max)] px-5 sm:px-8">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
-          <div className="max-w-[58ch]">
-            <h2
-              id="operations-heading"
-              className="font-display text-[clamp(2rem,4vw,3rem)] font-medium leading-[1.08] tracking-[-0.025em] text-[var(--text-inverted)]"
-            >
-              From classroom to clarity.
-            </h2>
-            <p className="mt-4 text-[1.03rem] text-[var(--text-inverted-muted)] leading-[1.68]">
-              Explore how attendance, assessments and academic updates flow securely across your institution.
-            </p>
-          </div>
+        <div className="max-w-[58ch] mb-10">
+          <h2
+            id="operations-heading"
+            className="font-display text-[clamp(1.9rem,3.8vw,2.9rem)] font-medium leading-[1.06] tracking-[-0.025em] text-[var(--text-inverted)] m-0"
+          >
+            From classroom to <span className="italic font-normal text-[var(--palette-sand)]">clarity.</span>
+          </h2>
+          <p className="mt-3.5 text-[1rem] text-[var(--text-inverted-muted)] leading-[1.62] m-0">
+            Explore how attendance, assessments, and academic updates flow securely across your institution.
+          </p>
         </div>
 
-        <div className="grid lg:grid-cols-12 gap-8 items-start">
-          {/* Ordered operational sequence */}
-          <ol className="lg:col-span-6 grid sm:grid-cols-2 lg:grid-cols-1 gap-2.5 list-none m-0 p-0">
+        <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start border-t border-white/15 pt-2">
+          {/* Numbered editorial ledger rows — zero bordered icon boxes */}
+          <ol className="lg:col-span-6 divide-y divide-white/12 list-none m-0 p-0">
             {OPERATIONS_STEPS.map((step, index) => {
-              const Icon = step.icon;
               const isActive = index === activeIndex;
               return (
                 <li key={step.id}>
@@ -101,27 +88,18 @@ export function OperationsSection() {
                     onClick={() => setActiveIndex(index)}
                     aria-pressed={isActive}
                     className={cn(
-                      "w-full text-left flex items-center gap-3.5 px-4 py-3.5 rounded-[var(--radius-lg)] border cursor-pointer transition-[background-color,border-color,color] duration-[var(--duration-fast)] ease-[var(--ease-out)]",
+                      "w-full text-left flex items-baseline gap-4 py-4 pl-4 pr-2 border-l-2 cursor-pointer bg-transparent transition-[border-color,color,background-color] duration-[var(--duration-fast)]",
                       isActive
-                        ? "bg-white/12 border-[var(--palette-sand)]/55 text-[var(--text-inverted)]"
-                        : "bg-white/[0.03] border-white/10 text-[var(--text-inverted-muted)] hover:bg-white/[0.07] hover:text-[var(--text-inverted)]"
+                        ? "border-[var(--palette-sand)] text-[var(--text-inverted)] bg-white/[0.05]"
+                        : "border-transparent text-[var(--text-inverted-muted)] hover:text-[var(--text-inverted)] hover:bg-white/[0.03]"
                     )}
                   >
-                    <span
-                      className={cn(
-                        "w-9 h-9 shrink-0 rounded-[var(--radius-md)] inline-flex items-center justify-center",
-                        isActive ? "bg-[var(--palette-sand)] text-[var(--palette-charcoal)]" : "bg-white/8 text-[var(--text-inverted-muted)]"
-                      )}
-                    >
-                      <Icon className="w-4 h-4" aria-hidden="true" />
+                    <span className="font-mono text-[0.78rem] tabular-nums text-[var(--palette-sand)] shrink-0">
+                      {step.num}
                     </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-medium text-[0.95rem] leading-tight">
-                        {step.title}
-                      </span>
-                      <span className="block text-[0.8rem] opacity-80 mt-0.5 truncate">
-                        {step.actor}
-                      </span>
+                    <span className="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-x-4 gap-y-0.5">
+                      <span className="font-medium text-[0.98rem]">{step.title}</span>
+                      <span className="text-[0.78rem] opacity-75 shrink-0">{step.actor}</span>
                     </span>
                   </button>
                 </li>
@@ -129,44 +107,35 @@ export function OperationsSection() {
             })}
           </ol>
 
-          {/* Focused operational brief */}
-          <div className="lg:col-span-6 lg:sticky lg:top-[calc(var(--nav-height)+2.5rem)]">
-            <motion.div
-              key={active.id}
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.26, ease: [0.23, 1, 0.32, 1] }}
-              className="rounded-[var(--radius-xl)] border border-white/15 bg-white/[0.06] p-6 sm:p-8"
-            >
-              <div className="w-11 h-11 rounded-[var(--radius-md)] bg-[var(--palette-sand)] text-[var(--palette-charcoal)] inline-flex items-center justify-center mb-5">
-                <ActiveIcon className="w-5 h-5" aria-hidden="true" />
-              </div>
-              <p className="font-mono text-[0.78rem] text-[var(--palette-sand)]">
-                {active.actor}
+          {/* Unboxed sticky editorial brief on true Forest Green canvas */}
+          <div className="lg:col-span-6 lg:sticky lg:top-[calc(var(--nav-height)+2rem)] py-4 lg:py-6">
+            <div key={active.id} className="panel-swap">
+              <p className="font-mono text-[0.76rem] uppercase tracking-[0.07em] text-[var(--palette-sand)] m-0">
+                Stage {active.num} · {active.actor}
               </p>
-              <h3 className="font-display text-[1.7rem] font-medium text-[var(--text-inverted)] mt-2 leading-tight">
+              <h3 className="font-display text-[clamp(1.75rem,3vw,2.35rem)] font-medium text-[var(--text-inverted)] mt-2.5 leading-[1.1] m-0">
                 {active.title}
               </h3>
-              <p className="mt-4 text-[1rem] text-[var(--text-inverted)]/90 leading-[1.68]">
+              <p className="mt-4 text-[1.02rem] text-[var(--text-inverted)]/92 leading-[1.68] max-w-[48ch] m-0">
                 {active.summary}
               </p>
-              <p className="mt-3 text-[0.9375rem] text-[var(--text-inverted-muted)] leading-relaxed">
+              <p className="mt-3 text-[0.94rem] text-[var(--text-inverted-muted)] leading-relaxed max-w-[48ch] m-0">
                 {active.detail}
               </p>
+            </div>
 
-              {/* Progress line indicating position in the 6-step sequence */}
-              <div className="mt-8 pt-5 border-t border-white/12 flex items-center gap-3">
-                <div className="flex-1 h-1.5 rounded-full bg-white/12 overflow-hidden" aria-hidden="true">
-                  <div
-                    className="h-full bg-[var(--palette-sand)] transition-[width] duration-[var(--duration-base)] ease-[var(--ease-out)]"
-                    style={{ width: `${((activeIndex + 1) / OPERATIONS_STEPS.length) * 100}%` }}
-                  />
-                </div>
-                <span className="font-mono text-[0.78rem] text-[var(--text-inverted-muted)] tabular-nums">
-                  Stage {activeIndex + 1} of {OPERATIONS_STEPS.length}
-                </span>
+            {/* Compositor-only scaleX() progress bar (zero layout animation) */}
+            <div className="mt-8 pt-5 border-t border-white/15 flex items-center gap-4">
+              <div className="flex-1 h-[2px] bg-white/15 overflow-hidden" aria-hidden="true">
+                <div
+                  className="h-full w-full bg-[var(--palette-sand)] bar-scale"
+                  style={{ transform: `scaleX(${progressScale})` }}
+                />
               </div>
-            </motion.div>
+              <span className="font-mono text-[0.75rem] text-[var(--text-inverted-muted)] tabular-nums">
+                {activeIndex + 1} / {OPERATIONS_STEPS.length}
+              </span>
+            </div>
           </div>
         </div>
       </div>

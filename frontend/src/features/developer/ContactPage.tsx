@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { AlertTriangle, Check, Copy, ExternalLink, Mail, ShieldAlert } from "lucide-react";
+import { Check, Copy, ExternalLink, Mail } from "lucide-react";
 import { PublicLayout } from "../../components/layout/PublicLayout";
 import { Button, buttonClasses } from "../../components/ui/Button";
 import { Field, Select, Textarea } from "../../components/ui/FormControls";
-import { Card, CardContent, StatusBadge } from "../../components/ui/Surface";
 import { buildMailtoHref, CONTACT_CATEGORIES, SITE_CONFIG } from "../../config/siteConfig";
 import { usePreferences } from "../../context/PreferencesContext";
+import { cn } from "../../lib/utils";
 
 export function ContactPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -27,9 +27,7 @@ export function ContactPage() {
 
   const draftBody = useMemo(() => {
     const parts: string[] = [];
-    if (institutionType) {
-      parts.push(`Institution type: ${institutionType}`);
-    }
+    if (institutionType) parts.push(`Institution type: ${institutionType}`);
     if (activeCategory.isBugReport) {
       if (message.trim()) parts.push(`Issue description:\n${message.trim()}`);
       if (expected.trim()) parts.push(`Expected behavior:\n${expected.trim()}`);
@@ -62,34 +60,36 @@ export function ContactPage() {
 
   return (
     <PublicLayout>
-      <section className="py-14 sm:py-20">
+      <section className="py-12 sm:py-18">
         <div className="mx-auto max-w-[var(--container-max)] px-5 sm:px-8">
-          <div className="max-w-[60ch] mb-10">
-            <h1 className="font-display text-[clamp(2.25rem,4.5vw,3.4rem)] font-medium leading-[1.06] tracking-[-0.03em]">
-              Contact &amp; support center
+          <div className="max-w-[58ch] mb-10 pb-8 border-b border-border">
+            <h1 className="font-display text-[clamp(2.2rem,4.4vw,3.3rem)] font-medium leading-[1.06] tracking-[-0.03em] m-0">
+              Contact &amp; support
             </h1>
-            <p className="mt-4 text-[1.02rem] text-text-muted leading-[1.68]">
-              Choose the category that matches your question to prepare a structured email draft for{" "}
-              <span className="font-mono text-[0.92rem] text-text">{SITE_CONFIG.supportEmail}</span>.
-              Drafts stay in your browser until you send them through your own email client.
+            <p className="mt-3.5 text-[1rem] text-text-muted leading-[1.65] m-0">
+              Prepare a structured draft for{" "}
+              <span className="font-mono text-[0.9rem] text-text">{SITE_CONFIG.supportEmail}</span>.
+              Drafts remain strictly inside your browser until sent through your own email client.
             </p>
           </div>
 
-          <div className="grid lg:grid-cols-12 gap-8 items-start">
-            {/* Category Picker */}
-            <aside className="lg:col-span-5 space-y-5" aria-label="Contact categories">
+          <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            {/* Compact hairline category menu — zero boxed cards */}
+            <aside className="lg:col-span-4 space-y-6" aria-label="Contact categories">
               {(["enquiries", "support", "trust"] as const).map((group) => {
                 const heading =
                   group === "enquiries"
                     ? "Institutional & general"
                     : group === "support"
-                      ? "Support & product feedback"
+                      ? "Support & feedback"
                       : "Privacy & security";
                 const items = CONTACT_CATEGORIES.filter((c) => c.group === group);
                 return (
-                  <div key={group} className="space-y-2">
-                    <h2 className="text-[0.82rem] font-semibold text-text-subtle px-1">{heading}</h2>
-                    <div className="space-y-1.5">
+                  <div key={group}>
+                    <h2 className="font-mono text-[0.72rem] uppercase tracking-[0.07em] text-text-subtle m-0 mb-2">
+                      {heading}
+                    </h2>
+                    <div className="border-t border-border-subtle divide-y divide-border-subtle">
                       {items.map((cat) => {
                         const selected = cat.id === activeCategory.id;
                         return (
@@ -98,17 +98,22 @@ export function ContactPage() {
                             type="button"
                             onClick={() => selectCategory(cat.id)}
                             aria-pressed={selected}
-                            className={`w-full text-left rounded-[var(--radius-md)] border px-4 py-3 cursor-pointer transition-colors ${
+                            className={cn(
+                              "w-full text-left py-2.5 pl-3 pr-2 border-l-2 bg-transparent cursor-pointer transition-colors",
                               selected
-                                ? "border-accent bg-accent-soft/75 text-text"
-                                : "border-border bg-surface hover:bg-surface-alt/60 text-text"
-                            }`}
+                                ? "border-accent text-text bg-accent-soft/45"
+                                : "border-transparent text-text-muted hover:text-text hover:bg-surface-alt/40"
+                            )}
                           >
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-[0.92rem] font-medium">{cat.label}</span>
-                              {cat.isSecurityReport && <StatusBadge tone="warning">Private</StatusBadge>}
+                            <div className="flex items-baseline justify-between gap-2">
+                              <span className="text-[0.9rem] font-medium">{cat.label}</span>
+                              {cat.isSecurityReport && (
+                                <span className="font-mono text-[0.68rem] uppercase text-warning">
+                                  Private
+                                </span>
+                              )}
                             </div>
-                            <p className="text-[0.8rem] text-text-muted mt-0.5 m-0">{cat.summary}</p>
+                            <p className="text-[0.78rem] text-text-subtle mt-0.5 m-0">{cat.summary}</p>
                           </button>
                         );
                       })}
@@ -118,162 +123,143 @@ export function ContactPage() {
               })}
             </aside>
 
-            {/* Local Mailto Composer */}
-            <div className="lg:col-span-7">
-              <Card>
-                <CardContent className="p-6 sm:p-8 space-y-5">
-                  <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-border-subtle">
-                    <div>
-                      <StatusBadge tone={activeCategory.isSecurityReport ? "warning" : "accent"}>
-                        {activeCategory.subject}
-                      </StatusBadge>
-                      <h2 className="font-display text-[1.6rem] font-medium text-text mt-2">
-                        {activeCategory.label}
-                      </h2>
-                      <p className="text-[0.9rem] text-text-muted mt-1">{activeCategory.guidance}</p>
-                    </div>
-                  </div>
+            {/* Open editorial mailto composer */}
+            <div className="lg:col-span-8 lg:pl-10 lg:border-l border-border-subtle space-y-6">
+              <div className="pb-4 border-b border-border-subtle">
+                <p className="font-mono text-[0.74rem] text-accent-text m-0">{activeCategory.subject}</p>
+                <h2 className="font-display text-[1.75rem] font-medium text-text mt-1 m-0">
+                  {activeCategory.label}
+                </h2>
+                <p className="text-[0.92rem] text-text-muted mt-1.5 m-0">{activeCategory.guidance}</p>
+              </div>
 
-                  {activeCategory.isSecurityReport ? (
-                    <div className="rounded-[var(--radius-md)] border border-warning/40 bg-warning-soft p-4 flex items-start gap-3 text-[0.875rem] text-text">
-                      <ShieldAlert className="w-5 h-5 text-warning shrink-0 mt-0.5" aria-hidden="true" />
-                      <div>
-                        <p className="font-semibold m-0">Responsible disclosure guidance</p>
-                        <p className="mt-1 m-0 text-text-muted">
-                          Test only against isolated environments you own. Never probe live production
-                          accounts, expose student data, or share vulnerability details publicly.
-                        </p>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="rounded-[var(--radius-md)] border border-border-subtle bg-surface-alt/50 p-3.5 flex items-start gap-2.5 text-[0.84rem] text-text-muted">
-                      <AlertTriangle className="w-4 h-4 text-bronze-text shrink-0 mt-0.5" aria-hidden="true" />
-                      <span>
-                        Do not include passwords, MFA secrets, recovery codes, session tokens, or real
-                        student records. Nothing is automatically collected or attached.
-                      </span>
-                    </div>
-                  )}
+              <div
+                className={cn(
+                  "border-l-2 pl-4 py-1 text-[0.875rem] leading-relaxed",
+                  activeCategory.isSecurityReport
+                    ? "border-warning text-text"
+                    : "border-bronze text-text-muted"
+                )}
+              >
+                {activeCategory.isSecurityReport ? (
+                  <>
+                    <strong className="font-semibold text-text">Responsible disclosure: </strong>
+                    Test only against isolated environments you own. Never probe live production
+                    accounts or share vulnerability details publicly.
+                  </>
+                ) : (
+                  "Do not include passwords, MFA secrets, recovery codes, session tokens, or real student records."
+                )}
+              </div>
 
-                  {(activeCategory.id === "onboarding" ||
-                    activeCategory.id === "pricing" ||
-                    activeCategory.id === "enterprise") && (
-                    <Field label="Institution type (optional)" htmlFor="contact-inst-type">
-                      <Select
-                        id="contact-inst-type"
-                        value={institutionType}
-                        onChange={(e) => setInstitutionType(e.target.value)}
-                      >
-                        <option value="">Select type...</option>
-                        <option value="School">School</option>
-                        <option value="College / University">College / University</option>
-                        <option value="Multi-campus trust / group">Multi-campus trust / group</option>
-                        <option value="Evaluating / other">Evaluating / other</option>
-                      </Select>
-                    </Field>
-                  )}
-
-                  <Field
-                    label={activeCategory.isBugReport ? "Issue description" : "Your message"}
-                    htmlFor="contact-message"
-                    hint="Optional — stays in your browser until you open your email client."
+              {(activeCategory.id === "onboarding" ||
+                activeCategory.id === "pricing" ||
+                activeCategory.id === "enterprise") && (
+                <Field label="Institution type (optional)" htmlFor="contact-inst-type">
+                  <Select
+                    id="contact-inst-type"
+                    value={institutionType}
+                    onChange={(e) => setInstitutionType(e.target.value)}
                   >
+                    <option value="">Select type...</option>
+                    <option value="School">School</option>
+                    <option value="College / University">College / University</option>
+                    <option value="Multi-campus trust / group">Multi-campus trust / group</option>
+                    <option value="Evaluating / other">Evaluating / other</option>
+                  </Select>
+                </Field>
+              )}
+
+              <Field
+                label={activeCategory.isBugReport ? "Issue description" : "Your message"}
+                htmlFor="contact-message"
+                hint="Stays in your browser until you open your email client."
+              >
+                <Textarea
+                  id="contact-message"
+                  rows={4}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder={
+                    activeCategory.isBugReport
+                      ? "Briefly describe what happened (using fictional examples only)..."
+                      : "Write your enquiry here..."
+                  }
+                />
+              </Field>
+
+              {activeCategory.isBugReport && (
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <Field label="Expected behavior" htmlFor="bug-expected">
                     <Textarea
-                      id="contact-message"
-                      rows={4}
-                      value={message}
-                      onChange={(e) => setMessage(e.target.value)}
-                      placeholder={
-                        activeCategory.isBugReport
-                          ? "Briefly describe what happened (using fictional examples only)..."
-                          : "Write your enquiry here..."
-                      }
+                      id="bug-expected"
+                      rows={2}
+                      value={expected}
+                      onChange={(e) => setExpected(e.target.value)}
                     />
                   </Field>
+                  <Field label="Actual behavior" htmlFor="bug-actual">
+                    <Textarea
+                      id="bug-actual"
+                      rows={2}
+                      value={actual}
+                      onChange={(e) => setActual(e.target.value)}
+                    />
+                  </Field>
+                  <div className="sm:col-span-2">
+                    <Field label="Reproduction steps" htmlFor="bug-steps">
+                      <Textarea
+                        id="bug-steps"
+                        rows={2}
+                        value={steps}
+                        onChange={(e) => setSteps(e.target.value)}
+                        placeholder="1. Open... 2. Click... 3. Observe..."
+                      />
+                    </Field>
+                  </div>
+                </div>
+              )}
 
-                  {activeCategory.isBugReport && (
-                    <div className="grid sm:grid-cols-2 gap-4">
-                      <Field label="Expected behavior" htmlFor="bug-expected">
-                        <Textarea
-                          id="bug-expected"
-                          rows={2}
-                          value={expected}
-                          onChange={(e) => setExpected(e.target.value)}
-                        />
-                      </Field>
-                      <Field label="Actual behavior" htmlFor="bug-actual">
-                        <Textarea
-                          id="bug-actual"
-                          rows={2}
-                          value={actual}
-                          onChange={(e) => setActual(e.target.value)}
-                        />
-                      </Field>
-                      <div className="sm:col-span-2">
-                        <Field label="Reproduction steps" htmlFor="bug-steps">
-                          <Textarea
-                            id="bug-steps"
-                            rows={2}
-                            value={steps}
-                            onChange={(e) => setSteps(e.target.value)}
-                            placeholder="1. Open... 2. Click... 3. Observe..."
-                          />
-                        </Field>
-                      </div>
-                    </div>
+              <div className="pt-1 flex flex-wrap items-center gap-3">
+                <a href={mailtoHref} className={buttonClasses("primary", "md")}>
+                  <Mail className="w-4 h-4" aria-hidden="true" />
+                  Open email draft
+                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                </a>
+                <Button
+                  variant="outline"
+                  size="md"
+                  onClick={() => void copyText(SITE_CONFIG.supportEmail, "email")}
+                >
+                  {copiedKey === "email" ? (
+                    <Check className="w-4 h-4 text-success" aria-hidden="true" />
+                  ) : (
+                    <Copy className="w-4 h-4" aria-hidden="true" />
                   )}
+                  {copiedKey === "email" ? "Email copied" : "Copy email"}
+                </Button>
+                {draftBody && (
+                  <Button
+                    variant="ghost"
+                    size="md"
+                    onClick={() => void copyText(`${activeCategory.subject}\n\n${draftBody}`, "draft")}
+                  >
+                    {copiedKey === "draft" ? "Draft copied" : "Copy draft text"}
+                  </Button>
+                )}
+              </div>
 
-                  <div className="pt-2 flex flex-wrap items-center gap-3">
-                    <a
-                      href={mailtoHref}
-                      className={buttonClasses("primary", "md")}
-                    >
-                      <Mail className="w-4 h-4" aria-hidden="true" />
-                      Open email draft
-                      <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                    </a>
-                    <Button
-                      variant="outline"
-                      size="md"
-                      onClick={() => void copyText(SITE_CONFIG.supportEmail, "email")}
-                    >
-                      {copiedKey === "email" ? (
-                        <Check className="w-4 h-4 text-success" aria-hidden="true" />
-                      ) : (
-                        <Copy className="w-4 h-4" aria-hidden="true" />
-                      )}
-                      {copiedKey === "email" ? "Email copied" : "Copy email"}
-                    </Button>
-                    {draftBody && (
-                      <Button
-                        variant="ghost"
-                        size="md"
-                        onClick={() => void copyText(`${activeCategory.subject}\n\n${draftBody}`, "draft")}
-                      >
-                        {copiedKey === "draft" ? "Draft copied" : "Copy draft text"}
-                      </Button>
-                    )}
-                  </div>
-
-                  <p className="text-[0.8125rem] text-text-subtle m-0">
-                    Clicking <strong>Open email draft</strong> launches your device&apos;s default email
-                    application. Scholia does not run a server-side mail sender and does not claim an
-                    email has been sent until you send it yourself.
-                  </p>
-
-                  <div className="pt-4 border-t border-border-subtle flex flex-wrap gap-4 text-[0.84rem]">
-                    <Link to="/help" className="text-accent-text hover:underline no-underline">
-                      Browse help center
-                    </Link>
-                    <Link to="/privacy" className="text-accent-text hover:underline no-underline">
-                      Privacy policy
-                    </Link>
-                    <Link to="/developer" className="text-accent-text hover:underline no-underline">
-                      Creator page
-                    </Link>
-                  </div>
-                </CardContent>
-              </Card>
+              <div className="pt-5 border-t border-border-subtle flex flex-wrap gap-x-5 gap-y-2 text-[0.84rem]">
+                <Link to="/help" className="text-accent-text hover:underline no-underline">
+                  Help center
+                </Link>
+                <Link to="/privacy" className="text-accent-text hover:underline no-underline">
+                  Privacy policy
+                </Link>
+                <Link to="/developer" className="text-accent-text hover:underline no-underline">
+                  Creator page
+                </Link>
+              </div>
             </div>
           </div>
         </div>

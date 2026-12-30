@@ -45,7 +45,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={toast.id}
             role={toast.tone === "error" ? "alert" : "status"}
             className={cn(
-              "pointer-events-auto flex items-start gap-2.5 rounded-[var(--radius-md)] border px-4 py-3 shadow-[var(--shadow-md)] text-[0.875rem] bg-surface text-text",
+              "toast-enter pointer-events-auto flex items-start gap-2.5 rounded-[var(--radius-md)] border px-4 py-3 shadow-[var(--shadow-md)] text-[0.875rem] bg-surface text-text",
               toast.tone === "success" && "border-success/40",
               toast.tone === "error" && "border-danger/45",
               toast.tone === "info" && "border-border"

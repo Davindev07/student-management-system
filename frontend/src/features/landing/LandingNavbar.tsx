@@ -21,7 +21,7 @@ export function LandingNavbar() {
   const toggleBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => setScrolled(window.scrollY > 16);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -42,10 +42,8 @@ export function LandingNavbar() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 transition-[background-color,border-color,box-shadow] duration-[var(--duration-base)] ease-[var(--ease-out)] border-b",
-        scrolled
-          ? "bg-bg/95 backdrop-blur-sm border-border shadow-[var(--shadow-sm)]"
-          : "bg-bg/85 border-transparent"
+        "sticky top-0 z-40 header-frosted transition-[border-color,box-shadow] duration-[var(--duration-fast)] ease-[var(--ease-out)] border-b",
+        scrolled ? "border-border shadow-[var(--shadow-sm)]" : "border-border-subtle/50"
       )}
     >
       <div className="mx-auto max-w-[var(--container-max)] px-4 sm:px-6 lg:px-8 h-[var(--nav-height)] flex items-center justify-between gap-3">
@@ -53,11 +51,11 @@ export function LandingNavbar() {
           <BrandMark />
         </Link>
 
-        <nav aria-label="Primary" className="hidden lg:flex items-center gap-0.5">
+        <nav aria-label="Primary" className="hidden lg:flex items-center gap-1">
           {NAV_ITEMS.map((item) => {
             const isActive = !item.hash && pathname === item.to;
             const classes = cn(
-              "px-3 py-2 rounded-[var(--radius-md)] text-[0.9rem] font-medium no-underline transition-[background-color,color] duration-[var(--duration-fast)] whitespace-nowrap",
+              "px-3 py-1.5 rounded-[var(--radius-sm)] text-[0.875rem] font-medium no-underline transition-[background-color,color] duration-[var(--duration-fast)] whitespace-nowrap",
               isActive
                 ? "text-accent-text bg-accent-soft/80"
                 : "text-text-muted hover:text-text hover:bg-surface-alt/70"
@@ -78,7 +76,7 @@ export function LandingNavbar() {
           <ThemeToggle />
           <Link
             to="/demo"
-            className={buttonClasses("outline", "sm", "hidden sm:inline-flex whitespace-nowrap px-3")}
+            className={buttonClasses("ghost", "sm", "hidden sm:inline-flex whitespace-nowrap px-3")}
           >
             Live demo
           </Link>
@@ -116,7 +114,7 @@ export function LandingNavbar() {
         <nav
           id="mobile-landing-nav"
           aria-label="Mobile navigation"
-          className="lg:hidden border-t border-border bg-surface px-5 py-4 flex flex-col gap-1"
+          className="popover-enter lg:hidden border-t border-border bg-surface px-5 py-4 flex flex-col gap-1"
         >
           {NAV_ITEMS.map((item) =>
             item.hash && pathname === "/" ? (

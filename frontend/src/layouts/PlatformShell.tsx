@@ -6,6 +6,7 @@ import {
   Building2,
   Calendar,
   CalendarCheck2,
+  CalendarMinus,
   ClipboardList,
   Clock,
   FileBarChart2,
@@ -29,7 +30,6 @@ import { PLATFORM_ROLES, type PlatformRole } from "../types/academic";
 import { ActionCenterMenu } from "../components/ui/ActionCenterMenu";
 import { BrandMark } from "../components/ui/BrandMark";
 import { CommandPalette } from "../components/ui/CommandPalette";
-import { StatusBadge } from "../components/ui/Surface";
 import { ThemeToggle } from "../components/ui/ThemeToggle";
 import { Skeleton } from "../components/ui/Feedback";
 import { UnauthorizedPage } from "../features/auth/UnauthorizedPage";
@@ -53,7 +53,7 @@ const PLATFORM_NAV: NavItem[] = [
   { to: "/platform/timetable", label: "Timetable", icon: Clock, roles: ALL_ROLES, section: "operations" },
   { to: "/platform/assessments", label: "Exams & marks", icon: FileSpreadsheet, roles: ALL_ROLES, section: "operations" },
   { to: "/platform/assignments", label: "Assignments", icon: BookOpen, roles: ALL_ROLES, section: "operations" },
-  { to: "/platform/leaves", label: "Leave requests", icon: Calendar, roles: ALL_ROLES, section: "operations" },
+  { to: "/platform/leaves", label: "Leave requests", icon: CalendarMinus, roles: ALL_ROLES, section: "operations" },
   { to: "/platform/notices", label: "Notices", icon: Bell, roles: ALL_ROLES, section: "operations" },
   { to: "/platform/calendar", label: "Calendar", icon: Calendar, roles: ALL_ROLES, section: "operations" },
   { to: "/platform/reports", label: "Reports", icon: FileBarChart2, roles: ALL_ROLES, section: "operations" },
@@ -131,7 +131,7 @@ export function PlatformShell({ children }: { children: ReactNode }) {
   }, [location.pathname, user?.id, institution?.id]);
 
   const currentNav = PLATFORM_NAV.find((item) =>
-    item.end ? location.pathname === item.to : location.pathname === item.to
+    item.end ? location.pathname === item.to : location.pathname.startsWith(item.to)
   );
   const isFavorited = currentNav ? favorites.some((f) => f.to === currentNav.to) : false;
 
@@ -294,7 +294,7 @@ export function PlatformShell({ children }: { children: ReactNode }) {
       )}
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 h-[var(--nav-height)] bg-bg/95 backdrop-blur-sm border-b border-border px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+        <header className="sticky top-0 z-30 h-[var(--nav-height)] header-frosted border-b border-border px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -308,9 +308,9 @@ export function PlatformShell({ children }: { children: ReactNode }) {
               <span className="font-medium text-[0.92rem] text-text truncate">
                 {institution?.name ?? "Scholia Academic OS"}
               </span>
-              <StatusBadge tone="accent" className="shrink-0">
+              <span className="hidden sm:inline font-mono text-[0.72rem] uppercase tracking-[0.06em] text-accent-text border-l border-border pl-2.5 shrink-0">
                 {primaryRoleLabel}
-              </StatusBadge>
+              </span>
             </div>
           </div>
 

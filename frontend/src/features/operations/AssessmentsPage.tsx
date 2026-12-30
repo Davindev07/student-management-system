@@ -204,7 +204,7 @@ function AssessmentEditorCard({
   const hasValidationErrors = Object.keys(rowErrors).length > 0;
 
   return (
-    <Card className="lg:col-span-8">
+    <div className="lg:col-span-8 flex flex-col min-w-0">
       <CardHeader>
         <div>
           <h2 className="font-display text-[1.25rem] font-medium">{active.title}</h2>
@@ -385,7 +385,7 @@ function AssessmentEditorCard({
           </div>
         )}
       </CardContent>
-    </Card>
+    </div>
   );
 }
 
@@ -425,8 +425,8 @@ export function AssessmentsPage() {
           />
         </Card>
       ) : (
-        <div className="grid lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-4 space-y-2.5">
+        <div className="grid lg:grid-cols-12 gap-0 border border-border rounded-[var(--radius-lg)] bg-surface overflow-hidden">
+          <div className="lg:col-span-4 divide-y divide-border-subtle border-b lg:border-b-0 lg:border-r border-border">
             {list.data!.data.map((a) => (
               <button
                 key={a._id}
@@ -436,8 +436,8 @@ export function AssessmentsPage() {
                   setEditorDirty(false);
                   setSelectedId(a._id);
                 }}
-                className={`w-full text-left rounded-[var(--radius-lg)] border p-4 cursor-pointer transition-colors ${
-                  active?._id === a._id ? "border-accent bg-accent-soft/40" : "border-border bg-surface hover:bg-surface-alt/50"
+                className={`w-full text-left p-4 border-l-2 cursor-pointer transition-colors bg-transparent ${
+                  active?._id === a._id ? "border-accent bg-accent-soft/45" : "border-transparent hover:bg-surface-alt/45"
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">

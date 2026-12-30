@@ -51,3 +51,31 @@ Not registered yet (do not claim indexing before live cutover). After Production
 1. Verify ownership of the production domain in **Google Search Console** and submit `https://student-management-system-hmt8.vercel.app/sitemap.xml`.
 2. Import or verify the same site in **Bing Webmaster Tools** and submit the sitemap.
 3. Confirm `/platform/*`, `/login`, `/register`, `/reset-password`, and `/api/*` remain excluded.
+
+## 4. Final Research-Driven Craftsmanship & Audio Fix (Preview Branch)
+
+### 4.1 Real-Product Design Benchmark (`1440×900`, unauthenticated public sites)
+- **Linear** (`linear.app`): frosted sticky header (`blur(20px)`), dense overlapping product UI artifact.
+- **Notion** (`notion.com`): disciplined page length (`5,246 px`) and unboxed typographic strips.
+- **Apple Education** (`apple.com/education/`): warm alternating editorial bands and selective accent display type.
+- **Stripe** (`stripe.com/in`): single unified hero lead thought and live mono data cues.
+- **Vercel** (`vercel.com/home`): minimal sculptural stillness and concise copy.
+- **Basecamp** (`basecamp.com`): authentic operational honesty over abstract SaaS diagrams.
+
+### 4.2 Structural Anti-AI Improvements
+- **Homepage** (`7,462 px → 6,312 px`, `55 → 22` SVGs, `backdrop-filter: blur(14px)`): dense Period Attendance Register hero artifact + tucked Guardian Digest slip, vertical indent rail in `EcosystemSection`, open two-column split in `WorkspacesSection`, numbered `01–06` Forest Green (`#344A3D` / `#1F2D25`) narrative band with compositor-only `scaleX()` progress in `OperationsSection`, flat printed digest `dl` in `FamiliesSection`, hairline comparison ledger in `PricingPage`/`LandingPage` (with stacked mobile ledger at `320–430 px`), flush `divide-y` FAQ, quiet colophon, and full-bleed inverted CTA.
+- **`/demo`:** Rebuilt into a persistent Academic OS shell (left role rail, School ↔ College chrome morph, unified KPI ledger strip, dense `[P][L][A]` Teacher register fitting cleanly inside `390 px`, and contextual right rail with schedule & action queue).
+- **`/developer`, `/contact`, `/pricing`, Trust & Auth:** Flattened triple-nested creator identity card into a single masthead sheet (`axe-core` valid `<dl>`), hairline contact category menu, unified matrix pricing table with aligned single-line CTAs, hairline 2-col Trust indexes, and quiet mono metadata in authenticated headers.
+- **Authenticated WCAG & Cleanup:** Fixed dark-mode `AttendancePage` contrast (`1.86–2.46:1` → `>= 6.23:1` light / `>= 7.31:1` dark via `--on-success/danger/warning/info`), replaced `phase: "5-release-ready"` in `backend/src/app.ts` with `version: "1.0.0"`, and deleted unrouted legacy Phase 1 files plus `motion` & `axios`.
+
+### 4.3 Audio Root Cause & Resolution
+- **Root cause on live Production (`main` @ `52c469a`):** `Number(localStorage.getItem("scholia-sound-volume"))` evaluated `Number(null) === 0`, forcing silent early return for every new visitor, paired with stale-closure `setTimeout(40)` in `PublicFooter`/`DeveloperPage` and missing cue in `ThemeToggle`.
+- **Additional Preview defects fixed:** Double `ctx.resume()`, missing synchronous 1-sample unlock buffer, missing iOS `navigator.audioSession.type = "playback"`, quiet/short synth blips (`−34.3 dBFS RMS`), silent errors, and no audio-file fallback.
+- **Resolution:** Shipped 6 original 16-bit PCM mono WAV assets (`frontend/public/sounds/*.wav`, 7.9–13.5 KB each, normalized −3.5 to −8 dBFS peak), `HTMLAudioElement` (`playsInline`) fallback, synchronous 1-sample unlock buffer, single `ctx.resume()`, one-time volume migration (`DEFAULT_VOLUME = 0.65`), optional `scrollSoundEnabled` (`section.wav`, off by default), explicit `section` synth tone, and `aria-live="polite"` feedback beside every **Test sound** button.
+
+### 4.4 Measured Verification Summary
+- **Bundle size (`vite build`):** Total assets `1,053.2 KB raw / 346.0 KB gz` → **`792.4 KB raw / 246.9 KB gz`** (**−28.6% gzip**). Initial `/` preload `494.9 KB raw / 144.8 KB gz` → **`418.5 KB raw / 122.8 KB gz`** (**−15.2% gzip**).
+- **Tests:** Backend `typecheck`, `lint`, `build`, `students.api.test.ts` (4/4) PASS; Frontend `typecheck`, `lint`, `vitest` (11/11), `vite build` PASS.
+- **Playwright & `axe-core`:** **15/15** light/dark audits **0 violations**, **0** horizontal overflow (`1440/768/390/320 px`), **0** prohibited copy leaks (DOM & `dist/assets/*.js`), `demoApiCalls: 0`, **6/6** WAV assets HTTP `200 audio/wav`, real Chromium audio playback verified (`Played confirm chime (65%).`).
+- **Lighthouse (local static `frontend/dist`):** Desktop `Perf 74, A11y 100, BP 96, SEO 100` (`LCP 0.3 s, CLS 0.048, TBT 650 ms`); Mobile `Perf 72, A11y 100, BP 96, SEO 100` (`LCP 1.1 s, CLS 0.001, TBT 2,100 ms`). Laboratory scores only; TBT reflects simulated CPU + initial React mount.
+- **Genuine limitations:** Physical-device human listening (iOS Safari Ring/Silent switch, Android Chrome, Bluetooth wake-up) and live manual screen-reader verification still require owner testing after deploying to Preview.

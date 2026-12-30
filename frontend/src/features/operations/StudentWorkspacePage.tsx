@@ -74,42 +74,36 @@ export function StudentWorkspacePage() {
         </div>
       </div>
 
-      <div className="grid sm:grid-cols-3 gap-4">
-        <Card>
-          <CardContent className="py-5">
+      <div className="grid grid-cols-3 gap-px bg-border-subtle border border-border rounded-[var(--radius-lg)] overflow-hidden">
+        <div className="density-pad px-4 sm:px-5 py-4 bg-surface">
             <p className="text-[0.84rem] text-text-muted">Attendance</p>
             <p className="font-display text-[2rem] font-medium tabular-nums mt-1 leading-none">
               {data.attendance.summary.percentage === null ? "—" : `${data.attendance.summary.percentage}%`}
             </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="py-5">
+          </div>
+        <div className="density-pad px-4 sm:px-5 py-4 bg-surface">
             <p className="text-[0.84rem] text-text-muted">Visible assessments</p>
             <p className="font-display text-[2rem] font-medium tabular-nums mt-1 leading-none">
               {data.assessments.length}
             </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="py-5">
+          </div>
+        <div className="density-pad px-4 sm:px-5 py-4 bg-surface">
             <p className="text-[0.84rem] text-text-muted">Active assignments</p>
             <p className="font-display text-[2rem] font-medium tabular-nums mt-1 leading-none">
               {data.assignments.length}
             </p>
-          </CardContent>
-        </Card>
+          </div>
       </div>
 
       <div className="grid lg:grid-cols-2 gap-5">
         <Card>
           <CardHeader><h2 className="font-display text-[1.15rem] font-medium">Assessments &amp; results</h2></CardHeader>
-          <CardContent className="space-y-2.5">
+          <CardContent className="divide-y divide-border-subtle py-1">
             {data.assessments.length === 0 ? (
-              <p className="text-[0.9rem] text-text-muted">No published results yet.</p>
+              <p className="text-[0.9rem] text-text-muted py-4 m-0">No published results yet.</p>
             ) : (
               data.assessments.map((a) => (
-                <div key={a._id} className="flex items-center justify-between gap-2 rounded-[var(--radius-md)] border border-border-subtle bg-bg px-4 py-3">
+                <div key={a._id} className="flex items-center justify-between gap-2 py-3">
                   <div>
                     <p className="font-medium text-text">{a.title}</p>
                     <p className="text-[0.8rem] text-text-muted">{a.date}</p>
@@ -125,12 +119,12 @@ export function StudentWorkspacePage() {
 
         <Card>
           <CardHeader><h2 className="font-display text-[1.15rem] font-medium">Leave history</h2></CardHeader>
-          <CardContent className="space-y-2.5">
+          <CardContent className="divide-y divide-border-subtle py-1">
             {data.leaves.length === 0 ? (
-              <p className="text-[0.9rem] text-text-muted">No leave requests recorded.</p>
+              <p className="text-[0.9rem] text-text-muted py-4 m-0">No leave requests recorded.</p>
             ) : (
               data.leaves.map((l) => (
-                <div key={l._id} className="flex items-center justify-between gap-2 rounded-[var(--radius-md)] border border-border-subtle bg-bg px-4 py-3">
+                <div key={l._id} className="flex items-center justify-between gap-2 py-3">
                   <span className="font-mono text-[0.82rem] tabular-nums">{l.startDate} → {l.endDate}</span>
                   <StatusBadge tone={l.status === "approved" ? "success" : "warning"}>{l.status}</StatusBadge>
                 </div>

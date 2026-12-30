@@ -193,7 +193,7 @@ export function LeavesPage() {
       {canRequest && (students.data?.data.length ?? 0) > 0 && (
         <Card>
           <CardHeader><h2 className="font-display text-[1.2rem] font-medium">Request leave</h2></CardHeader>
-          <CardContent className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+          <CardContent className="grid sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1.4fr_auto] gap-3 items-end">
             <Field label="Student" htmlFor="lv-st">
               <Select id="lv-st" value={studentId} onChange={(e) => setStudentId(e.target.value)}>
                 {(students.data?.data ?? []).map((s) => <option key={s._id} value={s._id}>{s.fullName} ({s.rollNo})</option>)}
@@ -214,32 +214,30 @@ export function LeavesPage() {
       ) : (leaves.data?.data.length ?? 0) === 0 ? (
         <Card><EmptyState title="No leave requests" description="Submitted requests and approval history will appear here." /></Card>
       ) : (
-        <div className="space-y-3">
+        <Card className="divide-y divide-border-subtle">
           {leaves.data!.data.map((lv) => (
-            <Card key={lv._id}>
-              <CardContent className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium text-text">{lv.studentId?.fullName ?? "Student"}</span>
-                    <span className="font-mono text-[0.78rem] text-text-muted tabular-nums">
-                      {lv.startDate} → {lv.endDate}
-                    </span>
-                    <StatusBadge tone={lv.status === "approved" ? "success" : lv.status === "pending" ? "warning" : "danger"}>
-                      {lv.status}
-                    </StatusBadge>
-                  </div>
-                  <p className="text-[0.9rem] text-text-muted mt-1">{lv.reason}</p>
+            <div key={lv._id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-medium text-text">{lv.studentId?.fullName ?? "Student"}</span>
+                  <span className="font-mono text-[0.78rem] text-text-muted tabular-nums">
+                    {lv.startDate} → {lv.endDate}
+                  </span>
+                  <StatusBadge tone={lv.status === "approved" ? "success" : lv.status === "pending" ? "warning" : "danger"}>
+                    {lv.status}
+                  </StatusBadge>
                 </div>
-                {lv.status === "pending" && canReview && (
-                  <div className="flex gap-2 shrink-0">
-                    <Button size="sm" onClick={() => decide.mutate({ id: lv._id, action: "approve" })}>Approve</Button>
-                    <Button variant="danger" size="sm" onClick={() => decide.mutate({ id: lv._id, action: "reject" })}>Reject</Button>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+                <p className="text-[0.9rem] text-text-muted mt-1 m-0">{lv.reason}</p>
+              </div>
+              {lv.status === "pending" && canReview && (
+                <div className="flex gap-2 shrink-0">
+                  <Button size="sm" onClick={() => decide.mutate({ id: lv._id, action: "approve" })}>Approve</Button>
+                  <Button variant="danger" size="sm" onClick={() => decide.mutate({ id: lv._id, action: "reject" })}>Reject</Button>
+                </div>
+              )}
+            </div>
           ))}
-        </div>
+        </Card>
       )}
     </div>
   );

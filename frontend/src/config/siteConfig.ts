@@ -244,7 +244,7 @@ export const FAQ_ITEMS = [
   {
     question: "Does Scholia require paid email or AI subscriptions?",
     answer:
-      "No. Scholia follows a zero-cost-first design using in-app notifications, administrator-assisted single-use invitation/reset tokens, text and validated link submissions, and standard mailto support links."
+      "No. Scholia uses a self-contained design without required paid add-ons?relying on in-app notifications, administrator-assisted single-use invitation/reset tokens, text and validated link submissions, and standard mailto support links."
   }
 ] as const;
 

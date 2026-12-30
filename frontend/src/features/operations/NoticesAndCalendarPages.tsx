@@ -100,29 +100,29 @@ export function NoticesPage() {
       ) : (notices.data?.data.length ?? 0) === 0 ? (
         <Card><EmptyState title="No notices yet" description="Announcements scoped to your institution, role, or cohort appear here." /></Card>
       ) : (
-        <div className="space-y-3">
+        <Card className="divide-y divide-border-subtle">
           {notices.data!.data.map((n) => (
-            <Card key={n._id}>
-              <CardContent className="p-5 space-y-2">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    {n.pinned && <Pin className="w-3.5 h-3.5 text-secondary-text" aria-hidden="true" />}
-                    <h2 className="font-display text-[1.15rem] font-medium">{n.title}</h2>
-                    {n.priority === "important" && <StatusBadge tone="secondary">Important</StatusBadge>}
-                    {!n.isRead && <StatusBadge tone="accent">Unread</StatusBadge>}
-                  </div>
+            <div key={n._id} className="p-5 space-y-1.5">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   {!n.isRead && (
-                    <Button variant="ghost" size="sm" onClick={() => markRead.mutate(n._id)}>Mark read</Button>
+                    <span className="w-2 h-2 rounded-full bg-accent shrink-0" aria-label="Unread notice" />
                   )}
+                  {n.pinned && <Pin className="w-3.5 h-3.5 text-secondary-text" aria-hidden="true" />}
+                  <h2 className={`font-display text-[1.12rem] m-0 ${!n.isRead ? "font-semibold" : "font-medium"}`}>{n.title}</h2>
+                  {n.priority === "important" && <StatusBadge tone="secondary">Important</StatusBadge>}
                 </div>
-                <p className="text-[0.9375rem] text-text-muted leading-relaxed">{n.body}</p>
-                <p className="text-[0.78rem] text-text-subtle">
-                  Scope: {n.audienceType} · {new Date(n.createdAt).toLocaleDateString()}
-                </p>
-              </CardContent>
-            </Card>
+                {!n.isRead && (
+                  <Button variant="ghost" size="sm" onClick={() => markRead.mutate(n._id)}>Mark read</Button>
+                )}
+              </div>
+              <p className="text-[0.92rem] text-text-muted leading-relaxed m-0">{n.body}</p>
+              <p className="font-mono text-[0.75rem] text-text-subtle m-0">
+                {n.audienceType} · {new Date(n.createdAt).toLocaleDateString()}
+              </p>
+            </div>
           ))}
-        </div>
+        </Card>
       )}
     </div>
   );

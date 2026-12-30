@@ -50,7 +50,9 @@ describe("Modular backend API (isolated in-memory repository)", () => {
 
     const root = await request(app).get("/");
     expect(root.status).toBe(200);
-    expect(root.body.phase).toBe("5-release-ready");
+    expect(root.body.service).toBe("scholia-academic-os-api");
+    expect(root.body.version).toBe("1.0.0");
+    expect(root.body).not.toHaveProperty("phase");
 
     const health = await request(app).get("/api/health");
     expect(health.status).toBe(200);

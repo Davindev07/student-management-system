@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import QRCode from "qrcode";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, Laptop, ShieldCheck, Volume2 } from "lucide-react";
 import { apiV1 } from "../../lib/v1Api";
@@ -105,7 +104,8 @@ function LocalQrCode({ value }: { value: string }) {
 
   useEffect(() => {
     let active = true;
-    QRCode.toDataURL(value, { width: 176, margin: 1, color: { dark: "#29241D", light: "#FFFFFF" } })
+    void import("qrcode")
+      .then((mod) => mod.default.toDataURL(value, { width: 176, margin: 1, color: { dark: "#29241D", light: "#FFFFFF" } }))
       .then((url) => {
         if (active) setDataUrl(url);
       })
@@ -135,6 +135,8 @@ export function AccountPage() {
   const {
     soundEnabled,
     toggleSoundWithFeedback,
+    scrollSoundEnabled,
+    setScrollSoundEnabled,
     soundVolume,
     setSoundVolume,
     reducedMotion,
@@ -142,14 +144,14 @@ export function AccountPage() {
     tableDensity,
     setTableDensity,
     playCue,
-    playTestCue
+    playTestCue,
+    lastSoundStatus,
+    lastSoundMessage
   } = usePreferences();
   const { notify } = useToast();
   const queryClient = useQueryClient();
 
-  const [tab, setTab] = useState<SettingsTab>(() =>
-    user?.mfaEnrollmentRequired ? "security" : "security"
-  );
+  const [tab, setTab] = useState<SettingsTab>("security");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [mfaReauthPassword, setMfaReauthPassword] = useState("");
@@ -376,9 +378,20 @@ export function AccountPage() {
                   className="mt-1 accent-[var(--accent)]"
                 />
                 <span>
-                  Enable subtle synthesized interface sounds (off by default; suppressed during
-                  sensitive account and MFA steps).
+                  Enable subtle interface sounds (off by default; suppressed during sensitive
+                  account and MFA steps).
                 </span>
+              </label>
+
+              <label className="flex items-start gap-2.5 text-[0.875rem] text-text-muted cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={scrollSoundEnabled}
+                  disabled={!soundEnabled}
+                  onChange={(e) => setScrollSoundEnabled(e.target.checked)}
+                  className="mt-1 accent-[var(--accent)]"
+                />
+                <span>Subtle homepage section transition cues (optional; off by default).</span>
               </label>
 
               <div className="flex flex-wrap items-center gap-4">
@@ -397,11 +410,18 @@ export function AccountPage() {
                     className="w-full accent-[var(--accent)]"
                   />
                 </div>
-                <Button variant="outline" size="sm" onClick={playTestCue}>
+                <Button variant="outline" size="sm" onClick={() => void playTestCue()}>
                   <Volume2 className="w-4 h-4" aria-hidden="true" />
                   Test sound
                 </Button>
               </div>
+              <p
+                role="status"
+                aria-live="polite"
+                className={`text-[0.8rem] min-h-[1.1rem] m-0 ${lastSoundStatus === "blocked" ? "text-warning" : "text-text-subtle"}`}
+              >
+                {lastSoundMessage}
+              </p>
             </div>
           </CardContent>
         </Card>

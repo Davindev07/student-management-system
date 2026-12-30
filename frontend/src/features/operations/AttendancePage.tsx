@@ -165,11 +165,11 @@ export function AttendancePage() {
 
             {(roster.data?.data.length ?? 0) > 0 && (
               <>
-                <ul className="divide-y divide-border-subtle border border-border-subtle rounded-[var(--radius-md)] list-none p-0 m-0">
+                <ul className="divide-y divide-border-subtle border-t border-b border-border list-none p-0 m-0 -mx-5 sm:-mx-6">
                   {roster.data!.data.map((st) => {
                     const current = marks[st._id] ?? (st.hasApprovedLeave ? "excused" : "present");
                     return (
-                      <li key={st._id} className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                      <li key={st._id} className="px-5 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="font-medium text-text">{st.fullName}</span>
@@ -187,12 +187,12 @@ export function AttendancePage() {
                               className={`min-h-[34px] px-3 rounded-[var(--radius-sm)] border text-[0.8rem] font-medium capitalize cursor-pointer transition-colors ${
                                 current === status
                                   ? status === "present"
-                                    ? "bg-success text-white border-transparent"
+                                    ? "bg-success text-[var(--on-success)] border-transparent"
                                     : status === "absent"
-                                      ? "bg-danger text-white border-transparent"
+                                      ? "bg-danger text-[var(--on-danger)] border-transparent"
                                       : status === "late"
-                                        ? "bg-warning text-white border-transparent"
-                                        : "bg-info text-white border-transparent"
+                                        ? "bg-warning text-[var(--on-warning)] border-transparent"
+                                        : "bg-info text-[var(--on-info)] border-transparent"
                                   : "bg-surface text-text-muted border-border hover:bg-surface-alt"
                               }`}
                             >

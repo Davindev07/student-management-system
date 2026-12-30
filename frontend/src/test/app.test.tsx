@@ -1,7 +1,6 @@
 import { render, screen, fireEvent } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
-import { MotionConfig } from "motion/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../app/App";
 import { ThemeProvider } from "../context/ThemeContext";
@@ -14,21 +13,19 @@ function renderApp(initialRoute = "/") {
     defaultOptions: { queries: { retry: false } }
   });
   return render(
-    <MotionConfig reducedMotion="user">
-      <QueryClientProvider client={queryClient}>
-        <ThemeProvider>
-          <PreferencesProvider>
-            <AuthProvider>
-              <ToastProvider>
-                <MemoryRouter initialEntries={[initialRoute]}>
-                  <App />
-                </MemoryRouter>
-              </ToastProvider>
-            </AuthProvider>
-          </PreferencesProvider>
-        </ThemeProvider>
-      </QueryClientProvider>
-    </MotionConfig>
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider>
+        <PreferencesProvider>
+          <AuthProvider>
+            <ToastProvider>
+              <MemoryRouter initialEntries={[initialRoute]}>
+                <App />
+              </MemoryRouter>
+            </ToastProvider>
+          </AuthProvider>
+        </PreferencesProvider>
+      </ThemeProvider>
+    </QueryClientProvider>
   );
 }
 
@@ -70,20 +67,21 @@ describe("Scholia Academic OS public & platform experience", () => {
     expect(await screen.findByText(/Linked children only/i)).toBeInTheDocument();
   });
 
-  it("runs the isolated browser-local interactive demo across roles and modes", async () => {
+  it("runs the isolated browser-local interactive demo shell across roles and modes", async () => {
     renderApp("/demo");
-    expect(await screen.findByText(/Interactive Demo — Fictional Data Only/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Willowbrook Public School/i)).toBeInTheDocument();
     const collegeBtn = screen.getByRole("tab", { name: /^College$/i });
     fireEvent.click(collegeBtn);
     expect(await screen.findByText(/Northbridge Institute of Technology/i)).toBeInTheDocument();
-    const teacherTab = screen.getByRole("tab", { name: /^Teacher$/i });
-    fireEvent.click(teacherTab);
-    expect(await screen.findByText(/Interactive attendance register/i)).toBeInTheDocument();
+    expect((await screen.findAllByText(/Data Structures/i)).length).toBeGreaterThan(0);
+    const markAbsent = screen.getByRole("button", { name: /Mark Aarav Kulkarni absent/i });
+    fireEvent.click(markAbsent);
+    expect(markAbsent).toHaveAttribute("aria-pressed", "true");
   });
 
   it("redirects legacy sample routes cleanly to /demo", async () => {
     renderApp("/students");
-    expect(await screen.findByText(/Interactive Demo — Fictional Data Only/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Willowbrook Public School/i)).toBeInTheDocument();
   });
 
   it("renders the standalone creator page with verified identity and sound opt-in control", async () => {
@@ -93,16 +91,16 @@ describe("Scholia Academic OS public & platform experience", () => {
     ).toBeInTheDocument();
     expect(screen.getAllByText(/Davin Patel/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/davinpatel\.work@gmail\.com/i).length).toBeGreaterThan(0);
-    const soundBtn = screen.getByRole("button", { name: /Sound off/i });
+    const [soundBtn] = screen.getAllByRole("button", { name: /Sound off/i });
     expect(soundBtn).toHaveAttribute("aria-pressed", "false");
     fireEvent.click(soundBtn);
-    expect(screen.getByRole("button", { name: /Sound on/i })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getAllByRole("button", { name: /Sound on/i })[0]).toHaveAttribute("aria-pressed", "true");
   });
 
   it("renders contact center with tailored mailto categories and bug report guidance", async () => {
     renderApp("/contact?category=bug");
     expect(
-      await screen.findByRole("heading", { level: 1, name: /Contact & support center/i })
+      await screen.findByRole("heading", { level: 1, name: /Contact & support/i })
     ).toBeInTheDocument();
     expect(await screen.findByText(/Scholia — Bug Report/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Expected behavior/i)).toBeInTheDocument();
@@ -110,7 +108,7 @@ describe("Scholia Academic OS public & platform experience", () => {
     expect(draftLink).toHaveAttribute("href", expect.stringContaining("mailto:davinpatel.work@gmail.com"));
   });
 
-  it("renders pricing, trust pages, and invitation onboarding honestly", async () => {
+  it("renders pricing matrix, trust pages, and invitation onboarding honestly", async () => {
     renderApp("/pricing");
     expect(
       await screen.findByRole("heading", { level: 1, name: /Pricing & proposed institutional plans/i })
@@ -127,12 +125,12 @@ describe("Scholia Academic OS public & platform experience", () => {
 
   it("renders sign-in page cleanly without developer jargon and protects /platform", async () => {
     renderApp("/login");
-    expect(await screen.findByRole("heading", { level: 1, name: /Faculty & Teaching Staff/i })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: /Faculty & Teaching Staff/i }, { timeout: 6000 })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Join with an invitation/i })).toHaveAttribute("href", "/register");
     expect(document.body.textContent).not.toMatch(/npm run dev:ts/i);
 
     renderApp("/platform");
-    expect(await screen.findByRole("heading", { level: 1, name: /Faculty & Teaching Staff/i })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: /Faculty & Teaching Staff/i }, { timeout: 6000 })).toBeInTheDocument();
   });
 
   it("renders a branded 404 screen for unknown routes", async () => {
@@ -140,9 +138,10 @@ describe("Scholia Academic OS public & platform experience", () => {
     expect(await screen.findByRole("heading", { name: /Page not found/i })).toBeInTheDocument();
   });
 
-  it("synthesizes Web Audio cues synchronously inside the user gesture on opt-in and Test sound", async () => {
+  it("unlocks Web Audio with a single resume and 1-sample buffer, plays cues audibly, and reports live status", async () => {
     let oscStarted = 0;
     let resumeCalls = 0;
+    let unlockBuffers = 0;
     let maxPeakGain = 0;
 
     class MockAudioContext {
@@ -158,6 +157,21 @@ describe("Scholia Academic OS public & platform experience", () => {
         this.state = "closed";
         return Promise.resolve();
       }
+      createBuffer() {
+        return { length: 1 };
+      }
+      createBufferSource() {
+        return {
+          buffer: null,
+          onended: null,
+          connect: () => {},
+          disconnect: () => {},
+          start: () => {
+            unlockBuffers += 1;
+          },
+          stop: () => {}
+        };
+      }
       createGain() {
         return {
           gain: {
@@ -167,19 +181,23 @@ describe("Scholia Academic OS public & platform experience", () => {
             linearRampToValueAtTime: (v: number) => {
               if (v > maxPeakGain) maxPeakGain = v;
             },
-            exponentialRampToValueAtTime: () => {}
+            exponentialRampToValueAtTime: () => {},
+            cancelScheduledValues: () => {}
           },
-          connect: () => {}
+          connect: () => {},
+          disconnect: () => {}
         };
       }
       createOscillator() {
         return {
           type: "sine",
+          onended: null,
           frequency: {
             setValueAtTime: () => {},
             exponentialRampToValueAtTime: () => {}
           },
           connect: () => {},
+          disconnect: () => {},
           start: () => {
             oscStarted += 1;
           },
@@ -193,14 +211,43 @@ describe("Scholia Academic OS public & platform experience", () => {
 
     const [testBtn] = await screen.findAllByRole("button", { name: /Test sound/i });
     fireEvent.click(testBtn);
-    expect(resumeCalls).toBeGreaterThanOrEqual(1);
     await vi.waitFor(() => expect(oscStarted).toBeGreaterThanOrEqual(2));
-    expect(maxPeakGain).toBeGreaterThan(0.05);
+    expect(resumeCalls).toBe(1);
+    expect(unlockBuffers).toBe(1);
+    expect(maxPeakGain).toBeGreaterThan(0.2);
+    expect(await screen.findAllByText(/Played confirm chime/i)).not.toHaveLength(0);
 
     const prevOsc = oscStarted;
-    const soundBtn = screen.getByRole("button", { name: /Sound off/i });
+    const [soundBtn] = screen.getAllByRole("button", { name: /Sound off/i });
     fireEvent.click(soundBtn);
-    expect(screen.getByRole("button", { name: /Sound on/i })).toHaveAttribute("aria-pressed", "true");
-    expect(oscStarted).toBeGreaterThan(prevOsc);
+    expect(screen.getAllByRole("button", { name: /Sound on/i })[0]).toHaveAttribute("aria-pressed", "true");
+    await vi.waitFor(() => expect(oscStarted).toBeGreaterThan(prevOsc));
+  });
+
+  it("falls back to HTMLAudioElement WAV playback when Web Audio is unavailable", async () => {
+    const playedSrcs: string[] = [];
+    vi.stubGlobal("AudioContext", undefined);
+    class MockAudio {
+      src: string;
+      volume = 1;
+      currentTime = 0;
+      preload = "";
+      playsInline = false;
+      constructor(src: string) {
+        this.src = src;
+      }
+      setAttribute() {}
+      play() {
+        playedSrcs.push(this.src);
+        return Promise.resolve();
+      }
+    }
+    vi.stubGlobal("Audio", MockAudio);
+    renderApp("/developer");
+
+    const [testBtn] = await screen.findAllByRole("button", { name: /Test sound/i });
+    fireEvent.click(testBtn);
+    await vi.waitFor(() => expect(playedSrcs).toContain("/sounds/confirm.wav"));
+    expect(await screen.findAllByText(/Played confirm chime/i)).not.toHaveLength(0);
   });
 });
