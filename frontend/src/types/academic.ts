@@ -1,37 +1,24 @@
-import { z } from "zod";
+export interface Student {
+  _id: string;
+  name: string;
+  rollNo: string;
+  className: string;
+  email: string;
+  phone: string;
+  address: string;
+  dob: string;
+  createdAt?: string;
+}
 
-export const studentSchema = z.object({
-  _id: z.string(),
-  name: z.string(),
-  rollNo: z.string(),
-  className: z.string(),
-  email: z.string().optional().default(""),
-  phone: z.string().optional().default(""),
-  address: z.string().optional().default(""),
-  dob: z.string().optional().default(""),
-  createdAt: z.string().optional()
-});
-
-export const studentFormSchema = z.object({
-  name: z.string().trim().min(1, "Enter the student's full name.").max(120),
-  rollNo: z.string().trim().min(1, "Enter a roll number or student ID.").max(40),
-  className: z.string().trim().min(1, "Enter a class, section, or batch.").max(80),
-  email: z
-    .string()
-    .trim()
-    .email("Enter a valid email address.")
-    .or(z.literal("")),
-  phone: z.string().trim().max(30),
-  dob: z
-    .string()
-    .trim()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a valid date.")
-    .or(z.literal("")),
-  address: z.string().trim().max(300)
-});
-
-export type Student = z.infer<typeof studentSchema>;
-export type StudentFormValues = z.infer<typeof studentFormSchema>;
+export interface StudentFormValues {
+  name: string;
+  rollNo: string;
+  className: string;
+  email: string;
+  phone: string;
+  dob: string;
+  address: string;
+}
 
 export type InstitutionType = "school" | "college";
 

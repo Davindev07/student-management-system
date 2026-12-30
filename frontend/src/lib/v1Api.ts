@@ -1,5 +1,5 @@
 /**
- * Typed client for the authenticated Phase 2 `/api/v1` API.
+ * Typed client for the authenticated `/api/v1` API.
  *
  * Security invariants:
  * - Uses HttpOnly cookie sessions (`credentials: "include"`); NEVER stores auth tokens in localStorage.

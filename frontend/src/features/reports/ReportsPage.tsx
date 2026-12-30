@@ -4,7 +4,7 @@ import { Download, Printer } from "lucide-react";
 import { apiV1 } from "../../lib/v1Api";
 import { useAuth } from "../../context/AuthContext";
 import { Button } from "../../components/ui/Button";
-import { Field, Input } from "../../components/ui/FormControls";
+import { Field, Input, Select } from "../../components/ui/FormControls";
 import { Card, CardContent, CardHeader } from "../../components/ui/Surface";
 import { EmptyState, Skeleton } from "../../components/ui/Feedback";
 import { useToast } from "../../components/ui/Toast";
@@ -108,18 +108,17 @@ export function ReportsPage() {
       <Card className="print:hidden">
         <CardContent className="grid sm:grid-cols-3 gap-4">
           <Field label="Report type" htmlFor="rep-type">
-            <select
+            <Select
               id="rep-type"
               value={reportType}
               onChange={(e) => setReportType(e.target.value)}
-              className="w-full min-h-[42px] rounded-[var(--radius-md)] border border-border bg-bg px-3 text-[0.9rem] text-text"
             >
               {available.map((opt) => (
                 <option key={opt.id} value={opt.id}>
                   {opt.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </Field>
           <Field label="From date (optional)" htmlFor="rep-from">
             <Input id="rep-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />

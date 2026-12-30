@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { usePreferences } from "../../context/PreferencesContext";
 import { X } from "lucide-react";
 
 interface DialogProps {
@@ -8,6 +9,7 @@ interface DialogProps {
   description?: string;
   children: ReactNode;
   footer?: ReactNode;
+  silent?: boolean;
 }
 
 /**
@@ -15,8 +17,10 @@ interface DialogProps {
  * showModal() so focus trapping, inert background, and Escape handling are
  * provided natively by the browser (Modern Web Guidance pattern).
  */
-export function Dialog({ open, onClose, title, description, children, footer }: DialogProps) {
+export function Dialog({ open, onClose, title, description, children, footer, silent = false }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
+  const wasOpenRef = useRef(false);
+  const { playCue } = usePreferences();
   const titleId = useId();
   const descriptionId = useId();
 
@@ -26,10 +30,13 @@ export function Dialog({ open, onClose, title, description, children, footer }: 
 
     if (open && !dialog.open) {
       dialog.showModal();
+      if (!silent && !wasOpenRef.current) playCue("notice");
     } else if (!open && dialog.open) {
       dialog.close();
+      if (!silent && wasOpenRef.current) playCue("toggle");
     }
-  }, [open]);
+    wasOpenRef.current = open;
+  }, [open, playCue, silent]);
 
   return (
     <dialog

@@ -36,18 +36,18 @@ export function HorizontalBarChart({
     <div className="space-y-3" role="list">
       {data.map((row) => {
         const clamped =
-          row.value === null ? 0 : Math.max(0, Math.min(100, (row.value / maxValue) * 100));
+          row.value === null ? 0 : Math.max(0, Math.min(1, row.value / maxValue));
         return (
           <div key={row.label} role="listitem" className="space-y-1">
             <div className="flex items-baseline justify-between gap-3 text-[0.85rem]">
               <span className="text-text font-medium truncate">{row.label}</span>
-              <span className="tabular-nums text-text-muted shrink-0">
+              <span className="font-mono text-[0.8rem] tabular-nums text-text-muted shrink-0">
                 {row.value === null ? "No data" : `${row.value}${unit}`}
                 {row.meta ? ` · ${row.meta}` : ""}
               </span>
             </div>
             <div
-              className="h-2 w-full rounded-full bg-surface-alt overflow-hidden"
+              className="h-1.5 w-full rounded-full bg-surface-alt overflow-hidden"
               role="progressbar"
               aria-label={row.label}
               aria-valuenow={row.value ?? undefined}
@@ -55,8 +55,8 @@ export function HorizontalBarChart({
               aria-valuemax={maxValue}
             >
               <div
-                className={`h-full rounded-full transition-[width] duration-300 ${fillClass}`}
-                style={{ width: `${clamped}%` }}
+                className={`h-full w-full rounded-full bar-scale ${fillClass}`}
+                style={{ transform: `scaleX(${clamped})` }}
               />
             </div>
           </div>
@@ -117,7 +117,7 @@ export function SparklineTrend({
           </circle>
         ))}
       </svg>
-      <figcaption className="flex justify-between text-[0.76rem] text-text-subtle mt-1 tabular-nums">
+      <figcaption className="flex justify-between text-[0.75rem] font-mono text-text-subtle mt-1 tabular-nums">
         <span>{valid[0].date}</span>
         <span>{valid[valid.length - 1].date} ({valid[valid.length - 1].value}%)</span>
       </figcaption>

@@ -105,10 +105,12 @@ export function GuardiansPage() {
                           {link.consentStatus.replace("_", " ")}
                         </StatusBadge>
                       </td>
-                      <td className="px-5 py-3.5">
-                        <StatusBadge tone={link.status === "active" ? "accent" : "danger"}>
-                          {link.status}
-                        </StatusBadge>
+                      <td className="px-5 py-3.5 text-[0.875rem]">
+                        {link.status === "revoked" ? (
+                          <StatusBadge tone="danger">revoked</StatusBadge>
+                        ) : (
+                          <span className="text-text-muted capitalize">{link.status}</span>
+                        )}
                       </td>
                       {canManage && (
                         <td className="px-5 py-3.5 text-right">

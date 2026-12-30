@@ -260,7 +260,7 @@ export function UsersPage() {
                           <p className="text-[0.82rem] text-text-muted">{u.email}</p>
                         </td>
                         <td className="px-5 py-3.5">
-                          <StatusBadge tone="accent">{u.roles.join(", ")}</StatusBadge>
+                          <span className="text-[0.875rem] font-medium text-text capitalize">{u.roles.join(", ")}</span>
                         </td>
                         <td className="px-5 py-3.5">
                           <StatusBadge tone={u.status === "active" ? "success" : "danger"}>
@@ -331,7 +331,7 @@ export function UsersPage() {
                         <p className="text-[0.82rem] text-text-muted">{inv.email}</p>
                       </td>
                       <td className="px-5 py-3.5">
-                        <StatusBadge tone="accent">{inv.roles.join(", ")}</StatusBadge>
+                        <span className="text-[0.875rem] font-medium text-text capitalize">{inv.roles.join(", ")}</span>
                       </td>
                       <td className="px-5 py-3.5">
                         <StatusBadge

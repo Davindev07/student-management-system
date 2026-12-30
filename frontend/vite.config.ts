@@ -20,8 +20,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           react: ["react", "react-dom", "react-router-dom"],
-          motion: ["motion"],
-          data: ["@tanstack/react-query", "zod"]
+          query: ["@tanstack/react-query"]
         }
       }
     }

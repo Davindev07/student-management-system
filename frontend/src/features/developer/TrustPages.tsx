@@ -1,32 +1,35 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, BookOpen, HelpCircle, Lock, Mail, ShieldCheck } from "lucide-react";
+import { ArrowRight, Mail } from "lucide-react";
 import { PublicLayout } from "../../components/layout/PublicLayout";
 import { buttonClasses } from "../../components/ui/Button";
-import { StatusBadge } from "../../components/ui/Surface";
 import { SITE_CONFIG } from "../../config/siteConfig";
 
 function PolicyShell({
-  badge,
+  eyebrow,
   title,
   subtitle,
   children
 }: {
-  badge: string;
+  eyebrow: string;
   title: string;
   subtitle: string;
   children: ReactNode;
 }) {
   return (
     <PublicLayout>
-      <article className="py-14 sm:py-20">
+      <article className="py-12 sm:py-18">
         <div className="mx-auto max-w-[820px] px-5 sm:px-8">
-          <StatusBadge tone="accent">{badge}</StatusBadge>
-          <h1 className="font-display text-[clamp(2.1rem,4.2vw,3.1rem)] font-medium leading-[1.08] tracking-[-0.028em] mt-4">
+          <p className="font-mono text-[0.74rem] uppercase tracking-[0.08em] text-accent-text m-0">
+            {eyebrow}
+          </p>
+          <h1 className="font-display text-[clamp(2.1rem,4.2vw,3.1rem)] font-medium leading-[1.08] tracking-[-0.028em] mt-2.5 m-0">
             {title}
           </h1>
-          <p className="mt-3 text-[1.02rem] text-text-muted leading-[1.68]">{subtitle}</p>
-          <div className="mt-10 space-y-8 text-[0.95rem] text-text leading-[1.75]">
+          <p className="mt-3.5 text-[1rem] text-text-muted leading-[1.66] m-0 pb-7 border-b border-border">
+            {subtitle}
+          </p>
+          <div className="mt-8 space-y-8 text-[0.94rem] text-text leading-[1.72]">
             {children}
           </div>
           <div className="mt-12 pt-6 border-t border-border-subtle flex flex-wrap items-center justify-between gap-4 text-[0.875rem]">
@@ -53,12 +56,12 @@ function PolicyShell({
 export function PrivacyPage() {
   return (
     <PolicyShell
-      badge="Privacy & data governance"
+      eyebrow="Privacy & data governance"
       title="Privacy policy"
       subtitle="Draft policy for institutional review before commercial operation. Describes Scholia's actual data inventory, essential cookies, and zero-tracking architecture."
     >
-      <section className="space-y-2.5">
-        <h2 className="font-display text-[1.45rem] font-medium">1. Data inventory &amp; purposes</h2>
+      <section className="space-y-2">
+        <h2 className="font-display text-[1.4rem] font-medium m-0">1. Data inventory &amp; purposes</h2>
         <p className="text-text-muted m-0">
           Scholia stores only records required to operate an institution&apos;s academic workspace:
           user account identifiers (name, email, role, hashed password), session metadata, optional
@@ -69,8 +72,8 @@ export function PrivacyPage() {
         </p>
       </section>
 
-      <section className="space-y-2.5">
-        <h2 className="font-display text-[1.45rem] font-medium">2. Institutional responsibility &amp; consent</h2>
+      <section className="space-y-2">
+        <h2 className="font-display text-[1.4rem] font-medium m-0">2. Institutional responsibility &amp; consent</h2>
         <p className="text-text-muted m-0">
           Each school or college using Scholia acts as the primary controller/data fiduciary for the
           student, staff, and family records it adds. Guardian access is strictly opt-in through
@@ -79,9 +82,9 @@ export function PrivacyPage() {
         </p>
       </section>
 
-      <section className="space-y-2.5">
-        <h2 className="font-display text-[1.45rem] font-medium">3. Cookies &amp; browser storage</h2>
-        <ul className="list-disc pl-5 space-y-1.5 text-text-muted">
+      <section className="space-y-2">
+        <h2 className="font-display text-[1.4rem] font-medium m-0">3. Cookies &amp; browser storage</h2>
+        <ul className="list-disc pl-5 space-y-1.5 text-text-muted m-0">
           <li>
             <code className="font-mono text-[0.86rem] text-text">scholia_session</code> — strictly
             essential opaque session cookie (<code>HttpOnly</code>, <code>Secure</code> in
@@ -99,8 +102,8 @@ export function PrivacyPage() {
         </ul>
       </section>
 
-      <section className="space-y-2.5">
-        <h2 className="font-display text-[1.45rem] font-medium">4. Infrastructure &amp; external requests</h2>
+      <section className="space-y-2">
+        <h2 className="font-display text-[1.4rem] font-medium m-0">4. Infrastructure &amp; external requests</h2>
         <p className="text-text-muted m-0">
           Application hosting runs on Vercel and database storage runs on MongoDB Atlas (isolated
           per environment). Fonts load from Google Fonts; QR codes for authenticator enrollment are
@@ -109,8 +112,8 @@ export function PrivacyPage() {
         </p>
       </section>
 
-      <section className="space-y-2.5">
-        <h2 className="font-display text-[1.45rem] font-medium">5. Statutory context (India DPDP)</h2>
+      <section className="space-y-2">
+        <h2 className="font-display text-[1.4rem] font-medium m-0">5. Statutory context (India DPDP)</h2>
         <p className="text-text-muted m-0">
           Under India&apos;s Digital Personal Data Protection (DPDP) Act, 2023 and the DPDP Rules,
           2025 (officially notified November 13–14, 2025 by MeitY), rules follow a staggered
@@ -122,8 +125,8 @@ export function PrivacyPage() {
         </p>
       </section>
 
-      <section className="space-y-2.5">
-        <h2 className="font-display text-[1.45rem] font-medium">6. Access, correction &amp; deletion requests</h2>
+      <section className="space-y-2">
+        <h2 className="font-display text-[1.4rem] font-medium m-0">6. Access, correction &amp; deletion requests</h2>
         <p className="text-text-muted m-0">
           Students, parents, and staff should first contact their institution administrator for
           profile updates or archival requests. Institutional retention obligations may require
@@ -142,12 +145,12 @@ export function PrivacyPage() {
 export function TermsPage() {
   return (
     <PolicyShell
-      badge="Terms of use"
+      eyebrow="Terms of use"
       title="Terms of use"
       subtitle="Clear, plain-language draft terms for institutional evaluation and review. Formal legal terms should be finalized prior to any paid commercial agreement."
     >
-      <section className="space-y-2.5">
-        <h2 className="font-display text-[1.45rem] font-medium">1. Acceptable institutional use</h2>
+      <section className="space-y-2">
+        <h2 className="font-display text-[1.4rem] font-medium m-0">1. Acceptable institutional use</h2>
         <p className="text-text-muted m-0">
           Users may access only the records and workflows authorized for their assigned role and
           institution. Attempting to bypass access controls, enumerate accounts, probe production
@@ -155,8 +158,8 @@ export function TermsPage() {
         </p>
       </section>
 
-      <section className="space-y-2.5">
-        <h2 className="font-display text-[1.45rem] font-medium">2. Account &amp; credential responsibility</h2>
+      <section className="space-y-2">
+        <h2 className="font-display text-[1.4rem] font-medium m-0">2. Account &amp; credential responsibility</h2>
         <p className="text-text-muted m-0">
           Administrators control invitations, role assignments, and guardian links. Privileged
           administrators must maintain active authenticator-based MFA and store one-time recovery
@@ -164,16 +167,16 @@ export function TermsPage() {
         </p>
       </section>
 
-      <section className="space-y-2.5">
-        <h2 className="font-display text-[1.45rem] font-medium">3. Public interactive demo</h2>
+      <section className="space-y-2">
+        <h2 className="font-display text-[1.4rem] font-medium m-0">3. Public interactive demo</h2>
         <p className="text-text-muted m-0">
           The interactive demo runs locally in your browser with fictional records solely for
           product exploration. Do not enter real student personal information into the public demo.
         </p>
       </section>
 
-      <section className="space-y-2.5">
-        <h2 className="font-display text-[1.45rem] font-medium">4. Availability &amp; commercial terms</h2>
+      <section className="space-y-2">
+        <h2 className="font-display text-[1.4rem] font-medium m-0">4. Availability &amp; commercial terms</h2>
         <p className="text-text-muted m-0">
           Evaluation and starter deployments are provided as-is without SLA guarantees or uptime
           warranties. Paid institutional terms, backups, retention schedules, and commercial hosting
@@ -187,47 +190,56 @@ export function TermsPage() {
 export function SecurityPage() {
   return (
     <PolicyShell
-      badge="Security architecture"
+      eyebrow="Security architecture"
       title="Security overview"
       subtitle="Transparent summary of the controls implemented in Scholia Academic OS. OWASP ASVS 5.0 Level 2 is used as our verification reference—not claimed as a formal certification."
     >
-      <div className="grid sm:grid-cols-2 gap-4">
+      <div className="grid sm:grid-cols-2 border-b border-border divide-y divide-border-subtle sm:divide-y-0">
         {[
           {
+            num: "01",
             title: "Password hashing",
             body: "OWASP-aligned scrypt (N=65536, r=8, p=2) with per-user salts, timing-safe comparison, and transparent hash-version upgrades on sign-in."
           },
           {
+            num: "02",
             title: "TOTP MFA & encryption",
             body: "Secrets encrypted at rest with AES-256-GCM, atomic time-step replay prevention, atomic recovery-code consumption, and local browser QR rendering."
           },
           {
+            num: "03",
             title: "Sessions & CSRF",
             body: "Opaque session tokens stored solely as SHA-256 hashes, HttpOnly/Secure/SameSite=Lax cookies, Origin verification, and double-submit CSRF tokens."
           },
           {
+            num: "04",
             title: "Deny-by-default authorization",
             body: "Six server-enforced roles, institution scoping on queries, explicit guardian links, adult-student consent checks, and unpublished-marks gating."
           },
           {
+            num: "05",
             title: "Safe exports & inputs",
             body: "Zod schema validation, ObjectId checks, CSV formula-injection neutralization (CWE-1236), and Cache-Control: no-store across authenticated APIs."
           },
           {
+            num: "06",
             title: "Auditability",
             body: "Append-only redacted audit logs persisted synchronously on security-critical workflows with automatic stripping of sensitive keys."
           }
-        ].map((item) => (
-          <div key={item.title} className="rounded-[var(--radius-lg)] border border-border bg-surface p-5">
-            <ShieldCheck className="w-4 h-4 text-accent-text mb-2.5" aria-hidden="true" />
-            <h2 className="text-[1rem] font-semibold text-text m-0">{item.title}</h2>
+        ].map((item, idx) => (
+          <div
+            key={item.title}
+            className={`py-5 sm:border-b border-border-subtle ${idx % 2 === 1 ? "sm:pl-8 sm:border-l" : "sm:pr-8"}`}
+          >
+            <span className="font-mono text-[0.72rem] text-accent-text tabular-nums">{item.num}</span>
+            <h2 className="text-[1rem] font-semibold text-text mt-1 m-0">{item.title}</h2>
             <p className="mt-1.5 text-[0.875rem] text-text-muted m-0 leading-relaxed">{item.body}</p>
           </div>
         ))}
       </div>
 
-      <section className="space-y-2.5 pt-2">
-        <h2 className="font-display text-[1.45rem] font-medium">Known boundaries &amp; responsible disclosure</h2>
+      <section className="space-y-2 pt-2">
+        <h2 className="font-display text-[1.4rem] font-medium m-0">Known boundaries &amp; responsible disclosure</h2>
         <p className="text-text-muted m-0">
           Free-tier infrastructure does not include enterprise SLA guarantees, managed DDoS
           contracts, or continuous third-party penetration testing. If you discover a potential
@@ -245,45 +257,45 @@ export function SecurityPage() {
 export function HelpPage() {
   return (
     <PolicyShell
-      badge="Help center"
+      eyebrow="Help center"
       title="Getting started with Scholia"
       subtitle="Quick guidance for administrators, leadership, faculty, students, and guardians."
     >
-      <div className="grid sm:grid-cols-2 gap-4">
+      <div className="grid sm:grid-cols-2 border-b border-border divide-y divide-border-subtle sm:divide-y-0">
         {[
           {
-            icon: Lock,
+            num: "01",
             title: "Signing in & mandatory MFA",
             body: "Use your institution email and password at /login. Administrators must enroll an authenticator app on first sign-in and save their one-time recovery codes."
           },
           {
-            icon: BookOpen,
+            num: "02",
             title: "Joining via invitation",
             body: "Administrators issue single-use invite links from Users & Roles → Invitations. Recipients open /register, paste their token, and choose a 12+ character password."
           },
           {
-            icon: HelpCircle,
+            num: "03",
             title: "Password recovery",
             body: "Because Scholia avoids external email APIs, administrators generate short-lived single-use reset tokens and deliver them privately. Redeem tokens at /reset-password."
           },
           {
-            icon: ShieldCheck,
-            title: "Managing active sessions & preferences",
+            num: "04",
+            title: "Sessions & preferences",
             body: "Inside Workspace → Account & Settings you can switch Light/Dark/System theme, adjust reduced motion, enable optional low-volume sounds, and revoke other active sessions."
           }
-        ].map((card) => {
-          const Icon = card.icon;
-          return (
-            <div key={card.title} className="rounded-[var(--radius-lg)] border border-border bg-surface p-5">
-              <Icon className="w-4 h-4 text-accent-text mb-2.5" aria-hidden="true" />
-              <h2 className="text-[1rem] font-semibold text-text m-0">{card.title}</h2>
-              <p className="mt-1.5 text-[0.875rem] text-text-muted m-0 leading-relaxed">{card.body}</p>
-            </div>
-          );
-        })}
+        ].map((card, idx) => (
+          <div
+            key={card.title}
+            className={`py-5 sm:border-b border-border-subtle ${idx % 2 === 1 ? "sm:pl-8 sm:border-l" : "sm:pr-8"}`}
+          >
+            <span className="font-mono text-[0.72rem] text-accent-text tabular-nums">{card.num}</span>
+            <h2 className="text-[1rem] font-semibold text-text mt-1 m-0">{card.title}</h2>
+            <p className="mt-1.5 text-[0.875rem] text-text-muted m-0 leading-relaxed">{card.body}</p>
+          </div>
+        ))}
       </div>
 
-      <div className="rounded-[var(--radius-xl)] border border-border bg-surface-alt/55 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="font-display text-[1.3rem] font-medium text-text m-0">
             Still need assistance?

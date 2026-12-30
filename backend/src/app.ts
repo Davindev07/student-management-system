@@ -76,7 +76,7 @@ export function createApp(options: CreateAppOptions): Express {
     res.json({
       service: "scholia-academic-os-api",
       status: "ok",
-      phase: "5-release-ready"
+      version: "1.0.0"
     });
   });
 

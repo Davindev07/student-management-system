@@ -1,4 +1,5 @@
 import { useRef, type KeyboardEvent } from "react";
+import { usePreferences } from "../../context/PreferencesContext";
 import { cn } from "../../lib/utils";
 
 export interface TabOption<T extends string> {
@@ -14,6 +15,7 @@ interface TabsProps<T extends string> {
   ariaLabel: string;
   className?: string;
   variant?: "pill" | "underline";
+  silent?: boolean;
 }
 
 /**
@@ -26,9 +28,17 @@ export function Tabs<T extends string>({
   onChange,
   ariaLabel,
   className,
-  variant = "pill"
+  variant = "pill",
+  silent = false
 }: TabsProps<T>) {
   const buttonRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const { playCue } = usePreferences();
+
+  const selectTab = (nextId: T) => {
+    if (nextId === value) return;
+    if (!silent) playCue("toggle");
+    onChange(nextId);
+  };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     let nextIndex = -1;
@@ -40,7 +50,7 @@ export function Tabs<T extends string>({
     if (nextIndex >= 0) {
       event.preventDefault();
       const target = options[nextIndex];
-      onChange(target.id);
+      selectTab(target.id);
       buttonRefs.current[nextIndex]?.focus();
     }
   };
@@ -69,7 +79,7 @@ export function Tabs<T extends string>({
             id={`tab-${option.id}`}
             aria-selected={selected}
             tabIndex={selected ? 0 : -1}
-            onClick={() => onChange(option.id)}
+            onClick={() => selectTab(option.id)}
             onKeyDown={(event) => handleKeyDown(event, index)}
             className={cn(
               "min-h-[38px] px-3.5 text-[0.875rem] font-medium cursor-pointer transition-[background-color,color,border-color] duration-[var(--duration-fast)] ease-[var(--ease-out)]",

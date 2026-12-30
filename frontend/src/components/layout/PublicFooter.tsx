@@ -5,16 +5,7 @@ import { SITE_CONFIG } from "../../config/siteConfig";
 import { usePreferences } from "../../context/PreferencesContext";
 
 export function PublicFooter() {
-  const { soundEnabled, setSoundEnabled, playCue } = usePreferences();
-
-  const toggleSound = () => {
-    const next = !soundEnabled;
-    setSoundEnabled(next);
-    if (next) {
-      // Explicit opt-in interaction — gentle confirmation tone
-      window.setTimeout(() => playCue("toggle"), 40);
-    }
-  };
+  const { soundEnabled, toggleSoundWithFeedback, scrollSoundEnabled, toggleScrollSoundWithFeedback, playTestCue, lastSoundMessage, lastSoundStatus } = usePreferences();
 
   return (
     <footer className="border-t border-border bg-surface py-12 sm:py-14">
@@ -24,29 +15,16 @@ export function PublicFooter() {
             <Link to="/" className="no-underline inline-flex">
               <BrandMark subtitle="Academic OS" />
             </Link>
-            <p className="mt-4 text-[0.9rem] text-text-muted max-w-[40ch] leading-relaxed">
+            <p className="mt-4 text-[0.875rem] text-text-muted max-w-[40ch] leading-relaxed">
               {SITE_CONFIG.tagline} Built for schools and colleges with clear role boundaries,
               consent-gated family access, and zero ad tracking.
             </p>
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={toggleSound}
-                aria-pressed={soundEnabled}
-                className="min-h-[36px] px-3 inline-flex items-center gap-1.5 rounded-[var(--radius-md)] border border-border bg-bg text-[0.8rem] font-medium text-text-muted hover:text-text hover:bg-surface-alt cursor-pointer transition-colors"
-              >
-                {soundEnabled ? (
-                  <Volume2 className="w-3.5 h-3.5 text-accent-text" aria-hidden="true" />
-                ) : (
-                  <VolumeX className="w-3.5 h-3.5" aria-hidden="true" />
-                )}
-                <span>Interface sound: {soundEnabled ? "On" : "Off"}</span>
-              </button>
-            </div>
           </div>
 
           <div>
-            <h3 className="text-[0.85rem] font-semibold text-text mb-3">Product</h3>
+            <h3 className="text-[0.8rem] uppercase tracking-[0.06em] font-semibold text-text-subtle mb-3">
+              Product
+            </h3>
             <ul className="space-y-2 list-none p-0 m-0 text-[0.875rem]">
               <li>
                 <Link to="/#ecosystem" className="text-text-muted hover:text-text no-underline">
@@ -77,7 +55,9 @@ export function PublicFooter() {
           </div>
 
           <div>
-            <h3 className="text-[0.85rem] font-semibold text-text mb-3">Access &amp; Support</h3>
+            <h3 className="text-[0.8rem] uppercase tracking-[0.06em] font-semibold text-text-subtle mb-3">
+              Access &amp; Support
+            </h3>
             <ul className="space-y-2 list-none p-0 m-0 text-[0.875rem]">
               <li>
                 <Link to="/login" className="text-text-muted hover:text-text no-underline">
@@ -108,7 +88,9 @@ export function PublicFooter() {
           </div>
 
           <div>
-            <h3 className="text-[0.85rem] font-semibold text-text mb-3">Trust &amp; Creator</h3>
+            <h3 className="text-[0.8rem] uppercase tracking-[0.06em] font-semibold text-text-subtle mb-3">
+              Trust &amp; Creator
+            </h3>
             <ul className="space-y-2 list-none p-0 m-0 text-[0.875rem]">
               <li>
                 <Link to="/security" className="text-text-muted hover:text-text no-underline">
@@ -134,11 +116,58 @@ export function PublicFooter() {
           </div>
         </div>
 
-        <div className="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[0.8125rem] text-text-subtle">
-          <p className="m-0">
-            © {new Date().getFullYear()} {SITE_CONFIG.productName} · Essential cookies only · Zero third-party trackers.
-          </p>
-          <p className="m-0">Public demo runs locally with fictional records.</p>
+        <div className="pt-6 flex flex-col md:flex-row md:items-center justify-between gap-4 text-[0.8rem] text-text-subtle">
+          <div className="space-y-0.5">
+            <p className="m-0">
+              © {new Date().getFullYear()} {SITE_CONFIG.productName} · Essential cookies only · Zero third-party trackers.
+            </p>
+            <p className="m-0">Interactive demo runs locally with fictional records.</p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              data-sound="custom"
+              onClick={toggleSoundWithFeedback}
+              aria-pressed={soundEnabled}
+              className="inline-flex items-center gap-1.5 text-[0.8rem] font-medium text-text-muted hover:text-text bg-transparent border-0 p-1 cursor-pointer transition-colors"
+            >
+              {soundEnabled ? (
+                <Volume2 className="w-3.5 h-3.5 text-accent-text" aria-hidden="true" />
+              ) : (
+                <VolumeX className="w-3.5 h-3.5" aria-hidden="true" />
+              )}
+              <span>Sound {soundEnabled ? "on" : "off"}</span>
+            </button>
+            <span aria-hidden="true" className="text-border-strong">·</span>
+            <button
+              type="button"
+              data-sound="custom"
+              onClick={toggleScrollSoundWithFeedback}
+              aria-pressed={scrollSoundEnabled}
+              className="text-[0.8rem] font-medium text-text-muted hover:text-text bg-transparent border-0 p-1 cursor-pointer transition-colors"
+            >
+              Scroll cues {scrollSoundEnabled ? "on" : "off"}
+            </button>
+            <span aria-hidden="true" className="text-border-strong">·</span>
+            <button
+              type="button"
+              data-sound="custom"
+              onClick={playTestCue}
+              className="text-[0.8rem] font-medium text-text-subtle hover:text-text underline underline-offset-2 bg-transparent border-0 p-1 cursor-pointer transition-colors"
+            >
+              Test sound
+            </button>
+            {lastSoundMessage && (
+              <span
+                role="status"
+                aria-live="polite"
+                className={`text-[0.75rem] ${lastSoundStatus === "blocked" ? "text-warning" : "text-accent-text"}`}
+              >
+                {lastSoundMessage}
+              </span>
+            )}
+          </div>
         </div>
       </div>
     </footer>

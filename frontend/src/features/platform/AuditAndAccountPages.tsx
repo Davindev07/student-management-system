@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import QRCode from "qrcode";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, Laptop, ShieldCheck, Volume2 } from "lucide-react";
 import { apiV1 } from "../../lib/v1Api";
@@ -105,7 +104,8 @@ function LocalQrCode({ value }: { value: string }) {
 
   useEffect(() => {
     let active = true;
-    QRCode.toDataURL(value, { width: 176, margin: 1, color: { dark: "#29241D", light: "#FFFFFF" } })
+    void import("qrcode")
+      .then((mod) => mod.default.toDataURL(value, { width: 176, margin: 1, color: { dark: "#29241D", light: "#FFFFFF" } }))
       .then((url) => {
         if (active) setDataUrl(url);
       })
@@ -134,21 +134,27 @@ export function AccountPage() {
   const { preference, setTheme } = useTheme();
   const {
     soundEnabled,
-    setSoundEnabled,
+    toggleSoundWithFeedback,
+    scrollSoundEnabled,
+    toggleScrollSoundWithFeedback,
     soundVolume,
     setSoundVolume,
+    scrollSoundVolume,
+    setScrollSoundVolume,
+    playScrollTestCue,
     reducedMotion,
     setReducedMotion,
     tableDensity,
     setTableDensity,
-    playCue
+    playCue,
+    playTestCue,
+    lastSoundStatus,
+    lastSoundMessage
   } = usePreferences();
   const { notify } = useToast();
   const queryClient = useQueryClient();
 
-  const [tab, setTab] = useState<SettingsTab>(() =>
-    user?.mfaEnrollmentRequired ? "security" : "security"
-  );
+  const [tab, setTab] = useState<SettingsTab>("security");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [mfaReauthPassword, setMfaReauthPassword] = useState("");
@@ -368,42 +374,80 @@ export function AccountPage() {
               <label className="flex items-start gap-2.5 text-[0.9rem] text-text cursor-pointer">
                 <input
                   type="checkbox"
+                  data-sound="custom"
                   checked={soundEnabled}
-                  onChange={(e) => {
-                    setSoundEnabled(e.target.checked);
-                    if (e.target.checked) window.setTimeout(() => playCue("toggle"), 40);
+                  onChange={() => {
+                    toggleSoundWithFeedback();
                   }}
                   className="mt-1 accent-[var(--accent)]"
                 />
                 <span>
-                  Enable subtle synthesized interface sounds (off by default; suppressed during
-                  sensitive account and MFA steps).
+                  Enable subtle interface sounds (off by default; suppressed during sensitive
+                  account and MFA steps).
                 </span>
               </label>
 
-              {soundEnabled && (
+              <div className="pt-3 border-t border-border-subtle space-y-3">
+                <label className="flex items-start gap-2.5 text-[0.875rem] text-text cursor-pointer">
+                  <input
+                    type="checkbox"
+                    data-sound="custom"
+                    checked={scrollSoundEnabled}
+                    onChange={() => toggleScrollSoundWithFeedback()}
+                    className="mt-1 accent-[var(--accent)]"
+                  />
+                  <span>Subtle homepage scroll-section cues (independent opt-in; off by default).</span>
+                </label>
                 <div className="flex flex-wrap items-center gap-4">
                   <div className="flex-1 min-w-[200px]">
-                    <label htmlFor="pref-volume" className="text-[0.84rem] font-medium text-text-muted block mb-1.5">
-                      Sound volume: {Math.round(soundVolume * 100)}%
+                    <label htmlFor="pref-scroll-volume" className="text-[0.82rem] font-medium text-text-muted block mb-1.5">
+                      Scroll cue volume: {Math.round(scrollSoundVolume * 100)}%
                     </label>
                     <input
-                      id="pref-volume"
+                      id="pref-scroll-volume"
                       type="range"
                       min={0}
                       max={1}
                       step={0.05}
-                      value={soundVolume}
-                      onChange={(e) => setSoundVolume(Number(e.target.value))}
+                      value={scrollSoundVolume}
+                      onChange={(e) => setScrollSoundVolume(Number(e.target.value))}
                       className="w-full accent-[var(--accent)]"
                     />
                   </div>
-                  <Button variant="outline" size="sm" onClick={() => playCue("confirm")}>
-                    <Volume2 className="w-4 h-4" aria-hidden="true" />
-                    Test cue
+                  <Button variant="outline" size="sm" data-sound="custom" onClick={playScrollTestCue}>
+                    Test scroll cue
                   </Button>
                 </div>
-              )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4">
+                <div className="flex-1 min-w-[200px]">
+                  <label htmlFor="pref-volume" className="text-[0.84rem] font-medium text-text-muted block mb-1.5">
+                    Sound volume: {Math.round(soundVolume * 100)}%
+                  </label>
+                  <input
+                    id="pref-volume"
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.05}
+                    value={soundVolume}
+                    onChange={(e) => setSoundVolume(Number(e.target.value))}
+                    className="w-full accent-[var(--accent)]"
+                  />
+                </div>
+                <Button variant="outline" size="sm" data-sound="custom" onClick={playTestCue}>
+                  <Volume2 className="w-4 h-4" aria-hidden="true" />
+                  Test sound
+                </Button>
+              </div>
+              <p
+                role="status"
+                aria-live="polite"
+                className={`text-[0.8rem] min-h-[1.1rem] m-0 ${lastSoundStatus === "blocked" ? "text-warning" : "text-text-subtle"}`}
+              >
+                {lastSoundMessage}
+              </p>
             </div>
           </CardContent>
         </Card>

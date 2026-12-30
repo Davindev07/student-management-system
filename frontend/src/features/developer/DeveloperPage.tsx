@@ -7,32 +7,33 @@ import {
   ChevronDown,
   Copy,
   Mail,
-  ShieldCheck,
-  Sparkles,
   Volume2,
   VolumeX
 } from "lucide-react";
 import { PublicLayout } from "../../components/layout/PublicLayout";
 import { buttonClasses, Button } from "../../components/ui/Button";
 import { Dialog } from "../../components/ui/Dialog";
-import { StatusBadge } from "../../components/ui/Surface";
 import { buildMailtoHref, SITE_CONFIG } from "../../config/siteConfig";
 import { usePreferences } from "../../context/PreferencesContext";
 
 const PRINCIPLES = [
   {
+    num: "01",
     title: "Calm over clutter",
     body: "Educators spend hours inside operational software. Every table, register, and form should lower cognitive load rather than compete for attention."
   },
   {
+    num: "02",
     title: "Privacy & access by default",
     body: "Academic records deserve strict server-side boundaries, explicit guardian consent, and zero third-party tracking baked in from day one."
   },
   {
+    num: "03",
     title: "Honest engineering",
     body: "Document what exists, avoid fabricated metrics or empty promises, and build dependable workflows on sustainable infrastructure."
   },
   {
+    num: "04",
     title: "Accessibility is foundational",
     body: "Keyboard navigation, readable contrast, clear focus states, and reduced-motion respect belong in every view—never added as an afterthought."
   }
@@ -48,7 +49,17 @@ const CAPABILITIES = [
 
 export function DeveloperPage() {
   const { creator } = SITE_CONFIG;
-  const { soundEnabled, setSoundEnabled, playCue } = usePreferences();
+  const {
+    soundEnabled,
+    toggleSoundWithFeedback,
+    scrollSoundEnabled,
+    toggleScrollSoundWithFeedback,
+    scrollSoundVolume,
+    setScrollSoundVolume,
+    playCue,
+    playTestCue,
+    lastSoundMessage
+  } = usePreferences();
   const [copied, setCopied] = useState(false);
   const [contactDialogOpen, setContactDialogOpen] = useState(false);
 
@@ -65,8 +76,8 @@ export function DeveloperPage() {
 
   return (
     <PublicLayout>
-      {/* Editorial Hero */}
-      <section className="py-14 sm:py-22 border-b border-border-subtle">
+      {/* Editorial Masthead Hero */}
+      <section className="py-12 sm:py-18 border-b border-border-subtle">
         <div className="mx-auto max-w-[var(--container-max)] px-5 sm:px-8">
           <Link
             to="/"
@@ -76,26 +87,26 @@ export function DeveloperPage() {
             Back to {SITE_CONFIG.brandName}
           </Link>
 
-          <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
             <div className="lg:col-span-7 hero-enter">
-              <p className="text-[0.85rem] font-medium text-secondary-text mb-3">
+              <p className="font-mono text-[0.75rem] uppercase tracking-[0.08em] text-secondary-text m-0">
                 {creator.title}
               </p>
-              <h1 className="font-display text-[clamp(2.5rem,5.2vw,4.1rem)] font-medium leading-[1.04] tracking-[-0.03em] text-text max-w-[14ch]">
+              <h1 className="font-display text-[clamp(2.5rem,5.2vw,4rem)] font-medium leading-[1.03] tracking-[-0.03em] text-text mt-3 max-w-[15ch] m-0">
                 {creator.headline}
               </h1>
-              <p className="mt-6 text-[1.05rem] text-text-muted leading-[1.7] max-w-[54ch]">
+              <p className="mt-6 text-[1.03rem] text-text-muted leading-[1.68] max-w-[54ch]">
                 I am <strong className="font-semibold text-text">{creator.name}</strong>.{" "}
                 {creator.summary}
               </p>
-              <p className="mt-4 text-[0.98rem] text-text-muted leading-[1.7] max-w-[54ch]">
+              <p className="mt-4 text-[0.96rem] text-text-muted leading-[1.68] max-w-[54ch]">
                 Scholia Academic OS started from a simple observation: too many schools and colleges
                 juggle disconnected spreadsheets, clunky portals, and unclear family communication.
                 My goal was to design one calm, trustworthy workspace built for real academic routines.
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Button onClick={() => setContactDialogOpen(true)}>
+                <Button data-sound="custom" onClick={() => setContactDialogOpen(true)}>
                   <Mail className="w-4 h-4" aria-hidden="true" />
                   Connect with {creator.name.split(" ")[0]}
                 </Button>
@@ -108,88 +119,134 @@ export function DeveloperPage() {
                   {creator.linkedinLabel}
                   <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                 </a>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const next = !soundEnabled;
-                    setSoundEnabled(next);
-                    if (next) window.setTimeout(() => playCue("toggle"), 40);
-                  }}
-                  aria-pressed={soundEnabled}
-                  className="min-h-[42px] px-3 inline-flex items-center gap-1.5 rounded-[var(--radius-md)] border border-border bg-surface text-[0.82rem] font-medium text-text-muted hover:text-text hover:bg-surface-alt cursor-pointer transition-colors"
-                >
-                  {soundEnabled ? (
-                    <Volume2 className="w-4 h-4 text-accent-text" aria-hidden="true" />
-                  ) : (
-                    <VolumeX className="w-4 h-4" aria-hidden="true" />
-                  )}
-                  Sound {soundEnabled ? "on" : "off"}
-                </button>
               </div>
             </div>
 
-            {/* Interactive Creator Identity Card (original typographic monogram — no fabricated portrait) */}
+            {/* Flat single masthead identity sheet with flush divide-y rows */}
             <div className="lg:col-span-5 min-w-0">
-              <div className="creator-card rounded-[var(--radius-xl)] border border-border bg-surface p-5 sm:p-7 shadow-[var(--shadow-md)] max-w-full overflow-hidden">
-                <div className="flex items-center gap-4 pb-5 border-b border-border-subtle min-w-0">
+              <div className="creator-card border-t-2 border-accent bg-surface shadow-[var(--shadow-md)]">
+                <div className="p-5 sm:p-6 flex items-center gap-4 border-b border-border-subtle">
                   <div
                     aria-hidden="true"
-                    className="w-16 h-16 rounded-[var(--radius-lg)] border border-border bg-[var(--surface-inverted)] text-[var(--text-inverted)] font-display text-[1.75rem] font-medium flex items-center justify-center shrink-0 tracking-[-0.03em]"
+                    className="w-14 h-14 bg-[var(--surface-inverted)] text-[var(--text-inverted)] font-display text-[1.6rem] font-medium flex items-center justify-center shrink-0 tracking-[-0.03em]"
                   >
                     {creator.monogram}
                   </div>
                   <div className="min-w-0">
-                    <h2 className="font-display text-[1.5rem] font-medium text-text leading-tight">
+                    <h2 className="font-display text-[1.45rem] font-medium text-text leading-tight m-0">
                       {creator.name}
                     </h2>
-                    <p className="text-[0.875rem] text-text-muted mt-0.5">{creator.title}</p>
+                    <p className="text-[0.85rem] text-text-muted mt-0.5 m-0">{creator.title}</p>
                   </div>
                 </div>
 
-                <div className="mt-5 space-y-3">
-                  <div className="rounded-[var(--radius-md)] border border-border-subtle bg-bg/70 p-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 min-w-0">
-                    <div className="min-w-0 max-w-full">
-                      <p className="text-[0.75rem] text-text-subtle">Direct email</p>
-                      <p className="text-[0.84rem] sm:text-[0.88rem] font-mono text-text break-all sm:truncate">{creator.email}</p>
-                    </div>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => void handleCopyEmail()}
-                      aria-label={copied ? "Email copied" : "Copy email address"}
-                    >
-                      {copied ? (
-                        <Check className="w-3.5 h-3.5 text-success" aria-hidden="true" />
-                      ) : (
-                        <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                      )}
-                      {copied ? "Copied" : "Copy"}
-                    </Button>
+                <dl className="divide-y divide-border-subtle m-0 px-5 sm:px-6">
+                  <div className="py-3.5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5">
+                    <dt className="col-span-2 font-mono text-[0.7rem] uppercase tracking-[0.06em] text-text-subtle">
+                      Direct email
+                    </dt>
+                    <dd className="text-[0.84rem] sm:text-[0.88rem] font-mono text-text break-all sm:truncate m-0 min-w-0">
+                      {creator.email}
+                    </dd>
+                    <dd className="m-0 shrink-0">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => void handleCopyEmail()}
+                        aria-label={copied ? "Email copied" : "Copy email address"}
+                      >
+                        {copied ? (
+                          <Check className="w-3.5 h-3.5 text-success" aria-hidden="true" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                        )}
+                        {copied ? "Copied" : "Copy"}
+                      </Button>
+                    </dd>
                   </div>
 
-                  <p className="sr-only" aria-live="polite">
-                    {copied ? `Copied ${creator.email} to clipboard.` : ""}
-                  </p>
+                  <div className="py-3.5">
+                    <dt className="font-mono text-[0.7rem] uppercase tracking-[0.06em] text-text-subtle">
+                      Professional profile
+                    </dt>
+                    <dd className="m-0 mt-0.5">
+                      <a
+                        href={creator.linkedinUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[0.9rem] font-medium text-accent-text hover:underline no-underline"
+                      >
+                        Connect on LinkedIn
+                        <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      </a>
+                    </dd>
+                  </div>
 
-                  <a
-                    href={creator.linkedinUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="rounded-[var(--radius-md)] border border-border-subtle bg-bg/70 p-3.5 flex items-center justify-between gap-2 no-underline hover:border-accent transition-colors"
-                  >
-                    <div>
-                      <p className="text-[0.75rem] text-text-subtle">Professional profile</p>
-                      <p className="text-[0.88rem] font-medium text-text">Connect on LinkedIn</p>
-                    </div>
-                    <ArrowUpRight className="w-4 h-4 text-text-muted shrink-0" aria-hidden="true" />
-                  </a>
+                  <div className="py-3.5">
+                    <dt className="font-mono text-[0.7rem] uppercase tracking-[0.06em] text-text-subtle">
+                      Interaction audio (optional)
+                    </dt>
+                    <dd className="m-0 mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-2">
+                      <button
+                        type="button"
+                        data-sound="custom"
+                        onClick={toggleSoundWithFeedback}
+                        aria-pressed={soundEnabled}
+                        className="inline-flex items-center gap-1.5 text-[0.84rem] font-medium text-text hover:text-accent-text bg-transparent border-0 p-0 cursor-pointer"
+                      >
+                        {soundEnabled ? (
+                          <Volume2 className="w-4 h-4 text-accent-text" aria-hidden="true" />
+                        ) : (
+                          <VolumeX className="w-4 h-4 text-text-muted" aria-hidden="true" />
+                        )}
+                        Sound {soundEnabled ? "on" : "off"}
+                      </button>
+                      <button
+                        type="button"
+                        data-sound="custom"
+                        onClick={playTestCue}
+                        className="text-[0.82rem] font-medium text-accent-text underline underline-offset-2 bg-transparent border-0 p-0 cursor-pointer"
+                      >
+                        Test sound
+                      </button>
+                      <label className="inline-flex items-center gap-1.5 text-[0.78rem] text-text-muted cursor-pointer">
+                        <input
+                          type="checkbox"
+                          data-sound="custom"
+                          checked={scrollSoundEnabled}
+                          onChange={() => toggleScrollSoundWithFeedback()}
+                        />
+                        Section cues ({Math.round(scrollSoundVolume * 100)}%)
+                      </label>
+                      {scrollSoundEnabled && (
+                        <input
+                          type="range"
+                          aria-label="Scroll section cue volume"
+                          min={0}
+                          max={1}
+                          step={0.05}
+                          value={scrollSoundVolume}
+                          onChange={(e) => setScrollSoundVolume(Number(e.target.value))}
+                          className="w-24 accent-[var(--accent)]"
+                        />
+                      )}
+                    </dd>
+                    {lastSoundMessage && (
+                      <p aria-live="polite" className="text-[0.76rem] text-accent-text m-0 mt-1.5">
+                        {lastSoundMessage}
+                      </p>
+                    )}
+                  </div>
 
-                  <details className="faq-item rounded-[var(--radius-md)] border border-border-subtle bg-surface-alt/45 px-3.5 py-3">
+                </dl>
+
+                <div className="px-5 sm:px-6 py-3.5 border-t border-border-subtle">
+                  <details className="faq-item">
                     <summary className="flex items-center justify-between gap-2 cursor-pointer text-[0.85rem] font-medium text-text">
                       <span>More contact routes</span>
                       <ChevronDown className="faq-chevron w-4 h-4 text-text-muted transition-transform" aria-hidden="true" />
                     </summary>
-                    <div className="mt-3 flex flex-col gap-2 text-[0.84rem]">
+                    <div className="mt-2.5 flex flex-col gap-1.5 text-[0.84rem]">
                       <Link to="/contact?category=collaboration" className="text-accent-text hover:underline no-underline">
                         Collaboration enquiry
                       </Link>
@@ -203,13 +260,9 @@ export function DeveloperPage() {
                   </details>
                 </div>
 
-                <div className="mt-5 pt-4 border-t border-border-subtle flex items-center justify-between text-[0.8rem] text-text-subtle">
-                  <span className="inline-flex items-center gap-1.5">
-                    <ShieldCheck className="w-3.5 h-3.5 text-accent-text" aria-hidden="true" />
-                    Scholia Academic OS
-                  </span>
-                  <StatusBadge tone="accent">Creator</StatusBadge>
-                </div>
+                <p className="sr-only" aria-live="polite">
+                  {copied ? `Copied ${creator.email} to clipboard.` : ""}
+                </p>
               </div>
             </div>
           </div>
@@ -217,67 +270,65 @@ export function DeveloperPage() {
       </section>
 
       {/* Product Values & Engineering Principles */}
-      <section className="py-18 sm:py-22 border-b border-border-subtle">
+      <section className="py-16 sm:py-20 border-b border-border-subtle">
         <div className="mx-auto max-w-[var(--container-max)] px-5 sm:px-8">
           <div className="max-w-[54ch] mb-10">
-            <h2 className="font-display text-[clamp(1.75rem,3.2vw,2.4rem)] font-medium leading-[1.12] tracking-[-0.02em]">
+            <h2 className="font-display text-[clamp(1.75rem,3.2vw,2.35rem)] font-medium leading-[1.12] tracking-[-0.02em] m-0">
               Principles behind the product
             </h2>
-            <p className="mt-3 text-[0.98rem] text-text-muted leading-relaxed">
+            <p className="mt-2.5 text-[0.96rem] text-text-muted leading-relaxed m-0">
               Every architectural and visual decision in Scholia follows a short set of standards.
             </p>
           </div>
-          <div className="grid sm:grid-cols-2 gap-6">
+          <div className="grid sm:grid-cols-2 gap-x-12 border-t border-border divide-y divide-border-subtle sm:divide-y-0">
             {PRINCIPLES.map((item) => (
-              <div
-                key={item.title}
-                className="scroll-reveal-card rounded-[var(--radius-xl)] border border-border bg-surface p-6"
-              >
-                <Sparkles className="w-4 h-4 text-secondary-text mb-3" aria-hidden="true" />
-                <h3 className="font-display text-[1.25rem] font-medium text-text">{item.title}</h3>
-                <p className="mt-2 text-[0.92rem] text-text-muted leading-relaxed">{item.body}</p>
+              <div key={item.title} className="py-6 sm:border-b border-border-subtle">
+                <span className="font-mono text-[0.74rem] text-accent-text tabular-nums">
+                  {item.num}
+                </span>
+                <h3 className="font-display text-[1.3rem] font-medium text-text tracking-[-0.015em] mt-1 m-0">
+                  {item.title}
+                </h3>
+                <p className="mt-2 text-[0.92rem] text-text-muted leading-[1.66] max-w-[46ch] m-0">
+                  {item.body}
+                </p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Capabilities & Vision */}
-      <section className="py-18 sm:py-22">
-        <div className="mx-auto max-w-[var(--container-max)] px-5 sm:px-8 grid lg:grid-cols-12 gap-10">
+      {/* Capabilities & Left-Ruled Vision Pull-Note */}
+      <section className="py-16 sm:py-20">
+        <div className="mx-auto max-w-[var(--container-max)] px-5 sm:px-8 grid lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-6">
-            <h2 className="font-display text-[clamp(1.6rem,3vw,2.2rem)] font-medium leading-[1.15]">
+            <h2 className="font-display text-[clamp(1.6rem,3vw,2.15rem)] font-medium leading-[1.15] m-0">
               What I focused on building
             </h2>
-            <ul className="mt-5 space-y-3 list-none p-0 m-0">
+            <ul className="mt-5 divide-y divide-border-subtle border-t border-b border-border list-none p-0 m-0">
               {CAPABILITIES.map((cap) => (
-                <li key={cap} className="flex items-start gap-2.5 text-[0.94rem] text-text">
-                  <Check className="w-4 h-4 text-success shrink-0 mt-1" aria-hidden="true" />
-                  <span>{cap}</span>
+                <li key={cap} className="py-3 text-[0.92rem] text-text leading-snug">
+                  {cap}
                 </li>
               ))}
             </ul>
           </div>
-          <div className="lg:col-span-6">
-            <div className="rounded-[var(--radius-xl)] border border-border bg-surface-alt/55 p-6 sm:p-8 h-full flex flex-col justify-between gap-6">
-              <div>
-                <h2 className="font-display text-[clamp(1.5rem,2.8vw,2rem)] font-medium leading-[1.15]">
-                  Vision for Scholia
-                </h2>
-                <p className="mt-3 text-[0.95rem] text-text-muted leading-[1.7]">
-                  Give educators, school leaders, college departments, students, and families software
-                  that feels calm and dependable—without forcing institutions into bloated enterprise
-                  rollouts or invasive tracking.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-3">
-                <Link to="/demo" className={buttonClasses("primary", "sm")}>
-                  Explore interactive demo
-                </Link>
-                <Link to="/contact" className={buttonClasses("outline", "sm")}>
-                  Visit contact center
-                </Link>
-              </div>
+
+          <div className="lg:col-span-6 lg:border-l-2 border-secondary lg:pl-8 pt-2">
+            <p className="font-mono text-[0.72rem] uppercase tracking-[0.07em] text-secondary-text m-0">
+              Vision
+            </p>
+            <p className="mt-3 font-display text-[clamp(1.35rem,2.4vw,1.75rem)] font-normal leading-[1.4] text-text m-0">
+              “Give educators, school leaders, college departments, students, and families software
+              that feels calm and dependable—without bloated rollouts or invasive tracking.”
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link to="/demo" className={buttonClasses("primary", "sm")}>
+                Explore interactive demo
+              </Link>
+              <Link to="/contact" className={buttonClasses("outline", "sm")}>
+                Visit contact center
+              </Link>
             </div>
           </div>
         </div>
@@ -294,33 +345,33 @@ export function DeveloperPage() {
           </Button>
         }
       >
-        <div className="space-y-3">
+        <div className="divide-y divide-border-subtle border-t border-b border-border">
           <a
             href={buildMailtoHref("Scholia — Collaboration Enquiry")}
-            className="block rounded-[var(--radius-md)] border border-border bg-bg p-4 no-underline hover:border-accent transition-colors"
+            className="block py-3.5 no-underline hover:bg-surface-alt/40 px-2 transition-colors"
           >
-            <p className="font-medium text-text">Email directly</p>
-            <p className="text-[0.84rem] text-text-muted mt-0.5">{creator.email}</p>
+            <p className="font-medium text-text m-0">Email directly</p>
+            <p className="text-[0.84rem] font-mono text-text-muted mt-0.5 m-0">{creator.email}</p>
           </a>
           <a
             href={creator.linkedinUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-between rounded-[var(--radius-md)] border border-border bg-bg p-4 no-underline hover:border-accent transition-colors"
+            className="flex items-center justify-between py-3.5 no-underline hover:bg-surface-alt/40 px-2 transition-colors"
           >
             <div>
-              <p className="font-medium text-text">LinkedIn profile</p>
-              <p className="text-[0.84rem] text-text-muted mt-0.5">Professional messages &amp; updates</p>
+              <p className="font-medium text-text m-0">LinkedIn profile</p>
+              <p className="text-[0.84rem] text-text-muted mt-0.5 m-0">Professional messages &amp; updates</p>
             </div>
             <ArrowUpRight className="w-4 h-4 text-text-muted shrink-0" aria-hidden="true" />
           </a>
           <Link
             to="/contact"
             onClick={() => setContactDialogOpen(false)}
-            className="block rounded-[var(--radius-md)] border border-border bg-surface-alt/50 p-4 no-underline hover:border-accent transition-colors"
+            className="block py-3.5 no-underline hover:bg-surface-alt/40 px-2 transition-colors"
           >
-            <p className="font-medium text-text">Structured contact &amp; bug reports</p>
-            <p className="text-[0.84rem] text-text-muted mt-0.5">
+            <p className="font-medium text-text m-0">Structured contact &amp; bug reports</p>
+            <p className="text-[0.84rem] text-text-muted mt-0.5 m-0">
               11 tailored categories for enquiries, support, privacy, and security.
             </p>
           </Link>

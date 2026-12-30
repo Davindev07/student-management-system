@@ -33,7 +33,7 @@ export function buttonClasses(
   return cn(
     "inline-flex items-center justify-center gap-2 font-medium cursor-pointer no-underline",
     "transition-[background-color,color,border-color,opacity,transform] duration-[var(--duration-fast)] ease-[var(--ease-out)]",
-    "active:scale-[0.985] disabled:opacity-55 disabled:cursor-not-allowed disabled:active:scale-100",
+    "active:scale-[0.97] disabled:opacity-55 disabled:cursor-not-allowed disabled:active:scale-100",
     VARIANT_CLASSES[variant],
     SIZE_CLASSES[size],
     className

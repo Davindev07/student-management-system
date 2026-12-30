@@ -9,6 +9,7 @@
   --color-surface-sand: var(--surface-sand);
   --color-surface-elevated: var(--surface-elevated);
   --color-surface-inverted: var(--surface-inverted);
+  --color-surface-inverted-elevated: var(--surface-inverted-elevated);
   --color-text: var(--text);
   --color-text-muted: var(--text-muted);
   --color-text-subtle: var(--text-subtle);
@@ -27,12 +28,16 @@
   --color-bronze: var(--bronze-accent);
   --color-bronze-text: var(--bronze-text);
   --color-success: var(--success);
+  --color-on-success: var(--on-success);
   --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);
+  --color-on-warning: var(--on-warning);
   --color-warning-soft: var(--warning-soft);
   --color-danger: var(--danger);
+  --color-on-danger: var(--on-danger);
   --color-danger-soft: var(--danger-soft);
   --color-info: var(--info);
+  --color-on-info: var(--on-info);
   --color-info-soft: var(--info-soft);
   --font-display: var(--font-display);
   --font-sans: var(--font-sans);
@@ -51,7 +56,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    html {
+    html:not([data-reduced-motion="no-preference"]) {
       scroll-behavior: auto;
     }
   }
@@ -62,7 +67,7 @@
     background-color: var(--bg);
     color: var(--text);
     font-family: var(--font-sans);
-    line-height: 1.6;
+    line-height: 1.55;
     overflow-x: clip;
   }
 
@@ -99,6 +104,21 @@
     background-color: rgba(22, 20, 16, 0.56);
     backdrop-filter: blur(2px);
   }
+}
+
+/* Subtle frosted sticky header surface */
+.header-frosted {
+  background-color: color-mix(in srgb, var(--bg) 86%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+/* Quiet architectural ledger paper pattern for editorial hero backdrop (zero images) */
+.ledger-grid-bg {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--border) 38%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--border) 32%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
 
 /* Visually hidden utility (preserves focus visibility for skip links) */
@@ -142,12 +162,21 @@
   -webkit-overflow-scrolling: touch;
 }
 
-/* User-selectable table density preference */
+/* User-selectable density preference (tables + cards + KPI ledger) */
 [data-density="compact"] table th,
 [data-density="compact"] table td {
-  padding-top: 0.45rem !important;
-  padding-bottom: 0.45rem !important;
+  padding-top: 0.42rem !important;
+  padding-bottom: 0.42rem !important;
   font-size: 0.84rem;
+}
+
+[data-density="compact"] .density-pad {
+  padding-top: 0.75rem !important;
+  padding-bottom: 0.75rem !important;
+}
+
+[data-density="compact"] .density-gap {
+  gap: 0.75rem !important;
 }
 
 /* User-selectable reduced motion override */
@@ -171,25 +200,54 @@ details.faq-item[open] .faq-chevron {
   transform: rotate(180deg);
 }
 
-/* Tactile creator identity card subtle border glow on hover/focus (zero neon) */
-.creator-card {
-  transition: transform var(--duration-base) var(--ease-out),
-    box-shadow var(--duration-base) var(--ease-out),
-    border-color var(--duration-base) var(--ease-out);
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .creator-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-lg);
-    border-color: var(--bronze-accent);
+/* Tactile entrance transitions (zero-library, interruptible, @starting-style) */
+.popover-enter {
+  transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.97) translateY(-4px);
   }
 }
 
-/* Progressive-enhancement native CSS Scroll-Driven Animation
-   (guarded by @supports + prefers-reduced-motion per Modern Web Guidance) */
+.toast-enter {
+  transition: opacity 260ms var(--ease-out), transform 260ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+
+.panel-swap {
+  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* ScaleX progress transition (compositor-only, zero layout shift) */
+.bar-scale {
+  transform-origin: left center;
+  transition: transform 280ms var(--ease-out);
+}
+
+/* Creator masthead subtle elevation on pointer hover */
+.creator-card {
+  transition: border-color var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .creator-card:hover {
+    border-color: var(--bronze-accent);
+    box-shadow: var(--shadow-md);
+  }
+}
+
+/* Progressive-enhancement native CSS Scroll-Driven Animation */
 @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
   @media (prefers-reduced-motion: no-preference) {
-    .scroll-progress-bar {
+    html:not([data-reduced-motion="reduce"]) .scroll-progress-bar {
       transform-origin: left center;
       animation: scholia-progress linear both;
       animation-timeline: scroll(root block);
@@ -204,25 +262,10 @@ details.faq-item[open] .faq-chevron {
       }
     }
 
-    .scroll-reveal-card {
-      animation: scholia-card-enter linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 24%;
-    }
-
-    @keyframes scholia-card-enter {
-      from {
-        transform: translateY(16px);
-      }
-      to {
-        transform: translateY(0);
-      }
-    }
-
-    .hero-parallax-sheet {
+    html:not([data-reduced-motion="reduce"]) .hero-parallax-sheet {
       animation: scholia-hero-sheet linear both;
       animation-timeline: scroll(root block);
-      animation-range: 0px 700px;
+      animation-range: 0px 720px;
     }
 
     @keyframes scholia-hero-sheet {
@@ -230,14 +273,14 @@ details.faq-item[open] .faq-chevron {
         transform: translateY(0);
       }
       to {
-        transform: translateY(34px);
+        transform: translateY(28px);
       }
     }
 
-    .hero-parallax-note {
+    html:not([data-reduced-motion="reduce"]) .hero-parallax-note {
       animation: scholia-hero-note linear both;
       animation-timeline: scroll(root block);
-      animation-range: 0px 700px;
+      animation-range: 0px 720px;
     }
 
     @keyframes scholia-hero-note {
@@ -245,22 +288,28 @@ details.faq-item[open] .faq-chevron {
         transform: translateY(0);
       }
       to {
-        transform: translateY(-20px);
+        transform: translateY(-22px);
       }
     }
   }
 }
 
-/* Zero-JS initial hero entrance (keeps TBT near 0 ms while preserving editorial poise) */
+/* Allow explicit "no-preference" user setting to enable gentle panel transitions */
+[data-reduced-motion="no-preference"] .panel-swap,
+[data-reduced-motion="no-preference"] .toast-enter {
+  transition-duration: 200ms;
+}
+
+/* Zero-JS initial hero entrance (near 0 ms TBT) */
 @media (prefers-reduced-motion: no-preference) {
-  .hero-enter {
-    animation: scholia-hero-enter 0.42s cubic-bezier(0.23, 1, 0.32, 1) both;
+  html:not([data-reduced-motion="reduce"]) .hero-enter {
+    animation: scholia-hero-enter 0.36s var(--ease-out) both;
   }
 
   @keyframes scholia-hero-enter {
     from {
       opacity: 0;
-      transform: translateY(12px);
+      transform: translateY(10px);
     }
     to {
       opacity: 1;
@@ -269,14 +318,14 @@ details.faq-item[open] .faq-chevron {
   }
 }
 
-/* Shimmer animation for skeleton loaders (opacity pulse, reduced-motion safe) */
+/* Shimmer animation for skeleton loaders */
 .skeleton {
   background-color: var(--surface-alt);
   border-radius: var(--radius-sm);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .skeleton {
+  html:not([data-reduced-motion="reduce"]) .skeleton {
     animation: scholia-skeleton 1.5s ease-in-out infinite;
   }
 

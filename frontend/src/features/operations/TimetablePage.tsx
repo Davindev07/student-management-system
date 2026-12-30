@@ -169,9 +169,9 @@ export function TimetablePage() {
                 <h2 className="font-display text-[1.15rem] font-medium">{day.day}</h2>
                 <StatusBadge tone="neutral">{day.slots.length}</StatusBadge>
               </CardHeader>
-              <CardContent className="space-y-2.5">
+              <CardContent className="divide-y divide-border-subtle py-1">
                 {day.slots.map((slot) => (
-                  <div key={slot._id} className="rounded-[var(--radius-md)] border border-border-subtle bg-bg p-3.5 flex items-start justify-between gap-3">
+                  <div key={slot._id} className="py-3 flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="font-mono text-[0.78rem] text-accent-text tabular-nums">
                         {fmtTime(slot.startMinutes)} – {fmtTime(slot.endMinutes)}
@@ -183,7 +183,7 @@ export function TimetablePage() {
                       </p>
                     </div>
                     <div className="flex flex-col items-end gap-1.5 shrink-0">
-                      <StatusBadge tone={slot.status === "cancelled" ? "danger" : "success"}>{slot.status}</StatusBadge>
+                      {slot.status === "cancelled" && <StatusBadge tone="danger">cancelled</StatusBadge>}
                       {canManage && slot.status === "active" && (
                         <Button variant="ghost" size="sm" onClick={() => cancelSlot.mutate(slot._id)}>Cancel</Button>
                       )}

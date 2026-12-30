@@ -98,7 +98,7 @@ export function FacultyPage() {
                       </td>
                       <td className="px-5 py-3.5 font-mono text-[0.84rem] text-text-muted tabular-nums">{f.employeeCode}</td>
                       <td className="px-5 py-3.5 text-[0.9rem] text-text-muted">{f.designation}</td>
-                      <td className="px-5 py-3.5"><StatusBadge tone="success">{f.status}</StatusBadge></td>
+                      <td className="px-5 py-3.5"><StatusBadge tone={f.status === "active" ? "success" : f.status === "inactive" ? "warning" : "neutral"}>{f.status}</StatusBadge></td>
                     </tr>
                   ))}
                 </tbody>

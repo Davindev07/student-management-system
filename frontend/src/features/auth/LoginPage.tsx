@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { z } from "zod";
-import { ArrowLeft, KeyRound, Lock, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Lock } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { ApiError } from "../../lib/v1Api";
 import { BrandMark } from "../../components/ui/BrandMark";
@@ -85,7 +85,7 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-bg text-text flex flex-col">
+    <div data-sound-sensitive="true" className="min-h-screen bg-bg text-text flex flex-col">
       <header className="px-5 sm:px-8 h-[var(--nav-height)] flex items-center justify-between border-b border-border-subtle">
         <Link to="/" className="no-underline">
           <BrandMark subtitle="Academic OS" />
@@ -103,17 +103,16 @@ export function LoginPage() {
       </header>
 
       <main className="flex-1 flex items-center justify-center p-5 sm:p-8">
-        <div className="w-full max-w-[1000px] grid md:grid-cols-12 rounded-[var(--radius-xl)] border border-border bg-surface shadow-[var(--shadow-lg)] overflow-hidden">
+        <div className="w-full max-w-[1000px] grid md:grid-cols-12 rounded-[var(--radius-lg)] border border-border bg-surface shadow-[var(--shadow-lg)] overflow-hidden">
           <div className="md:col-span-5 bg-[var(--surface-inverted)] text-[var(--text-inverted)] p-8 sm:p-10 flex flex-col justify-between gap-8">
             <div>
-              <span className="inline-flex items-center gap-2 text-[0.8125rem] text-[var(--palette-sand)] mb-5">
-                <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+              <p className="font-mono text-[0.72rem] uppercase tracking-[0.08em] text-[var(--palette-sand)] m-0 mb-5">
                 Scholia Academic OS
-              </span>
-              <h1 className="font-display text-[clamp(1.85rem,3vw,2.4rem)] font-medium leading-[1.1] tracking-[-0.02em] text-[var(--text-inverted)]">
+              </p>
+              <h1 className="font-display text-[clamp(1.85rem,3vw,2.4rem)] font-medium leading-[1.1] tracking-[-0.02em] text-[var(--text-inverted)] m-0">
                 {PORTAL_COPY[portal].title}
               </h1>
-              <p className="mt-4 text-[0.95rem] text-[var(--text-inverted-muted)] leading-relaxed">
+              <p className="mt-4 text-[0.94rem] text-[var(--text-inverted-muted)] leading-relaxed m-0">
                 {PORTAL_COPY[portal].note}
               </p>
             </div>
@@ -126,22 +125,25 @@ export function LoginPage() {
             </div>
           </div>
 
-          <div className="md:col-span-7 p-6 sm:p-9">
-            <Tabs<PortalTab>
-              ariaLabel="Portal entrance selector"
-              value={portal}
-              onChange={setPortal}
-              className="mb-6"
-              options={[
-                { id: "admin", label: "Admin" },
-                { id: "leadership", label: "Leadership", shortLabel: "Lead" },
-                { id: "faculty", label: "Faculty" },
-                { id: "student", label: "Student" },
-                { id: "parent", label: "Parent" }
-              ]}
-            />
+          <div className="md:col-span-7 p-6 sm:p-9 min-w-0">
+            <div className="overflow-x-auto pb-1 mb-6">
+              <Tabs<PortalTab>
+                ariaLabel="Portal entrance selector"
+                value={portal}
+                onChange={setPortal}
+                silent
+                className="flex-nowrap min-w-max"
+                options={[
+                  { id: "admin", label: "Admin" },
+                  { id: "leadership", label: "Leadership", shortLabel: "Lead" },
+                  { id: "faculty", label: "Faculty" },
+                  { id: "student", label: "Student" },
+                  { id: "parent", label: "Parent" }
+                ]}
+              />
+            </div>
 
-            <h2 className="font-display text-[1.45rem] font-medium">Sign in</h2>
+            <h2 className="font-display text-[1.45rem] font-medium m-0">Sign in</h2>
 
             {sessionExpired && (
               <div
@@ -216,9 +218,8 @@ export function LoginPage() {
                 </Link>
                 <Link
                   to="/reset-password"
-                  className="inline-flex items-center gap-1.5 text-text-muted hover:text-text no-underline"
+                  className="text-text-muted hover:text-text no-underline"
                 >
-                  <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
                   Have a reset token?
                 </Link>
               </div>
