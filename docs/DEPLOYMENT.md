@@ -5,7 +5,7 @@
 ## 1. Current Production Baseline (Untouched)
 
 - **Repository:** `https://github.com/Davindev07/student-management-system.git` (`main` branch untouched at `3136fb2`).
-- **Existing live frontend URL:** `https://student-management-system-hmt8.vercel.app/`
+- **Existing live frontend URL:** `https://scholia-os.vercel.app/`
 - **Legacy backend config:** `sms/backend/vercel.json` currently routes `/(.*)` to legacy `server.js` (kept untouched until owner approves cutover).
 - **Frontend config:** `sms/frontend/vercel.json` rewrites `/(.*)` to `/index.html`.
 
@@ -53,7 +53,7 @@ Set privately inside the Vercel Dashboard (separate values for **Preview/Staging
 | --- | --- | --- |
 | `NODE_ENV` | Yes | `production` |
 | `MONGODB_URI` | Yes | Rotated MongoDB Atlas connection string with least-privilege DB user |
-| `FRONTEND_URL` | Yes | Exact HTTPS origin, e.g. `https://student-management-system-hmt8.vercel.app` (CORS + CSRF Origin check) |
+| `FRONTEND_URL` | Yes | Exact HTTPS origin, e.g. `https://scholia-os.vercel.app` (CORS + CSRF Origin check) |
 | `MFA_ENCRYPTION_KEY` | Yes | Fresh 32-byte key (generate privately via `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`); **back up securely** |
 | `REQUIRE_ADMIN_MFA` | Recommended | `true` (defaults to `true` when `NODE_ENV=production`) |
 | `LOG_LEVEL` | Optional | `info` |

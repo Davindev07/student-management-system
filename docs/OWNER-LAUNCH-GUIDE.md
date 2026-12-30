@@ -41,7 +41,7 @@ In **Vercel Dashboard → Backend Project → Settings → Environment Variables
 | --- | --- | --- |
 | `NODE_ENV` | `production` | `production` |
 | `MONGODB_URI` | `scholia_staging` URI | `scholia_prod` URI |
-| `FRONTEND_URL` | Exact Preview/Staging HTTPS URL | `https://student-management-system-hmt8.vercel.app` |
+| `FRONTEND_URL` | Exact Preview/Staging HTTPS URL | `https://scholia-os.vercel.app` |
 | `MFA_ENCRYPTION_KEY` | Private Key #1 | Private Key #2 |
 | `REQUIRE_ADMIN_MFA` | `true` | `true` |
 | `LOG_LEVEL` | `info` | `info` |

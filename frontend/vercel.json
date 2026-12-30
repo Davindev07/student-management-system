@@ -1,12 +1,25 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "student-management-system-hmt8.vercel.app"
+        }
+      ],
+      "destination": "https://scholia-os.vercel.app/$1",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/:path*",
       "has": [
         {
           "type": "host",
-          "value": "student-management-system-hmt8.vercel.app"
+          "value": "scholia-os.vercel.app"
         }
       ],
       "destination": "https://student-management-system-ashy-rho.vercel.app/api/:path*"
