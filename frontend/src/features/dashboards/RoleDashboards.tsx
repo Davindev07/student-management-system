@@ -303,7 +303,7 @@ export function HodDashboard({ data }: { data: any }) {
       </div>
 
       <div className="grid lg:grid-cols-12 gap-5">
-        <Card className="lg:col-span-6">
+        <Card className="lg:col-span-6 min-w-0">
           <CardHeader>
             <h2 className="font-display text-[1.2rem] font-medium">Review queue: exams &amp; marks</h2>
             <Link to="/platform/assessments" className={buttonClasses("outline", "sm")}>Open marks desk</Link>
@@ -336,7 +336,7 @@ export function HodDashboard({ data }: { data: any }) {
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-6">
+        <Card className="lg:col-span-6 min-w-0">
           <CardHeader>
             <h2 className="font-display text-[1.2rem] font-medium">Pending leave requests</h2>
             <Link to="/platform/leaves" className="text-[0.82rem] font-medium text-accent-text no-underline hover:underline">
@@ -532,7 +532,7 @@ export function StudentOrParentDashboard({
       </div>
 
       <div className="grid lg:grid-cols-12 gap-5">
-        <Card className="lg:col-span-6">
+        <Card className="lg:col-span-6 min-w-0">
           <CardHeader>
             <h2 className="font-display text-[1.2rem] font-medium">Subject-wise attendance</h2>
             <Link to={`/platform/students/${data.selectedStudent.id}`} className="text-[0.82rem] font-medium text-accent-text no-underline hover:underline">
@@ -551,7 +551,7 @@ export function StudentOrParentDashboard({
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-6">
+        <Card className="lg:col-span-6 min-w-0">
           <CardHeader>
             <h2 className="font-display text-[1.2rem] font-medium">Recently published results</h2>
             <Link to="/platform/assessments" className="text-[0.82rem] font-medium text-accent-text no-underline hover:underline">
@@ -579,7 +579,7 @@ export function StudentOrParentDashboard({
       </div>
 
       <div className="grid lg:grid-cols-12 gap-5">
-        <Card className="lg:col-span-6">
+        <Card className="lg:col-span-6 min-w-0">
           <CardHeader>
             <h2 className="font-display text-[1.2rem] font-medium">Assignments &amp; deadlines</h2>
             <Link to="/platform/assignments" className="text-[0.82rem] font-medium text-accent-text no-underline hover:underline">
@@ -605,7 +605,7 @@ export function StudentOrParentDashboard({
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-6">
+        <Card className="lg:col-span-6 min-w-0">
           <CardHeader>
             <h2 className="font-display text-[1.2rem] font-medium">Today&apos;s schedule &amp; notices</h2>
             <Link to="/platform/leaves" className="text-[0.82rem] font-medium text-accent-text no-underline hover:underline">

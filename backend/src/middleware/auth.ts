@@ -8,6 +8,7 @@ import {
   type PlatformRole
 } from "../config/rbac.js";
 import { RateLimitBucketModel, SessionModel, UserModel } from "../modules/core/models.js";
+import { MfaFactorModel } from "../modules/operations/models.js";
 import { recordAuditEvent } from "../modules/audit/audit.service.js";
 import { hashOpaqueToken, safeEqualStrings } from "../utilities/crypto.js";
 import { AppError } from "../utilities/errors.js";
@@ -22,6 +23,19 @@ export interface AuthContext {
   csrfToken: string;
   mustChangePassword: boolean;
   mfaEnrollmentRequired: boolean;
+  impersonatedByUserId?: string;
+  impersonatedByEmail?: string;
+}
+
+const DEFAULT_DEMO_SWITCHER_ADMINS = ["admin@scholia.example"];
+
+export function isAuthorizedDemoSwitcherAdminEmail(email: string): boolean {
+  const extra = (process.env.DEMO_SWITCHER_ADMIN_EMAILS ?? "")
+    .split(",")
+    .map((v) => v.trim().toLowerCase())
+    .filter(Boolean);
+  const allowed = new Set([...DEFAULT_DEMO_SWITCHER_ADMINS, ...extra]);
+  return allowed.has(email.trim().toLowerCase());
 }
 
 /**
@@ -41,6 +55,14 @@ const MFA_ENROLLMENT_ALLOWED_PATHS = new Set([
   "/api/v1/auth/mfa/setup",
   "/api/v1/auth/mfa/confirm"
 ]);
+
+const IMPERSONATION_BLOCKED_PREFIXES = [
+  "/api/v1/auth/change-password",
+  "/api/v1/auth/revoke-sessions",
+  "/api/v1/auth/admin/reset-token",
+  "/api/v1/auth/mfa/",
+  "/api/v1/auth/sessions"
+];
 
 declare module "express-serve-static-core" {
   interface Request {
@@ -111,6 +133,56 @@ export const requireAuth: RequestHandler = async (req, _res, next) => {
       return;
     }
 
+    // Continuously verify the original demo administrator remains active, authorized, and MFA-enrolled
+    // throughout every request made during an impersonated session.
+    if (session.impersonatedByUserId) {
+      const [originalAdmin, adminMfaActive] = await Promise.all([
+        UserModel.findOne({
+          _id: session.impersonatedByUserId,
+          institutionId: session.institutionId,
+          status: "active",
+          roles: "administrator"
+        })
+          .select("email")
+          .lean(),
+        isAdminMfaMandatory()
+          ? MfaFactorModel.exists({
+              userId: session.impersonatedByUserId,
+              institutionId: session.institutionId,
+              enabled: true
+            })
+          : Promise.resolve(true)
+      ]);
+      if (
+        !originalAdmin ||
+        !isAuthorizedDemoSwitcherAdminEmail(originalAdmin.email) ||
+        !adminMfaActive
+      ) {
+        await SessionModel.updateOne(
+          { _id: session._id },
+          { $set: { revokedAt: new Date() } }
+        );
+        void recordAuditEvent({
+          institutionId: String(session.institutionId),
+          actorUserId: String(session.impersonatedByUserId),
+          actorRoles: ["administrator"],
+          action: "security.impersonation_revoked",
+          resourceType: "session",
+          resourceId: String(session._id),
+          outcome: "denied",
+          metadata: {
+            reason: !originalAdmin
+              ? "original_admin_inactive_or_demoted"
+              : !isAuthorizedDemoSwitcherAdminEmail(originalAdmin.email)
+                ? "original_admin_unlisted"
+                : "original_admin_mfa_invalid"
+          }
+        });
+        next(new AppError(401, "SESSION_INVALID", "Original administrator session authorization is no longer valid."));
+        return;
+      }
+    }
+
     req.auth = {
       userId: String(user._id),
       institutionId: String(user.institutionId),
@@ -120,10 +192,40 @@ export const requireAuth: RequestHandler = async (req, _res, next) => {
       sessionId: String(session._id),
       csrfToken: session.csrfToken,
       mustChangePassword: Boolean(user.mustChangePassword),
-      mfaEnrollmentRequired: Boolean(session.mfaEnrollmentRequired)
+      mfaEnrollmentRequired: Boolean(session.mfaEnrollmentRequired),
+      ...(session.impersonatedByUserId ? { impersonatedByUserId: String(session.impersonatedByUserId) } : {}),
+      ...(session.impersonatedByEmail ? { impersonatedByEmail: session.impersonatedByEmail } : {})
     };
 
     const reqPath = req.originalUrl.split("?")[0];
+    if (
+      req.auth.impersonatedByUserId &&
+      IMPERSONATION_BLOCKED_PREFIXES.some((prefix) => reqPath === prefix || reqPath.startsWith(prefix))
+    ) {
+      void recordAuditEvent({
+        institutionId: req.auth.institutionId,
+        actorUserId: req.auth.impersonatedByUserId,
+        actorRoles: ["administrator"],
+        action: "security.impersonation_sensitive_action_denied",
+        resourceType: "endpoint",
+        resourceId: reqPath,
+        outcome: "denied",
+        metadata: {
+          method: req.method,
+          effectiveUserId: req.auth.userId,
+          effectiveRoles: req.auth.roles
+        }
+      });
+      next(
+        new AppError(
+          403,
+          "IMPERSONATION_RESTRICTED",
+          "Return to Administrator before accessing passwords, MFA settings, or active sessions."
+        )
+      );
+      return;
+    }
+
     if (req.auth.mfaEnrollmentRequired && !MFA_ENROLLMENT_ALLOWED_PATHS.has(reqPath)) {
       next(
         new AppError(

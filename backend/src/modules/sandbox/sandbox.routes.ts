@@ -10,6 +10,8 @@ import {
   clearAuthCookies,
   createMongoRateLimiter,
   getCookieOptions,
+  isAdminMfaMandatory,
+  isAuthorizedDemoSwitcherAdminEmail,
   requireAuth
 } from "../../middleware/auth.js";
 import { validateBody } from "../../middleware/validate.js";
@@ -17,6 +19,7 @@ import { generateOpaqueToken, hashOpaqueToken, hashPassword } from "../../utilit
 import { AppError } from "../../utilities/errors.js";
 import { recordAuditEvent } from "../audit/audit.service.js";
 import { InstitutionModel, SessionModel, UserModel } from "../core/models.js";
+import { MfaFactorModel } from "../operations/models.js";
 import {
   SANDBOX_PERSONAS,
   SANDBOX_TTL_DAYS,
@@ -41,6 +44,15 @@ const createSandboxSchema = z.object({
 const switchRoleSchema = z.object({
   role: z.enum(PLATFORM_ROLES)
 });
+
+const DEMO_ACADEMY_CANONICAL_EMAILS: Record<string, string> = {
+  administrator: "admin@scholia.example",
+  principal: "ananya.mehta@scholia.example",
+  hod: "rohan.shah@scholia.example",
+  teacher: "priya.desai@scholia.example",
+  student: "aarav.joshi@scholia.example",
+  parent: "rajesh.joshi@scholia.example"
+};
 
 export interface SandboxRouterOptions {
   isProduction: boolean;
@@ -208,8 +220,11 @@ export function createSandboxRouter(options: SandboxRouterOptions): Router {
 
   /**
    * POST /api/v1/sandbox/switch-role
-   * Server-authorized role persona switch STRICTLY inside the caller's own ephemeral sandbox.
-   * Refuses MAIN, DEMO-ACADEMY, and every genuine institution with 403 SANDBOX_ONLY.
+   * Server-authorized role persona switch strictly inside EITHER:
+   *  (a) the caller's own ephemeral sandbox (isSandbox === true && code starts with "SBX-"), OR
+   *  (b) permanent DEMO-ACADEMY strictly for an explicitly authorized MFA-verified demo administrator.
+   * Refuses MAIN and every genuine institution with 403 SANDBOX_ONLY.
+   * Refuses ordinary non-admin logins inside DEMO-ACADEMY with 403 DEMO_SWITCH_FORBIDDEN.
    */
   router.post("/switch-role", requireAuth, csrfCheck, validateBody(switchRoleSchema), async (req, res, next) => {
     try {
@@ -217,31 +232,163 @@ export function createSandboxRouter(options: SandboxRouterOptions): Router {
       const { role } = req.body as z.infer<typeof switchRoleSchema>;
 
       const institution = await InstitutionModel.findById(auth.institutionId).lean();
-      if (!institution || institution.isSandbox !== true || !institution.code.startsWith("SBX-")) {
+      if (!institution) {
+        next(new AppError(403, "SANDBOX_ONLY", "Role switching is unavailable."));
+        return;
+      }
+
+      const isEphemeralSandbox = institution.isSandbox === true && institution.code.startsWith("SBX-");
+      const isPermanentDemoAcademy = institution.code === "DEMO-ACADEMY" && institution.isSandbox !== true;
+
+      if (!isEphemeralSandbox && !isPermanentDemoAcademy) {
         next(
           new AppError(
             403,
             "SANDBOX_ONLY",
-            "Role switching is restricted exclusively to isolated sample sandbox workspaces."
+            "Role switching is restricted exclusively to isolated sample and demonstration workspaces."
           )
         );
         return;
       }
-      if (institution.sandboxExpiresAt && institution.sandboxExpiresAt <= new Date()) {
+
+      if (isEphemeralSandbox && institution.sandboxExpiresAt && institution.sandboxExpiresAt <= new Date()) {
         next(new AppError(403, "SANDBOX_EXPIRED", "This sample workspace has expired."));
         return;
       }
 
-      const targetPersona = await UserModel.findOne({
-        institutionId: institution._id,
-        roles: role,
-        status: "active"
-      })
-        .sort({ createdAt: 1 })
-        .lean();
+      let originalAdmin: { _id: typeof institution._id; email: string; fullName: string; roles: typeof PLATFORM_ROLES[number][] } | null = null;
+      let returningToAdmin = false;
+
+      if (isPermanentDemoAcademy) {
+        const requireMfaNow = isAdminMfaMandatory();
+        if (auth.impersonatedByUserId) {
+          const [found, hasMfa] = await Promise.all([
+            UserModel.findOne({
+              _id: auth.impersonatedByUserId,
+              institutionId: institution._id,
+              roles: "administrator",
+              status: "active"
+            })
+              .select("_id email fullName roles")
+              .lean(),
+            requireMfaNow
+              ? MfaFactorModel.exists({ userId: auth.impersonatedByUserId, institutionId: institution._id, enabled: true })
+              : Promise.resolve(true)
+          ]);
+          if (!found || !isAuthorizedDemoSwitcherAdminEmail(found.email) || !hasMfa) {
+            await SessionModel.updateOne(
+              { _id: auth.sessionId, institutionId: institution._id },
+              { $set: { revokedAt: new Date() } }
+            );
+            void recordAuditEvent({
+              institutionId: String(institution._id),
+              actorUserId: auth.impersonatedByUserId,
+              actorRoles: auth.roles,
+              action: "security.role_switch_denied",
+              resourceType: "session",
+              resourceId: auth.sessionId,
+              outcome: "denied",
+              metadata: {
+                reason: !found ? "original_admin_invalid" : !hasMfa ? "original_admin_mfa_invalid" : "original_admin_unlisted",
+                targetRole: role
+              }
+            });
+            next(new AppError(403, "DEMO_SWITCH_FORBIDDEN", "Administrator role switching is no longer authorized for this session."));
+            return;
+          }
+          originalAdmin = found;
+          returningToAdmin = role === "administrator";
+        } else {
+          if (
+            !auth.roles.includes("administrator") ||
+            !isAuthorizedDemoSwitcherAdminEmail(auth.email) ||
+            auth.mfaEnrollmentRequired
+          ) {
+            void recordAuditEvent({
+              institutionId: String(institution._id),
+              actorUserId: auth.userId,
+              actorRoles: auth.roles,
+              action: "security.role_switch_denied",
+              resourceType: "session",
+              resourceId: auth.sessionId,
+              outcome: "denied",
+              metadata: { reason: "unauthorized_actor", targetRole: role }
+            });
+            next(
+              new AppError(
+                403,
+                "DEMO_SWITCH_FORBIDDEN",
+                "Only the authorized MFA-verified Demo Academy administrator can switch roles."
+              )
+            );
+            return;
+          }
+          const [found, hasMfa] = await Promise.all([
+            UserModel.findOne({
+              _id: auth.userId,
+              institutionId: institution._id,
+              roles: "administrator",
+              status: "active"
+            })
+              .select("_id email fullName roles")
+              .lean(),
+            requireMfaNow
+              ? MfaFactorModel.exists({ userId: auth.userId, institutionId: institution._id, enabled: true })
+              : Promise.resolve(true)
+          ]);
+          if (!found || !hasMfa) {
+            next(new AppError(403, "DEMO_SWITCH_FORBIDDEN", "Active administrator status and verified MFA are required to switch roles."));
+            return;
+          }
+          originalAdmin = found;
+          returningToAdmin = role === "administrator";
+        }
+      }
+
+      let targetPersona: {
+        _id: typeof institution._id;
+        email: string;
+        fullName: string;
+        roles: typeof PLATFORM_ROLES[number][];
+      } | null = null;
+
+      if (isPermanentDemoAcademy && returningToAdmin && originalAdmin) {
+        targetPersona = originalAdmin;
+      } else if (isPermanentDemoAcademy) {
+        const preferredEmail = DEMO_ACADEMY_CANONICAL_EMAILS[role];
+        if (preferredEmail) {
+          targetPersona = await UserModel.findOne({
+            institutionId: institution._id,
+            email: preferredEmail,
+            roles: role,
+            status: "active"
+          })
+            .select("_id email fullName roles")
+            .lean();
+        }
+        if (!targetPersona) {
+          targetPersona = await UserModel.findOne({
+            institutionId: institution._id,
+            roles: role,
+            status: "active"
+          })
+            .sort({ createdAt: 1 })
+            .select("_id email fullName roles")
+            .lean();
+        }
+      } else {
+        targetPersona = await UserModel.findOne({
+          institutionId: institution._id,
+          roles: role,
+          status: "active"
+        })
+          .sort({ createdAt: 1 })
+          .select("_id email fullName roles")
+          .lean();
+      }
 
       if (!targetPersona) {
-        next(new AppError(404, "PERSONA_NOT_FOUND", `No active "${role}" persona exists in this sandbox.`));
+        next(new AppError(404, "PERSONA_NOT_FOUND", `No active "${role}" account exists in this workspace.`));
         return;
       }
 
@@ -254,6 +401,7 @@ export function createSandboxRouter(options: SandboxRouterOptions): Router {
       const rawSessionToken = generateOpaqueToken(32);
       const csrfToken = generateOpaqueToken(24);
       const sessionExpiresAt = new Date(Date.now() + SESSION_TTL_MS);
+      const nextImpersonating = Boolean(isPermanentDemoAcademy && originalAdmin && !returningToAdmin);
 
       const nextSession = await SessionModel.create({
         userId: targetPersona._id,
@@ -262,18 +410,33 @@ export function createSandboxRouter(options: SandboxRouterOptions): Router {
         csrfToken,
         userAgent: (req.headers["user-agent"] || "").slice(0, 240),
         mfaEnrollmentRequired: false,
+        ...(nextImpersonating && originalAdmin
+          ? { impersonatedByUserId: originalAdmin._id, impersonatedByEmail: originalAdmin.email }
+          : {}),
         expiresAt: sessionExpiresAt
       });
 
       void recordAuditEvent({
         institutionId: String(institution._id),
-        actorUserId: auth.userId,
-        actorRoles: auth.roles,
-        action: "sandbox.role_switched",
+        actorUserId: isPermanentDemoAcademy && originalAdmin ? String(originalAdmin._id) : auth.userId,
+        actorRoles: isPermanentDemoAcademy ? ["administrator"] : auth.roles,
+        action: isPermanentDemoAcademy
+          ? returningToAdmin
+            ? "demo.role_returned_to_admin"
+            : "demo.role_switched"
+          : "sandbox.role_switched",
         resourceType: "session",
         resourceId: String(nextSession._id),
         outcome: "success",
-        metadata: { targetRole: role }
+        metadata: isPermanentDemoAcademy && originalAdmin
+          ? {
+              originalAdminEmail: originalAdmin.email,
+              effectiveUserId: String(targetPersona._id),
+              effectiveEmail: targetPersona.email,
+              effectiveRole: role,
+              institutionCode: institution.code
+            }
+          : { targetRole: role }
       });
 
       res.cookie(SESSION_COOKIE_NAME, rawSessionToken, getCookieOptions(SESSION_TTL_MS, true, options.isProduction));
@@ -287,7 +450,10 @@ export function createSandboxRouter(options: SandboxRouterOptions): Router {
           fullName: targetPersona.fullName,
           roles: targetPersona.roles,
           mustChangePassword: false,
-          mfaEnrollmentRequired: false
+          mfaEnrollmentRequired: false,
+          canSwitchDemoRoles: true,
+          impersonatedBy:
+            nextImpersonating && originalAdmin ? { email: originalAdmin.email } : null
         },
         institution: {
           id: String(institution._id),
@@ -296,7 +462,7 @@ export function createSandboxRouter(options: SandboxRouterOptions): Router {
           type: institution.type,
           timezone: institution.timezone,
           requireAdultGuardianConsent: institution.requireAdultGuardianConsent,
-          isSandbox: true,
+          isSandbox: Boolean(institution.isSandbox),
           sandboxExpiresAt: institution.sandboxExpiresAt?.toISOString() ?? null
         },
         csrfToken,

@@ -12,6 +12,7 @@ import {
   clearAuthCookies,
   getCookieOptions,
   isAdminMfaMandatory,
+  isAuthorizedDemoSwitcherAdminEmail,
   requireAuth,
   requirePermission
 } from "../../middleware/auth.js";
@@ -245,6 +246,15 @@ export function createAuthRouter(options: {
         outcome: "success"
       });
 
+      const canSwitchDemoRoles = Boolean(
+        institution?.isSandbox ||
+          (institution?.code === "DEMO-ACADEMY" &&
+            !institution.isSandbox &&
+            user.roles.includes("administrator") &&
+            isAuthorizedDemoSwitcherAdminEmail(user.email) &&
+            !mfaEnrollmentRequired)
+      );
+
       res.json({
         user: {
           id: String(user._id),
@@ -253,7 +263,9 @@ export function createAuthRouter(options: {
           fullName: user.fullName,
           roles: user.roles,
           mustChangePassword: Boolean(user.mustChangePassword),
-          mfaEnrollmentRequired
+          mfaEnrollmentRequired,
+          canSwitchDemoRoles,
+          impersonatedBy: null
         },
         institution: institution
           ? {
@@ -306,6 +318,16 @@ export function createAuthRouter(options: {
     try {
       const auth = req.auth!;
       const institution = await InstitutionModel.findById(auth.institutionId).lean();
+      const canSwitchDemoRoles = Boolean(
+        institution?.isSandbox ||
+          (institution?.code === "DEMO-ACADEMY" &&
+            !institution.isSandbox &&
+            !auth.mfaEnrollmentRequired &&
+            ((auth.roles.includes("administrator") && isAuthorizedDemoSwitcherAdminEmail(auth.email)) ||
+              (auth.impersonatedByUserId &&
+                auth.impersonatedByEmail &&
+                isAuthorizedDemoSwitcherAdminEmail(auth.impersonatedByEmail))))
+      );
       res.json({
         user: {
           id: auth.userId,
@@ -314,7 +336,12 @@ export function createAuthRouter(options: {
           fullName: auth.fullName,
           roles: auth.roles,
           mustChangePassword: auth.mustChangePassword,
-          mfaEnrollmentRequired: auth.mfaEnrollmentRequired
+          mfaEnrollmentRequired: auth.mfaEnrollmentRequired,
+          canSwitchDemoRoles,
+          impersonatedBy:
+            auth.impersonatedByUserId && auth.impersonatedByEmail
+              ? { email: auth.impersonatedByEmail }
+              : null
         },
         institution: institution
           ? {

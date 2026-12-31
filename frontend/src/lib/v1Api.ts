@@ -85,6 +85,8 @@ export interface AuthUser {
   roles: Array<"administrator" | "principal" | "hod" | "teacher" | "student" | "parent">;
   mustChangePassword: boolean;
   mfaEnrollmentRequired?: boolean;
+  canSwitchDemoRoles?: boolean;
+  impersonatedBy?: { email: string } | null;
 }
 
 export interface AuthInstitution {
