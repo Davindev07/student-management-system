@@ -10,6 +10,7 @@ import {
   clearAuthCookies,
   createMongoRateLimiter,
   getCookieOptions,
+  isAdminMfaMandatory,
   isAuthorizedDemoSwitcherAdminEmail,
   requireAuth
 } from "../../middleware/auth.js";
@@ -18,6 +19,7 @@ import { generateOpaqueToken, hashOpaqueToken, hashPassword } from "../../utilit
 import { AppError } from "../../utilities/errors.js";
 import { recordAuditEvent } from "../audit/audit.service.js";
 import { InstitutionModel, SessionModel, UserModel } from "../core/models.js";
+import { MfaFactorModel } from "../operations/models.js";
 import {
   SANDBOX_PERSONAS,
   SANDBOX_TTL_DAYS,
@@ -258,16 +260,22 @@ export function createSandboxRouter(options: SandboxRouterOptions): Router {
       let returningToAdmin = false;
 
       if (isPermanentDemoAcademy) {
+        const requireMfaNow = isAdminMfaMandatory();
         if (auth.impersonatedByUserId) {
-          const found = await UserModel.findOne({
-            _id: auth.impersonatedByUserId,
-            institutionId: institution._id,
-            roles: "administrator",
-            status: "active"
-          })
-            .select("_id email fullName roles")
-            .lean();
-          if (!found || !isAuthorizedDemoSwitcherAdminEmail(found.email)) {
+          const [found, hasMfa] = await Promise.all([
+            UserModel.findOne({
+              _id: auth.impersonatedByUserId,
+              institutionId: institution._id,
+              roles: "administrator",
+              status: "active"
+            })
+              .select("_id email fullName roles")
+              .lean(),
+            requireMfaNow
+              ? MfaFactorModel.exists({ userId: auth.impersonatedByUserId, institutionId: institution._id, enabled: true })
+              : Promise.resolve(true)
+          ]);
+          if (!found || !isAuthorizedDemoSwitcherAdminEmail(found.email) || !hasMfa) {
             await SessionModel.updateOne(
               { _id: auth.sessionId, institutionId: institution._id },
               { $set: { revokedAt: new Date() } }
@@ -280,7 +288,10 @@ export function createSandboxRouter(options: SandboxRouterOptions): Router {
               resourceType: "session",
               resourceId: auth.sessionId,
               outcome: "denied",
-              metadata: { reason: "original_admin_invalid", targetRole: role }
+              metadata: {
+                reason: !found ? "original_admin_invalid" : !hasMfa ? "original_admin_mfa_invalid" : "original_admin_unlisted",
+                targetRole: role
+              }
             });
             next(new AppError(403, "DEMO_SWITCH_FORBIDDEN", "Administrator role switching is no longer authorized for this session."));
             return;
@@ -312,16 +323,21 @@ export function createSandboxRouter(options: SandboxRouterOptions): Router {
             );
             return;
           }
-          const found = await UserModel.findOne({
-            _id: auth.userId,
-            institutionId: institution._id,
-            roles: "administrator",
-            status: "active"
-          })
-            .select("_id email fullName roles")
-            .lean();
-          if (!found) {
-            next(new AppError(403, "DEMO_SWITCH_FORBIDDEN", "Administrator account is unavailable."));
+          const [found, hasMfa] = await Promise.all([
+            UserModel.findOne({
+              _id: auth.userId,
+              institutionId: institution._id,
+              roles: "administrator",
+              status: "active"
+            })
+              .select("_id email fullName roles")
+              .lean(),
+            requireMfaNow
+              ? MfaFactorModel.exists({ userId: auth.userId, institutionId: institution._id, enabled: true })
+              : Promise.resolve(true)
+          ]);
+          if (!found || !hasMfa) {
+            next(new AppError(403, "DEMO_SWITCH_FORBIDDEN", "Active administrator status and verified MFA are required to switch roles."));
             return;
           }
           originalAdmin = found;

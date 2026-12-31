@@ -8,6 +8,7 @@ import {
   type PlatformRole
 } from "../config/rbac.js";
 import { RateLimitBucketModel, SessionModel, UserModel } from "../modules/core/models.js";
+import { MfaFactorModel } from "../modules/operations/models.js";
 import { recordAuditEvent } from "../modules/audit/audit.service.js";
 import { hashOpaqueToken, safeEqualStrings } from "../utilities/crypto.js";
 import { AppError } from "../utilities/errors.js";
@@ -130,6 +131,56 @@ export const requireAuth: RequestHandler = async (req, _res, next) => {
     if (String(user.institutionId) !== String(session.institutionId)) {
       next(new AppError(401, "SESSION_INVALID", "Session scope is invalid."));
       return;
+    }
+
+    // Continuously verify the original demo administrator remains active, authorized, and MFA-enrolled
+    // throughout every request made during an impersonated session.
+    if (session.impersonatedByUserId) {
+      const [originalAdmin, adminMfaActive] = await Promise.all([
+        UserModel.findOne({
+          _id: session.impersonatedByUserId,
+          institutionId: session.institutionId,
+          status: "active",
+          roles: "administrator"
+        })
+          .select("email")
+          .lean(),
+        isAdminMfaMandatory()
+          ? MfaFactorModel.exists({
+              userId: session.impersonatedByUserId,
+              institutionId: session.institutionId,
+              enabled: true
+            })
+          : Promise.resolve(true)
+      ]);
+      if (
+        !originalAdmin ||
+        !isAuthorizedDemoSwitcherAdminEmail(originalAdmin.email) ||
+        !adminMfaActive
+      ) {
+        await SessionModel.updateOne(
+          { _id: session._id },
+          { $set: { revokedAt: new Date() } }
+        );
+        void recordAuditEvent({
+          institutionId: String(session.institutionId),
+          actorUserId: String(session.impersonatedByUserId),
+          actorRoles: ["administrator"],
+          action: "security.impersonation_revoked",
+          resourceType: "session",
+          resourceId: String(session._id),
+          outcome: "denied",
+          metadata: {
+            reason: !originalAdmin
+              ? "original_admin_inactive_or_demoted"
+              : !isAuthorizedDemoSwitcherAdminEmail(originalAdmin.email)
+                ? "original_admin_unlisted"
+                : "original_admin_mfa_invalid"
+          }
+        });
+        next(new AppError(401, "SESSION_INVALID", "Original administrator session authorization is no longer valid."));
+        return;
+      }
     }
 
     req.auth = {

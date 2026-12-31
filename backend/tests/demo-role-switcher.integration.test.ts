@@ -492,5 +492,56 @@ describe("Permanent Demo Academy Administrator Role Switcher", () => {
       expect(String(ev.actorUserId)).toBe(demoAdminId);
       expect(ev.metadata?.originalAdminEmail).toBe("admin@scholia.example");
     }
+
+    // 6. Verify continuous revocation when original admin loses MFA mid-impersonation
+    const swAgain = await request(app)
+      .post("/api/v1/sandbox/switch-role")
+      .set("Origin", ORIGIN)
+      .set("Cookie", adminCookies)
+      .set(CSRF_HEADER_NAME, ret.body.csrfToken)
+      .send({ role: "student" });
+    expect(swAgain.status).toBe(200);
+    const impCookies = extractCookies(swAgain.headers["set-cookie"]);
+    const impCsrf = swAgain.body.csrfToken as string;
+
+    const savedFactor = await MfaFactorModel.findOne({ userId: demoAdminId }).select("+secretCiphertext +recoveryCodeHashes").lean();
+    await MfaFactorModel.deleteOne({ userId: demoAdminId });
+
+    const blockedAfterMfaLoss = await request(app)
+      .post("/api/v1/sandbox/switch-role")
+      .set("Origin", ORIGIN)
+      .set("Cookie", impCookies)
+      .set(CSRF_HEADER_NAME, impCsrf)
+      .send({ role: "administrator" });
+    expect(blockedAfterMfaLoss.status).toBe(401);
+
+    // Restore MFA factor and verify deactivation mid-impersonation also immediately revokes session
+    if (savedFactor) {
+      await MfaFactorModel.create({
+        userId: savedFactor.userId,
+        institutionId: savedFactor.institutionId,
+        secretCiphertext: savedFactor.secretCiphertext,
+        enabled: true,
+        verifiedAt: savedFactor.verifiedAt ?? new Date(),
+        recoveryCodeHashes: savedFactor.recoveryCodeHashes ?? []
+      });
+    }
+    const adminLogin2 = await request(app)
+      .post("/api/v1/auth/login")
+      .set("Origin", ORIGIN)
+      .send({ email: "admin@scholia.example", password: demoAdminPwd, mfaCode: confirm.body.recoveryCodes[0] });
+    expect(adminLogin2.status).toBe(200);
+    const swAgain2 = await request(app)
+      .post("/api/v1/sandbox/switch-role")
+      .set("Origin", ORIGIN)
+      .set("Cookie", extractCookies(adminLogin2.headers["set-cookie"]))
+      .set(CSRF_HEADER_NAME, adminLogin2.body.csrfToken)
+      .send({ role: "teacher" });
+    expect(swAgain2.status).toBe(200);
+    const impCookies2 = extractCookies(swAgain2.headers["set-cookie"]);
+
+    await UserModel.updateOne({ _id: demoAdminId }, { $set: { status: "inactive" } });
+    const blockedAfterDeact = await request(app).get("/api/v1/auth/me").set("Cookie", impCookies2);
+    expect(blockedAfterDeact.status).toBe(401);
   });
 });
