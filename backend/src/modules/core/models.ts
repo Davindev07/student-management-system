@@ -90,6 +90,8 @@ export interface ISession {
   csrfToken: string;
   userAgent?: string;
   mfaEnrollmentRequired?: boolean;
+  impersonatedByUserId?: Types.ObjectId;
+  impersonatedByEmail?: string;
   expiresAt: Date;
   revokedAt?: Date;
   createdAt: Date;
@@ -103,6 +105,8 @@ const sessionSchema = new Schema<ISession>(
     csrfToken: { type: String, required: true },
     userAgent: { type: String, maxlength: 240 },
     mfaEnrollmentRequired: { type: Boolean, default: false },
+    impersonatedByUserId: { type: Schema.Types.ObjectId, ref: "User" },
+    impersonatedByEmail: { type: String, trim: true, lowercase: true, maxlength: 160 },
     expiresAt: { type: Date, required: true },
     revokedAt: { type: Date }
   },

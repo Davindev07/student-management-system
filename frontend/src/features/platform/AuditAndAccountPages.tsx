@@ -166,16 +166,19 @@ export function AccountPage() {
   const [mfaCode, setMfaCode] = useState("");
   const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null);
 
+  const isImpersonating = Boolean(user?.impersonatedBy);
+
   const mfaStatus = useQuery({
     queryKey: ["v1", "mfa", "status"],
     queryFn: () =>
-      apiV1<{ enabled: boolean; mandatory?: boolean; enrollmentRequired?: boolean }>("/auth/mfa/status")
+      apiV1<{ enabled: boolean; mandatory?: boolean; enrollmentRequired?: boolean }>("/auth/mfa/status"),
+    enabled: !isImpersonating
   });
 
   const sessionsQuery = useQuery({
     queryKey: ["v1", "auth", "sessions"],
     queryFn: () => apiV1<{ data: ActiveSession[] }>("/auth/sessions"),
-    enabled: tab === "sessions"
+    enabled: tab === "sessions" && !isImpersonating
   });
 
   const startMfa = useMutation({
@@ -284,6 +287,15 @@ export function AccountPage() {
         </div>
         <HelpLink topic="shared-mfa" label="Settings guide" />
       </div>
+
+      {isImpersonating && (
+        <div
+          role="note"
+          className="rounded-[var(--radius-lg)] border border-warning/40 bg-warning-soft/70 p-4 text-[0.9rem] text-text"
+        >
+          <strong className="font-medium">Role preview active:</strong> Password changes, authenticator MFA, and active session controls are disabled while viewing as another user. Click <strong>Return to Administrator</strong> in the bar above to manage your own administrator security settings.
+        </div>
+      )}
 
       {(user?.mfaEnrollmentRequired || mfaStatus.data?.enrollmentRequired) && (
         <div
