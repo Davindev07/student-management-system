@@ -259,8 +259,8 @@ export function PlatformShell({ children }: { children: ReactNode }) {
           <p className="text-[0.85rem] font-medium text-text truncate">{user?.fullName}</p>
           <p className="text-[0.76rem] text-text-muted truncate">{user?.email}</p>
         </div>
-        <div className="flex items-center gap-3 px-3 pb-1 text-[0.76rem] text-text-subtle">
-          <Link to="/help" className="hover:text-text no-underline">Help</Link>
+        <div className="flex items-center gap-3 px-3 pb-1 text-[0.78rem] text-text-subtle">
+          <Link to="/help" className="font-medium text-accent-text hover:underline no-underline">User guide</Link>
           <Link to="/contact?category=support" className="hover:text-text no-underline">Support</Link>
           <Link to="/privacy" className="hover:text-text no-underline">Privacy</Link>
         </div>

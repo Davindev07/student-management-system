@@ -5,6 +5,7 @@ import { useAuth } from "../../context/AuthContext";
 import { Button } from "../../components/ui/Button";
 import { Field, Input, Select } from "../../components/ui/FormControls";
 import { Card, CardContent, StatusBadge } from "../../components/ui/Surface";
+import { HelpLink } from "../../components/ui/HelpLink";
 import { ErrorState, Skeleton } from "../../components/ui/Feedback";
 import { useToast } from "../../components/ui/Toast";
 
@@ -139,7 +140,10 @@ export function InstitutionPage() {
             Configure school or college structure and guardian consent rules.
           </p>
         </div>
-        <StatusBadge tone="accent">{data.type === "college" ? "College" : "School"}</StatusBadge>
+        <div className="flex items-center gap-2">
+          <HelpLink topic="admin-institution" />
+          <StatusBadge tone="accent">{data.type === "college" ? "College" : "School"}</StatusBadge>
+        </div>
       </div>
       <InstitutionForm key={data.id} data={data} canManage={canManage} />
     </div>

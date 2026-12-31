@@ -96,6 +96,9 @@
     box-shadow: var(--shadow-lg);
     padding: 0;
     max-width: min(500px, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     width: 100%;
     margin: auto;
   }

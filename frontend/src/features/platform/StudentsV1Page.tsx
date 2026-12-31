@@ -8,6 +8,7 @@ import { Button } from "../../components/ui/Button";
 import { Dialog } from "../../components/ui/Dialog";
 import { Field, Input } from "../../components/ui/FormControls";
 import { Card, StatusBadge } from "../../components/ui/Surface";
+import { HelpLink } from "../../components/ui/HelpLink";
 import { EmptyState, ErrorState, Skeleton } from "../../components/ui/Feedback";
 import { useToast } from "../../components/ui/Toast";
 
@@ -88,12 +89,15 @@ export function StudentsV1Page() {
             Scoped strictly by your institution role and assignments.
           </p>
         </div>
-        {canManage && (
-          <Button onClick={() => setCreateOpen(true)}>
-            <Plus className="w-4 h-4" aria-hidden="true" />
-            Add student
-          </Button>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <HelpLink topic="admin-students" />
+          {canManage && (
+            <Button onClick={() => setCreateOpen(true)}>
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              Add student
+            </Button>
+          )}
+        </div>
       </div>
 
       <div className="relative max-w-sm">

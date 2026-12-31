@@ -5,6 +5,7 @@ import { useAuth } from "../../context/AuthContext";
 import { Button } from "../../components/ui/Button";
 import { Field, Input, Select } from "../../components/ui/FormControls";
 import { Card, CardContent, CardHeader, StatusBadge } from "../../components/ui/Surface";
+import { HelpLink } from "../../components/ui/HelpLink";
 import { EmptyState, Skeleton } from "../../components/ui/Feedback";
 import { useToast } from "../../components/ui/Toast";
 
@@ -108,13 +109,16 @@ export function TimetablePage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-[clamp(1.75rem,3vw,2.35rem)] font-medium tracking-[-0.025em]">
-          Timetable
-        </h1>
-        <p className="text-[0.95rem] text-text-muted mt-1">
-          Weekly class and lecture schedules with automatic teacher, group, and room conflict checks.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-display text-[clamp(1.75rem,3vw,2.35rem)] font-medium tracking-[-0.025em]">
+            Timetable
+          </h1>
+          <p className="text-[0.95rem] text-text-muted mt-1">
+            Weekly class and lecture schedules with automatic teacher, group, and room conflict checks.
+          </p>
+        </div>
+        <HelpLink topic="admin-timetable" />
       </div>
 
       {canManage && (

@@ -8,7 +8,7 @@ import { AssessmentModel } from "../src/modules/operations/models.js";
 import { purgeExpiredSandboxes } from "../src/modules/sandbox/sandbox.service.js";
 import { hashPassword } from "../src/utilities/crypto.js";
 
-const TEST_DB_URI = process.env.TEST_MONGO_URI || "mongodb://127.0.0.1:27017/scholia_sandbox_test";
+const TEST_DB_URI = process.env.TEST_MONGO_URI || "mongodb://127.0.0.1:27099/scholia_sandbox_test";
 if (!TEST_DB_URI.startsWith("mongodb://127.0.0.1:") && !TEST_DB_URI.startsWith("mongodb://localhost:")) {
   throw new Error("Safety stop: sandbox integration tests may only connect to loopback MongoDB.");
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight, CheckCircle2, KeyRound, ShieldCheck } from "lucide-react";
 import { PublicLayout } from "../../components/layout/PublicLayout";
@@ -60,6 +60,16 @@ export function RegisterPage() {
     institutionName?: string;
     mfaRecommended?: boolean;
   } | null>(null);
+
+  useEffect(() => {
+    const title =
+      mode === "invite"
+        ? "Accept Invitation | Scholia Academic OS"
+        : mode === "institution"
+          ? "Manage My Institution | Scholia Academic OS"
+          : "Try Sample Workspace | Scholia Academic OS";
+    document.title = title;
+  }, [mode]);
 
   const handleModeChange = (next: RegisterMode) => {
     setMode(next);
@@ -171,29 +181,90 @@ export function RegisterPage() {
     <PublicLayout>
       <section className="py-12 sm:py-18" data-sound-sensitive="true">
         <div className="mx-auto max-w-[1040px] px-5 sm:px-8">
-          <div className="max-w-[60ch] mb-10">
+          <div className="max-w-[62ch] mb-8">
             <h1 className="font-display text-[clamp(2.1rem,4.4vw,3.3rem)] font-medium leading-[1.06] tracking-[-0.03em] text-text">
               Start exploring Scholia
             </h1>
             <p className="mt-3 text-[1rem] text-text-muted leading-relaxed">
-              Browse immediately in your browser, launch your own isolated sample workspace populated
-              with synthetic academic records, or activate an institution account via invitation.
+              Pick the option that fits you best. Demo and sample data stay strictly separate from
+              real school and college records.
             </p>
+          </div>
+
+          <div
+            role="region"
+            aria-label="Three ways to get started"
+            className="mb-10 grid sm:grid-cols-3 gap-px bg-border-subtle border border-border rounded-[var(--radius-lg)] overflow-hidden"
+          >
+            <Link
+              to="/demo"
+              className="bg-surface hover:bg-surface-alt/70 p-4 no-underline transition-colors flex flex-col gap-1"
+            >
+              <span className="font-mono text-[0.7rem] uppercase tracking-[0.06em] text-accent-text">
+                1 · No account needed
+              </span>
+              <span className="font-display text-[1.12rem] font-medium text-text">
+                Explore Demo
+              </span>
+              <span className="text-[0.82rem] text-text-muted leading-snug">
+                Try all six roles instantly inside your browser.
+              </span>
+            </Link>
+            <button
+              type="button"
+              data-sound="off"
+              onClick={() => handleModeChange("sample")}
+              className={`text-left p-4 cursor-pointer transition-colors flex flex-col gap-1 border-0 ${
+                mode === "sample"
+                  ? "bg-accent-soft/75"
+                  : "bg-surface hover:bg-surface-alt/70"
+              }`}
+            >
+              <span className="font-mono text-[0.7rem] uppercase tracking-[0.06em] text-accent-text">
+                2 · Ready-to-use sandbox
+              </span>
+              <span className="font-display text-[1.12rem] font-medium text-text">
+                Try Sample Workspace
+              </span>
+              <span className="text-[0.82rem] text-text-muted leading-snug">
+                Private 7-day space with example students &amp; switchable roles.
+              </span>
+            </button>
+            <button
+              type="button"
+              data-sound="off"
+              onClick={() => handleModeChange("institution")}
+              className={`text-left p-4 cursor-pointer transition-colors flex flex-col gap-1 border-0 ${
+                mode === "institution"
+                  ? "bg-accent-soft/75"
+                  : "bg-surface hover:bg-surface-alt/70"
+              }`}
+            >
+              <span className="font-mono text-[0.7rem] uppercase tracking-[0.06em] text-accent-text">
+                3 · Real school or college
+              </span>
+              <span className="font-display text-[1.12rem] font-medium text-text">
+                Manage My Institution
+              </span>
+              <span className="text-[0.82rem] text-text-muted leading-snug">
+                Reviewed setup &amp; verified staff, student, and parent access.
+              </span>
+            </button>
           </div>
 
           <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
             {/* Left column — 3 clear paths, zero redundant card boxes */}
-            <div className="lg:col-span-7 border-t border-border pt-6">
+            <div className="lg:col-span-7 min-w-0 border-t border-border pt-6">
               <Tabs<RegisterMode>
                 ariaLabel="Onboarding path"
                 value={mode}
                 onChange={handleModeChange}
                 silent
-                className="mb-7"
+                className="mb-7 w-full flex flex-wrap justify-between sm:justify-start sm:inline-flex sm:w-auto gap-1"
                 options={[
-                  { id: "sample", label: "Create sample workspace" },
-                  { id: "invite", label: "Accept invitation" },
-                  { id: "institution", label: "Real institution" }
+                  { id: "sample", label: "Create sample workspace", shortLabel: "Sample" },
+                  { id: "invite", label: "Accept invitation", shortLabel: "Invite" },
+                  { id: "institution", label: "Real institution", shortLabel: "Institution" }
                 ]}
               />
 
@@ -201,12 +272,12 @@ export function RegisterPage() {
                 <form onSubmit={handleCreateSample} className="space-y-4" noValidate>
                   <div>
                     <h2 className="font-display text-[1.45rem] font-medium text-text">
-                      Launch an isolated evaluation workspace
+                      Launch your own sample workspace
                     </h2>
                     <p className="mt-1 text-[0.9rem] text-text-muted leading-relaxed">
-                      Creates a private sandbox pre-loaded with two academic years, attendance,
-                      timetables, assessments, assignments, leaves, notices, and six switchable role
-                      personas. Records are fictional and expire automatically after 7 days.
+                      Creates a private 7-day space filled with ready-to-use example students,
+                      attendance, timetables, exams, assignments, leaves, notices, and six
+                      switchable roles. Nothing here affects real school records.
                     </p>
                   </div>
 
@@ -219,15 +290,15 @@ export function RegisterPage() {
                     </div>
                   )}
 
-                  <div className="grid sm:grid-cols-2 gap-4">
-                    <Field label="Institution type" htmlFor="sample-type">
+                  <div className="grid sm:grid-cols-2 gap-4 items-start">
+                    <Field label="School or college" htmlFor="sample-type">
                       <Select
                         id="sample-type"
                         value={institutionType}
                         onChange={(e) => setInstitutionType(e.target.value as "school" | "college")}
                       >
-                        <option value="college">College (Semesters &amp; Batches)</option>
-                        <option value="school">School (Classes &amp; Sections)</option>
+                        <option value="college">College (Semesters)</option>
+                        <option value="school">School (Classes)</option>
                       </Select>
                     </Field>
                     <Field
@@ -243,8 +314,12 @@ export function RegisterPage() {
                     </Field>
                   </div>
 
-                  <div className="grid sm:grid-cols-2 gap-4 items-end">
-                    <Field label="Your display name" htmlFor="sample-admin-name">
+                  <div className="grid sm:grid-cols-2 gap-4 items-start">
+                    <Field
+                      label="Your display name"
+                      htmlFor="sample-admin-name"
+                      hint="Shown inside your sample workspace."
+                    >
                       <Input
                         id="sample-admin-name"
                         autoComplete="name"
@@ -256,7 +331,7 @@ export function RegisterPage() {
                       label="Email address"
                       htmlFor="sample-email"
                       required
-                      hint="Used solely to sign back into this sandbox."
+                      hint="Used only to sign back in later."
                     >
                       <Input
                         id="sample-email"
@@ -269,12 +344,12 @@ export function RegisterPage() {
                     </Field>
                   </div>
 
-                  <div className="grid sm:grid-cols-2 gap-4 items-end">
+                  <div className="grid sm:grid-cols-2 gap-4 items-start">
                     <Field
                       label="Password"
                       htmlFor="sample-password"
                       required
-                      hint="Minimum 12 characters."
+                      hint="At least 12 characters."
                     >
                       <Input
                         id="sample-password"
@@ -284,7 +359,12 @@ export function RegisterPage() {
                         onChange={(e) => setSamplePassword(e.target.value)}
                       />
                     </Field>
-                    <Field label="Confirm password" htmlFor="sample-password-confirm" required>
+                    <Field
+                      label="Confirm password"
+                      htmlFor="sample-password-confirm"
+                      required
+                      hint="Re-enter your password."
+                    >
                       <Input
                         id="sample-password-confirm"
                         type="password"
@@ -297,19 +377,19 @@ export function RegisterPage() {
 
                   <div className="pt-2 flex flex-wrap items-center gap-3">
                     <Button type="submit" size="lg" disabled={creatingSample}>
-                      {creatingSample ? "Provisioning workspace..." : "Create sample workspace"}
+                      {creatingSample ? "Setting up workspace..." : "Create sample workspace"}
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </Button>
                     <Link to="/demo" className={buttonClasses("ghost", "md")}>
-                      Or open instant browser demo
+                      Or try instant demo
                     </Link>
                   </div>
 
                   <p className="text-[0.8rem] text-text-subtle flex items-start gap-2 pt-2 m-0">
                     <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-accent-text" aria-hidden="true" />
                     <span>
-                      Strictly isolated by institution ID. Sandbox role switching works only inside
-                      your own synthetic workspace and cannot access any genuine institution.
+                      Your sample workspace is private to you. Role switching works only inside
+                      this example space and cannot access any real school or college.
                     </span>
                   </p>
                 </form>
@@ -323,12 +403,12 @@ export function RegisterPage() {
                     <p className="text-[0.92rem] text-text-muted max-w-[46ch]">
                       Welcome, <strong className="text-text">{result.fullName}</strong> (
                       <span className="font-mono text-[0.86rem]">{result.email}</span>). Your
-                      server-assigned role is <strong className="text-text">{result.roles.join(", ")}</strong>
+                      assigned role is <strong className="text-text">{result.roles.join(", ")}</strong>
                       {result.institutionName ? ` at ${result.institutionName}` : ""}.
                     </p>
                     {result.mfaRecommended && (
                       <p className="border-l-2 border-warning pl-4 py-1 text-[0.86rem] text-text">
-                        Administrator accounts must enroll an authenticator app (TOTP MFA) on first sign-in.
+                        Administrator accounts must link an authenticator app on first sign-in for extra protection.
                       </p>
                     )}
                     <div className="pt-2">
@@ -340,9 +420,15 @@ export function RegisterPage() {
                   </div>
                 ) : (
                   <form onSubmit={handleAccept} className="space-y-4" noValidate>
-                    <h2 className="font-display text-[1.45rem] font-medium text-text">
-                      Activate an institution invitation
-                    </h2>
+                    <div>
+                      <h2 className="font-display text-[1.45rem] font-medium text-text">
+                        Activate your invitation
+                      </h2>
+                      <p className="mt-1 text-[0.9rem] text-text-muted leading-relaxed">
+                        Paste the private invite code shared by your school or college administrator
+                        and choose your own password.
+                      </p>
+                    </div>
                     {error && (
                       <div
                         role="alert"
@@ -353,10 +439,10 @@ export function RegisterPage() {
                     )}
 
                     <Field
-                      label="Single-use invitation token"
+                      label="Invitation code"
                       htmlFor="invite-token"
                       required
-                      hint="Provided privately by your institution administrator."
+                      hint="Each invite code works once and expires automatically."
                     >
                       <Input
                         id="invite-token"
@@ -364,14 +450,14 @@ export function RegisterPage() {
                         className="font-mono text-[0.86rem]"
                         value={token}
                         onChange={(e) => setToken(e.target.value)}
-                        placeholder="Paste invitation token..."
+                        placeholder="Paste invitation code..."
                       />
                     </Field>
 
                     <Field
-                      label="Full name (optional override)"
+                      label="Full name (optional)"
                       htmlFor="invite-name"
-                      hint="Leave blank to use the name entered by your administrator."
+                      hint="Leave blank to keep the name entered by your administrator."
                     >
                       <Input
                         id="invite-name"
@@ -381,12 +467,12 @@ export function RegisterPage() {
                       />
                     </Field>
 
-                    <div className="grid sm:grid-cols-2 gap-4 items-end">
+                    <div className="grid sm:grid-cols-2 gap-4 items-start">
                       <Field
                         label="Create password"
                         htmlFor="invite-password"
                         required
-                        hint="Minimum 12 characters."
+                        hint="At least 12 characters."
                       >
                         <Input
                           id="invite-password"
@@ -396,7 +482,12 @@ export function RegisterPage() {
                           onChange={(e) => setPassword(e.target.value)}
                         />
                       </Field>
-                      <Field label="Confirm password" htmlFor="invite-password-confirm" required>
+                      <Field
+                        label="Confirm password"
+                        htmlFor="invite-password-confirm"
+                        required
+                        hint="Re-enter your password."
+                      >
                         <Input
                           id="invite-password-confirm"
                           type="password"
@@ -413,8 +504,8 @@ export function RegisterPage() {
                     </Button>
 
                     <p className="text-[0.8rem] text-text-subtle pt-1 m-0">
-                      Your institution, email, and role are determined strictly by the server-side
-                      invitation record.
+                      Your school, email, and role are set directly by your administrator&apos;s
+                      invitation and cannot be changed here.
                     </p>
                   </form>
                 )
@@ -422,28 +513,27 @@ export function RegisterPage() {
                 <div className="space-y-5">
                   <div>
                     <h2 className="font-display text-[1.45rem] font-medium text-text">
-                      Genuine institutional workspaces
+                      Set up your real school or college
                     </h2>
                     <p className="mt-2 text-[0.94rem] text-text-muted leading-relaxed">
-                      Because Scholia operates on a zero-cost architecture without a transactional
-                      email API, automated email-ownership verification links are not sent. To
-                      prevent unverified administrator accounts and keep real student records
-                      protected, genuine institutions are onboarded with an empty, clean database
-                      via operator review and mandatory TOTP MFA.
+                      Scholia does not send automatic email verification links. To protect real
+                      student records from unverified sign-ups, new schools and colleges are set up
+                      with a clean, empty workspace after a quick operator review and require
+                      authenticator-app protection for administrators.
                     </p>
                   </div>
                   <ol className="list-decimal pl-5 space-y-2 text-[0.9rem] text-text-muted">
-                    <li>Submit an institutional onboarding request noting school or college structure.</li>
-                    <li>Verify administrator identity and data-governance setup directly with the operator.</li>
-                    <li>Receive your clean institution setup and enroll mandatory authenticator MFA on first sign-in.</li>
-                    <li>Invite leadership, faculty, students, and guardians through single-use in-app invitations.</li>
+                    <li>Send a short onboarding request noting whether you run a school or college.</li>
+                    <li>Confirm your administrator identity and privacy setup with the operator.</li>
+                    <li>Receive your clean workspace and link an authenticator app on first sign-in.</li>
+                    <li>Invite staff, students, and parents with private one-time invite links.</li>
                   </ol>
                   <div className="pt-2 flex flex-wrap gap-3">
                     <Link
                       to="/contact?category=onboarding"
                       className={buttonClasses("primary", "md")}
                     >
-                      Request institutional onboarding
+                      Request institution setup
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </Link>
                     <button
@@ -451,7 +541,7 @@ export function RegisterPage() {
                       onClick={() => handleModeChange("sample")}
                       className={buttonClasses("outline", "md")}
                     >
-                      Try a sample workspace instead
+                      Try a sample workspace first
                     </button>
                   </div>
                 </div>
@@ -461,14 +551,14 @@ export function RegisterPage() {
                 <Link to="/login" className="text-accent-text hover:underline no-underline font-medium">
                   Already have an account? Sign in
                 </Link>
-                <Link to="/help" className="text-text-muted hover:text-text no-underline">
-                  Need help?
+                <Link to="/help#gs-three-paths" className="text-text-muted hover:text-text no-underline">
+                  Read the User Guide
                 </Link>
               </div>
             </div>
 
-            {/* Right column — Editorial summary of the 6 fictional personas & instant demo */}
-            <aside className="lg:col-span-5 lg:border-l lg:border-border-subtle lg:pl-9 space-y-6">
+            {/* Right column — adapts cleanly per active onboarding tab */}
+            <aside className="lg:col-span-5 min-w-0 lg:border-l lg:border-border-subtle lg:pl-9 space-y-6">
               <div>
                 <p className="font-mono text-[0.72rem] uppercase tracking-[0.08em] text-accent-text mb-2">
                   No account needed
@@ -477,8 +567,8 @@ export function RegisterPage() {
                   Public interactive demo
                 </h2>
                 <p className="mt-1.5 text-[0.88rem] text-text-muted leading-relaxed">
-                  Explore all six workspaces instantly inside your browser using fictional data and
-                  zero server API requests.
+                  Click through all six roles instantly inside your browser using fictional data—no
+                  email or sign-up required.
                 </p>
                 <Link to="/demo" className={buttonClasses("outline", "sm", "mt-3")}>
                   Open public demo
@@ -486,28 +576,67 @@ export function RegisterPage() {
                 </Link>
               </div>
 
-              <div className="pt-5 border-t border-border-subtle">
-                <p className="font-mono text-[0.72rem] uppercase tracking-[0.08em] text-text-subtle mb-3">
-                  Included sample personas (fictional)
-                </p>
-                <ul className="divide-y divide-border-subtle text-[0.84rem] m-0 p-0 list-none">
-                  {SAMPLE_PERSONAS.map((p) => (
-                    <li key={p.role} className="py-2 flex items-baseline justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="font-medium text-text truncate m-0">{p.name}</p>
-                        <p className="text-[0.76rem] text-text-subtle font-mono truncate m-0">{p.email}</p>
-                      </div>
-                      <span className="text-[0.75rem] text-text-muted whitespace-nowrap shrink-0">
-                        {p.role}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-3 text-[0.76rem] text-text-subtle leading-relaxed m-0">
-                  These are fictional display labels, not real email inboxes. Workspace-specific
-                  internal identifiers are generated automatically so visitors never collide.
-                </p>
-              </div>
+              {mode === "sample" ? (
+                <div className="pt-5 border-t border-border-subtle">
+                  <p className="font-mono text-[0.72rem] uppercase tracking-[0.08em] text-text-subtle mb-3">
+                    Example roles inside your sample workspace
+                  </p>
+                  <ul className="divide-y divide-border-subtle text-[0.84rem] m-0 p-0 list-none">
+                    {SAMPLE_PERSONAS.map((p) => (
+                      <li key={p.role} className="py-2 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-3 min-w-0">
+                        <div className="min-w-0">
+                          <p className="font-medium text-text truncate m-0">{p.name}</p>
+                          <p className="text-[0.76rem] text-text-subtle font-mono break-all sm:truncate m-0">{p.email}</p>
+                        </div>
+                        <span className="text-[0.75rem] text-text-muted whitespace-nowrap shrink-0">
+                          {p.role}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-3 text-[0.76rem] text-text-subtle leading-relaxed m-0">
+                    These are fictional display labels, not separate logins or real email inboxes.
+                    Sign in using only the email and password you enter on this page, then switch
+                    roles inside the top banner.
+                  </p>
+                </div>
+              ) : mode === "invite" ? (
+                <div className="pt-5 border-t border-border-subtle space-y-2.5 text-[0.86rem] text-text-muted">
+                  <h2 className="font-display text-[1.18rem] font-medium text-text m-0">
+                    Where do I get an invite code?
+                  </h2>
+                  <p className="m-0 leading-relaxed">
+                    Your school or college administrator generates a private invitation link inside
+                    Users &amp; roles and shares it with you directly. Scholia does not send
+                    automated invitation emails.
+                  </p>
+                  <Link
+                    to="/help#ts-invitation-errors"
+                    className="inline-flex items-center gap-1 text-accent-text font-medium hover:underline no-underline"
+                  >
+                    Invitation troubleshooting
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+              ) : (
+                <div className="pt-5 border-t border-border-subtle space-y-2.5 text-[0.86rem] text-text-muted">
+                  <h2 className="font-display text-[1.18rem] font-medium text-text m-0">
+                    Why review new institutions?
+                  </h2>
+                  <p className="m-0 leading-relaxed">
+                    Manual review keeps real school records protected from unauthorized accounts
+                    while Scholia runs without paid email services. All security protections—role
+                    access, authenticator MFA, and guardian consent—are included in every tier.
+                  </p>
+                  <Link
+                    to="/help#gs-institution-onboarding"
+                    className="inline-flex items-center gap-1 text-accent-text font-medium hover:underline no-underline"
+                  >
+                    Read onboarding guide
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+              )}
             </aside>
           </div>
         </div>

@@ -6,6 +6,7 @@ import { useAuth } from "../../context/AuthContext";
 import { Button } from "../../components/ui/Button";
 import { Field, Input, Select, Textarea } from "../../components/ui/FormControls";
 import { Card, CardContent, CardHeader, StatusBadge } from "../../components/ui/Surface";
+import { HelpLink } from "../../components/ui/HelpLink";
 import { EmptyState, Skeleton } from "../../components/ui/Feedback";
 import { useToast } from "../../components/ui/Toast";
 
@@ -59,13 +60,16 @@ export function NoticesPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-[clamp(1.75rem,3vw,2.35rem)] font-medium tracking-[-0.025em]">
-          Notices
-        </h1>
-        <p className="text-[0.95rem] text-text-muted mt-1">
-          Audience-scoped institutional announcements with read tracking.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-display text-[clamp(1.75rem,3vw,2.35rem)] font-medium tracking-[-0.025em]">
+            Notices
+          </h1>
+          <p className="text-[0.95rem] text-text-muted mt-1">
+            Audience-scoped institutional announcements with read tracking.
+          </p>
+        </div>
+        <HelpLink topic="principal-notices" />
       </div>
 
       {isLeadership && (
@@ -152,13 +156,16 @@ export function CalendarPage() {
             Unified view of assessments, assignment deadlines, holidays, and approved leave.
           </p>
         </div>
-        <a
-          href="/api/v1/calendar/export.ics"
-          className="min-h-[40px] px-4 inline-flex items-center gap-2 rounded-[var(--radius-md)] border border-border-strong bg-surface text-text text-[0.875rem] font-medium hover:bg-surface-alt no-underline"
-        >
-          <Download className="w-4 h-4" aria-hidden="true" />
-          Export .ics
-        </a>
+        <div className="flex flex-wrap items-center gap-2">
+          <HelpLink topic="student-consent" />
+          <a
+            href="/api/v1/calendar/export.ics"
+            className="min-h-[40px] px-4 inline-flex items-center gap-2 rounded-[var(--radius-md)] border border-border-strong bg-surface text-text text-[0.875rem] font-medium hover:bg-surface-alt no-underline"
+          >
+            <Download className="w-4 h-4" aria-hidden="true" />
+            Export .ics
+          </a>
+        </div>
       </div>
 
       {events.isLoading ? (

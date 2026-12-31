@@ -341,4 +341,48 @@ describe("Scholia Academic OS public & platform experience", () => {
     fireEvent.click(adminPortalTab);
     expect(oscStarts.length - loginCountBefore).toBe(0);
   }, 15000);
+
+  it("renders the searchable Scholia User Guide with role hubs, clickable links, FAQs, and skippable quick start", async () => {
+    renderApp("/help");
+    expect(
+      await screen.findByRole("heading", { level: 1, name: /Scholia User Guide/i })
+    ).toBeInTheDocument();
+
+    // Quick start skip & reopen persists cleanly
+    const skipBtn = screen.getByRole("button", { name: /Skip & hide/i });
+    fireEvent.click(skipBtn);
+    expect(screen.getByRole("button", { name: /Show quick start comparison/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Show quick start comparison/i }));
+    expect(screen.getByText(/New to Scholia\? Three ways to start/i)).toBeInTheDocument();
+
+    // Live search filters topics & shows honest count
+    const searchInput = screen.getByLabelText(/Search the Scholia User Guide/i);
+    fireEvent.change(searchInput, { target: { value: "recovery codes" } });
+    expect(screen.getByRole("heading", { name: /Two-factor authentication/i })).toBeInTheDocument();
+    expect(screen.getByText(/topic.*FAQ.*found/i)).toBeInTheDocument();
+
+    // Clear search & verify single unified Contact support button CTA
+    fireEvent.click(screen.getByRole("button", { name: /Clear search/i }));
+    expect(screen.getByRole("heading", { name: /Who can do what/i })).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /^Contact support$/i })).toHaveLength(1);
+  });
+
+  it("supports show/hide password toggle on /login and updates tab title on /register", async () => {
+    const { unmount } = renderApp("/login");
+    const pwInput = await screen.findByLabelText(/^Password/i);
+    expect(pwInput).toHaveAttribute("type", "password");
+    const toggleBtn = screen.getByRole("button", { name: /Show password/i });
+    fireEvent.click(toggleBtn);
+    expect(pwInput).toHaveAttribute("type", "text");
+    fireEvent.click(screen.getByRole("button", { name: /Hide password/i }));
+    expect(pwInput).toHaveAttribute("type", "password");
+    unmount();
+
+    renderApp("/register");
+    await screen.findByRole("heading", { level: 1, name: /Start exploring Scholia/i });
+    expect(document.title).toMatch(/Try Sample Workspace/i);
+    fireEvent.click(screen.getByRole("tab", { name: /Accept invitation/i }));
+    expect(document.title).toMatch(/Accept Invitation/i);
+    expect(screen.getByText(/Where do I get an invite code\?/i)).toBeInTheDocument();
+  });
 });

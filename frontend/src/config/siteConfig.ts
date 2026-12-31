@@ -229,7 +229,7 @@ export const FAQ_ITEMS = [
   {
     question: "How do users create an account?",
     answer:
-      "Scholia is institution-controlled. Existing users sign in directly; new staff, students, and guardians join via a single-use invitation issued by their institution administrator at /register. Public self-registration for administrators is never allowed."
+      "You can explore the instant browser demo without an account, launch a private 7-day sample workspace with fictional data at /register, or join a genuine school or college via a single-use invitation from your administrator."
   },
   {
     question: "Are parents and guardians automatically shown student records?",
@@ -244,7 +244,7 @@ export const FAQ_ITEMS = [
   {
     question: "Does Scholia require paid email or AI subscriptions?",
     answer:
-      "No. Scholia uses a self-contained design without required paid add-ons?relying on in-app notifications, administrator-assisted single-use invitation/reset tokens, text and validated link submissions, and standard mailto support links."
+      "No. Scholia uses a self-contained design without required paid add-ons—relying on in-app notifications, administrator-assisted single-use invitation/reset tokens, text and validated link submissions, and standard mailto support links."
   }
 ] as const;
 

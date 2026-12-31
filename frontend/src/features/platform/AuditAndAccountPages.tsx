@@ -9,6 +9,7 @@ import { useTheme, type ThemeMode } from "../../context/ThemeContext";
 import { Button, buttonClasses } from "../../components/ui/Button";
 import { Field, Input, Select } from "../../components/ui/FormControls";
 import { Card, CardContent, CardHeader, StatusBadge } from "../../components/ui/Surface";
+import { HelpLink } from "../../components/ui/HelpLink";
 import { EmptyState, Skeleton } from "../../components/ui/Feedback";
 import { Tabs } from "../../components/ui/Tabs";
 import { useToast } from "../../components/ui/Toast";
@@ -41,13 +42,16 @@ export function AuditPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-[clamp(1.75rem,3vw,2.35rem)] font-medium tracking-[-0.025em]">
-          Audit log
-        </h1>
-        <p className="text-[0.95rem] text-text-muted mt-1">
-          Append-only, redacted security and administrative history. Passwords, tokens, and secrets are never logged.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-display text-[clamp(1.75rem,3vw,2.35rem)] font-medium tracking-[-0.025em]">
+            Audit log
+          </h1>
+          <p className="text-[0.95rem] text-text-muted mt-1">
+            Append-only, redacted security and administrative history. Passwords, tokens, and secrets are never logged.
+          </p>
+        </div>
+        <HelpLink topic="admin-audit" />
       </div>
 
       <Card>
@@ -269,13 +273,16 @@ export function AccountPage() {
 
   return (
     <div className="space-y-6 max-w-3xl">
-      <div>
-        <h1 className="font-display text-[clamp(1.75rem,3vw,2.35rem)] font-medium tracking-[-0.025em]">
-          Account settings
-        </h1>
-        <p className="text-[0.95rem] text-text-muted mt-1">
-          Manage your profile, appearance, optional sound feedback, MFA, active sessions, and privacy options.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-display text-[clamp(1.75rem,3vw,2.35rem)] font-medium tracking-[-0.025em]">
+            Account settings
+          </h1>
+          <p className="text-[0.95rem] text-text-muted mt-1">
+            Manage your profile, appearance, optional sound feedback, MFA, active sessions, and privacy options.
+          </p>
+        </div>
+        <HelpLink topic="shared-mfa" label="Settings guide" />
       </div>
 
       {(user?.mfaEnrollmentRequired || mfaStatus.data?.enrollmentRequired) && (
@@ -679,7 +686,7 @@ export function AccountPage() {
                 Report a problem
               </Link>
               <Link to="/help" className={buttonClasses("ghost", "sm")}>
-                Help center
+                Scholia User Guide
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
             </div>

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
 import { PublicLayout } from "../../components/layout/PublicLayout";
 import { buttonClasses } from "../../components/ui/Button";
 import { SITE_CONFIG } from "../../config/siteConfig";
@@ -254,61 +254,4 @@ export function SecurityPage() {
   );
 }
 
-export function HelpPage() {
-  return (
-    <PolicyShell
-      eyebrow="Help center"
-      title="Getting started with Scholia"
-      subtitle="Quick guidance for administrators, leadership, faculty, students, and guardians."
-    >
-      <div className="grid sm:grid-cols-2 border-b border-border divide-y divide-border-subtle sm:divide-y-0">
-        {[
-          {
-            num: "01",
-            title: "Signing in & mandatory MFA",
-            body: "Use your institution email and password at /login. Administrators must enroll an authenticator app on first sign-in and save their one-time recovery codes."
-          },
-          {
-            num: "02",
-            title: "Joining via invitation",
-            body: "Administrators issue single-use invite links from Users & Roles → Invitations. Recipients open /register, paste their token, and choose a 12+ character password."
-          },
-          {
-            num: "03",
-            title: "Password recovery",
-            body: "Because Scholia avoids external email APIs, administrators generate short-lived single-use reset tokens and deliver them privately. Redeem tokens at /reset-password."
-          },
-          {
-            num: "04",
-            title: "Sessions & preferences",
-            body: "Inside Workspace → Account & Settings you can switch Light/Dark/System theme, adjust reduced motion, enable optional low-volume sounds, and revoke other active sessions."
-          }
-        ].map((card, idx) => (
-          <div
-            key={card.title}
-            className={`py-5 sm:border-b border-border-subtle ${idx % 2 === 1 ? "sm:pl-8 sm:border-l" : "sm:pr-8"}`}
-          >
-            <span className="font-mono text-[0.72rem] text-accent-text tabular-nums">{card.num}</span>
-            <h2 className="text-[1rem] font-semibold text-text mt-1 m-0">{card.title}</h2>
-            <p className="mt-1.5 text-[0.875rem] text-text-muted m-0 leading-relaxed">{card.body}</p>
-          </div>
-        ))}
-      </div>
-
-      <div className="pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="font-display text-[1.3rem] font-medium text-text m-0">
-            Still need assistance?
-          </h2>
-          <p className="text-[0.9rem] text-text-muted mt-1 m-0">
-            Reach our support center with your question or a reproducible bug report.
-          </p>
-        </div>
-        <Link to="/contact?category=support" className={buttonClasses("primary", "sm", "shrink-0")}>
-          Open support center
-          <ArrowRight className="w-4 h-4" aria-hidden="true" />
-        </Link>
-      </div>
-    </PolicyShell>
-  );
-}
+export { UserGuidePage as HelpPage } from "../help/UserGuidePage";

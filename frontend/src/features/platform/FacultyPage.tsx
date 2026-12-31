@@ -7,6 +7,7 @@ import { Button } from "../../components/ui/Button";
 import { Dialog } from "../../components/ui/Dialog";
 import { Field, Input } from "../../components/ui/FormControls";
 import { Card, StatusBadge } from "../../components/ui/Surface";
+import { HelpLink } from "../../components/ui/HelpLink";
 import { EmptyState, ErrorState, Skeleton } from "../../components/ui/Feedback";
 import { useToast } from "../../components/ui/Toast";
 
@@ -60,12 +61,15 @@ export function FacultyPage() {
             Teaching staff profiles and academic assignment readiness.
           </p>
         </div>
-        {canManage && (
-          <Button onClick={() => setOpen(true)}>
-            <Plus className="w-4 h-4" aria-hidden="true" />
-            Add faculty
-          </Button>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <HelpLink topic="admin-faculty" />
+          {canManage && (
+            <Button onClick={() => setOpen(true)}>
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              Add faculty
+            </Button>
+          )}
+        </div>
       </div>
 
       {isError && <ErrorState description="Unable to load faculty profiles." onRetry={() => refetch()} />}

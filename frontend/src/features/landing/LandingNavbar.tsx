@@ -10,6 +10,7 @@ import { cn } from "../../lib/utils";
 const NAV_ITEMS = [
   { to: "/#ecosystem", label: "Platform", hash: "#ecosystem" },
   { to: "/#workspaces", label: "Workspaces", hash: "#workspaces" },
+  { to: "/help", label: "User guide" },
   { to: "/pricing", label: "Pricing" },
   { to: "/security", label: "Security" },
   { to: "/contact", label: "Contact" }
@@ -158,7 +159,7 @@ export function LandingNavbar() {
             onClick={() => setMenuOpen(false)}
             className="px-3 py-2.5 rounded-[var(--radius-md)] text-[1rem] font-medium text-text-muted hover:bg-surface-alt no-underline"
           >
-            Join with invitation
+            Get started &amp; sample
           </Link>
           <Link
             to="/login"

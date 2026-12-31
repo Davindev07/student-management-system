@@ -6,6 +6,7 @@ import { useAuth } from "../../context/AuthContext";
 import { Button } from "../../components/ui/Button";
 import { Field, Input, Select } from "../../components/ui/FormControls";
 import { Card, CardContent, CardHeader } from "../../components/ui/Surface";
+import { HelpLink } from "../../components/ui/HelpLink";
 import { EmptyState, Skeleton } from "../../components/ui/Feedback";
 import { useToast } from "../../components/ui/Toast";
 
@@ -74,7 +75,7 @@ export function ReportsPage() {
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      notify("CSV exported with formula-injection protection.", "success");
+      notify("CSV report downloaded safely.", "success");
     } catch (err) {
       notify((err as Error).message, "error");
     } finally {
@@ -90,10 +91,11 @@ export function ReportsPage() {
             Academic reports
           </h1>
           <p className="text-[0.95rem] text-text-muted mt-1">
-            Role-scoped reports with CSV formula-injection neutralization and print-ready layout.
+            Role-scoped summaries with spreadsheet-safe CSV exports and print-ready PDF layout.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <HelpLink topic="shared-reports" />
           <Button variant="outline" size="sm" onClick={() => window.print()}>
             <Printer className="w-4 h-4" aria-hidden="true" />
             Print / PDF
