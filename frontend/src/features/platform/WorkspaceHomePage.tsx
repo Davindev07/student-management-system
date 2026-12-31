@@ -5,6 +5,9 @@ import { Clock } from "lucide-react";
 import { apiV1 } from "../../lib/v1Api";
 import { useAuth } from "../../context/AuthContext";
 import { readWorkspacePrefs } from "../../lib/workspacePrefs";
+import { PLATFORM_ROLES } from "../../types/academic";
+import { buttonClasses } from "../../components/ui/Button";
+import { HelpLink } from "../../components/ui/HelpLink";
 import { Tabs } from "../../components/ui/Tabs";
 import { Skeleton } from "../../components/ui/Feedback";
 import {
@@ -30,13 +33,17 @@ interface DashboardPayload {
 }
 
 const ROLE_TITLES: Record<string, string> = {
-  administrator: "Operations command center",
+  administrator: "Operations overview",
   principal: "Leadership briefing",
   hod: "Departmental oversight",
   teacher: "Daily teaching desk",
-  student: "My academic ledger",
+  student: "My academic workspace",
   parent: "Family academic workspace"
 };
+
+function formatRoleLabel(role: string): string {
+  return PLATFORM_ROLES.find((r) => r.id === role)?.label ?? role;
+}
 
 export function WorkspaceHomePage() {
   const { user } = useAuth();
@@ -69,11 +76,22 @@ export function WorkspaceHomePage() {
 
   if (user?.mfaEnrollmentRequired) {
     return (
-      <div className="rounded-[var(--radius-lg)] border border-warning/40 bg-warning-soft p-6 max-w-xl space-y-2">
-        <h1 className="font-display text-[1.45rem] font-medium text-warning m-0">MFA enrollment required</h1>
-        <p className="text-[0.9rem] text-text-muted m-0">
-          Administrator policy requires TOTP two-factor authentication before accessing institutional dashboards. Open Account &amp; sessions to complete setup.
-        </p>
+      <div className="rounded-[var(--radius-lg)] border border-warning/40 bg-warning-soft p-6 max-w-xl space-y-4">
+        <div className="space-y-1.5">
+          <h1 className="font-display text-[1.45rem] font-medium text-warning m-0">
+            Two-factor setup required
+          </h1>
+          <p className="text-[0.92rem] text-text m-0 leading-relaxed">
+            Administrator policy requires an authenticator app before you can open institutional
+            dashboards. Setup takes about one minute and runs privately in your browser.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2.5">
+          <Link to="/platform/account" className={buttonClasses("primary", "sm")}>
+            Set up authenticator app
+          </Link>
+          <HelpLink topic="shared-mfa" label="How MFA works" />
+        </div>
       </div>
     );
   }
@@ -88,7 +106,9 @@ export function WorkspaceHomePage() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <p className="text-[0.8rem] uppercase tracking-[0.07em] text-text-muted m-0">
-            {payload?.institution ? `${payload.institution.name} · ${payload.institution.type}` : "Scholia Academic OS"}
+            {payload?.institution
+              ? `${payload.institution.name} · ${payload.institution.type === "college" ? "College" : "School"}`
+              : "Scholia Academic OS"}
           </p>
           <h1 className="font-display text-[clamp(1.75rem,3vw,2.35rem)] font-medium tracking-[-0.025em] mt-1 m-0">
             {ROLE_TITLES[activeRole] ?? "Workspace"}
@@ -97,14 +117,17 @@ export function WorkspaceHomePage() {
             Welcome back, {user?.fullName}.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2.5 font-mono text-[0.74rem] uppercase tracking-[0.06em] text-text-subtle">
-          <span className="text-accent-text">{activeRole}</span>
-          {payload?.institution && (
-            <>
-              <span aria-hidden="true" className="text-border-strong">?</span>
-              <span>{payload.institution.code}</span>
-            </>
-          )}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2 font-mono text-[0.74rem] uppercase tracking-[0.06em] text-text-subtle">
+            <span className="text-accent-text">{formatRoleLabel(activeRole)}</span>
+            {payload?.institution && (
+              <>
+                <span aria-hidden="true" className="text-border-strong">·</span>
+                <span>{payload.institution.code}</span>
+              </>
+            )}
+          </div>
+          <HelpLink topic={`role-${activeRole}`} label="Role guide" />
         </div>
       </div>
 
@@ -113,7 +136,7 @@ export function WorkspaceHomePage() {
           ariaLabel="Switch role dashboard"
           value={activeRole}
           onChange={setSelectedRole}
-          options={user.roles.map((r) => ({ id: r, label: r.charAt(0).toUpperCase() + r.slice(1) }))}
+          options={user.roles.map((r) => ({ id: r, label: formatRoleLabel(r) }))}
         />
       )}
 

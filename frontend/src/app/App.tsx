@@ -18,7 +18,7 @@ const PricingPage = lazy(() => import("../features/developer/PricingPage").then(
 const PrivacyPage = lazy(() => import("../features/developer/TrustPages").then((m) => ({ default: m.PrivacyPage })));
 const TermsPage = lazy(() => import("../features/developer/TrustPages").then((m) => ({ default: m.TermsPage })));
 const SecurityPage = lazy(() => import("../features/developer/TrustPages").then((m) => ({ default: m.SecurityPage })));
-const HelpPage = lazy(() => import("../features/developer/TrustPages").then((m) => ({ default: m.HelpPage })));
+const HelpPage = lazy(() => import("../features/help/UserGuidePage").then((m) => ({ default: m.UserGuidePage })));
 
 const WorkspaceHomePage = lazy(() => import("../features/platform/WorkspaceHomePage").then((m) => ({ default: m.WorkspaceHomePage })));
 const InstitutionPage = lazy(() => import("../features/platform/InstitutionPage").then((m) => ({ default: m.InstitutionPage })));
@@ -75,9 +75,9 @@ const ROUTE_META: Record<string, { title: string; description: string; noindex?:
       "Reach Scholia for institutional onboarding, pricing, technical support, bug reports, privacy requests, or responsible vulnerability disclosure."
   },
   "/help": {
-    title: "Help Center | Scholia Academic OS",
+    title: "User Guide & Help Center | Scholia Academic OS",
     description:
-      "Quick guides for signing in, mandatory MFA enrollment, invitation-based onboarding, password recovery, and active session management."
+      "Searchable, step-by-step Scholia User Guide for administrators, principals, HODs, teachers, students, and parents—covering onboarding, MFA, attendance, marks, reports, and troubleshooting."
   },
   "/security": {
     title: "Security Overview | Scholia Academic OS",
@@ -100,8 +100,8 @@ const ROUTE_META: Record<string, { title: string; description: string; noindex?:
     noindex: true
   },
   "/register": {
-    title: "Join with Invitation | Scholia Academic OS",
-    description: "Activate your account using a single-use invitation from your institution administrator.",
+    title: "Get Started | Scholia Academic OS",
+    description: "Explore the instant demo, launch a private 7-day sample workspace, accept an invitation, or request genuine institutional onboarding.",
     noindex: true
   },
   "/reset-password": {

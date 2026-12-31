@@ -6,6 +6,7 @@ import { useAuth } from "../../context/AuthContext";
 import { Button } from "../../components/ui/Button";
 import { Field, Input, Select, Textarea } from "../../components/ui/FormControls";
 import { Card, CardContent, CardHeader, StatusBadge } from "../../components/ui/Surface";
+import { HelpLink } from "../../components/ui/HelpLink";
 import { EmptyState, Skeleton } from "../../components/ui/Feedback";
 import { useToast } from "../../components/ui/Toast";
 
@@ -54,15 +55,18 @@ export function AssignmentsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-[clamp(1.75rem,3vw,2.35rem)] font-medium tracking-[-0.025em]">
-          Assignments
-        </h1>
-        <p className="text-[0.95rem] text-text-muted mt-1">
-          {canCreate
-            ? "Publish coursework, review text/link submissions, and return feedback."
-            : "Review active deadlines, submit work, and inspect faculty feedback."}
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-display text-[clamp(1.75rem,3vw,2.35rem)] font-medium tracking-[-0.025em]">
+            Assignments
+          </h1>
+          <p className="text-[0.95rem] text-text-muted mt-1">
+            {canCreate
+              ? "Review coursework deadlines and student submissions for your assigned cohorts."
+              : "Review active deadlines, submit work, and inspect faculty feedback."}
+          </p>
+        </div>
+        <HelpLink topic="student-assignments" />
       </div>
 
       {list.isLoading ? (
@@ -181,13 +185,16 @@ export function LeavesPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-[clamp(1.75rem,3vw,2.35rem)] font-medium tracking-[-0.025em]">
-          Leave &amp; absence
-        </h1>
-        <p className="text-[0.95rem] text-text-muted mt-1">
-          Approved leave informs attendance registers without silently overwriting past entries.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-display text-[clamp(1.75rem,3vw,2.35rem)] font-medium tracking-[-0.025em]">
+            Leave &amp; absence
+          </h1>
+          <p className="text-[0.95rem] text-text-muted mt-1">
+            Approved leave informs attendance registers without silently overwriting past entries.
+          </p>
+        </div>
+        <HelpLink topic="hod-leaves" />
       </div>
 
       {canRequest && (students.data?.data.length ?? 0) > 0 && (

@@ -74,7 +74,7 @@ export function StudentWorkspacePage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-px bg-border-subtle border border-border rounded-[var(--radius-lg)] overflow-hidden">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-px bg-border-subtle border border-border rounded-[var(--radius-lg)] overflow-hidden">
         <div className="density-pad px-4 sm:px-5 py-4 bg-surface">
             <p className="text-[0.84rem] text-text-muted">Attendance</p>
             <p className="font-display text-[2rem] font-medium tabular-nums mt-1 leading-none">

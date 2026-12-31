@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { z } from "zod";
-import { ArrowLeft, Lock } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Lock } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { ApiError } from "../../lib/v1Api";
 import { BrandMark } from "../../components/ui/BrandMark";
@@ -24,15 +24,15 @@ type PortalTab = "admin" | "leadership" | "faculty" | "student" | "parent";
 const PORTAL_COPY: Record<PortalTab, { title: string; note: string }> = {
   admin: {
     title: "Institution Administration",
-    note: "Account provisioning, structure, guardian links, and audit oversight. Privileged accounts support TOTP MFA."
+    note: "Manage school structure, accounts, guardian consent, and campus oversight."
   },
   leadership: {
     title: "Principal & Academic Leadership",
-    note: "Campus-wide visibility across attendance, assessments, notices, and academic readiness."
+    note: "Campus-wide visibility across attendance, published results, notices, and readiness."
   },
   faculty: {
     title: "Faculty & Teaching Staff",
-    note: "Period registers, timetables, marks entry, assignments, and assigned cohort announcements."
+    note: "Daily attendance registers, timetables, marks entry, assignments, and notices."
   },
   student: {
     title: "Student Portal",
@@ -40,7 +40,7 @@ const PORTAL_COPY: Record<PortalTab, { title: string; note: string }> = {
   },
   parent: {
     title: "Parent & Guardian Portal",
-    note: "Consent-enforced access to linked children's attendance, published marks, and leave requests."
+    note: "Consent-protected access to your linked child's attendance, published marks, and leave requests."
   }
 };
 
@@ -49,6 +49,7 @@ export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const [portal, setPortal] = useState<PortalTab>("faculty");
+  const [showPassword, setShowPassword] = useState(false);
   const [mfaRequired, setMfaRequired] = useState(false);
   const [serverError, setServerError] = useState("");
   const from = (location.state as { from?: string } | null)?.from || "/platform";
@@ -86,14 +87,20 @@ export function LoginPage() {
 
   return (
     <div data-sound-sensitive="true" className="min-h-screen bg-bg text-text flex flex-col">
-      <header className="px-5 sm:px-8 h-[var(--nav-height)] flex items-center justify-between border-b border-border-subtle">
-        <Link to="/" className="no-underline">
+      <header className="px-4 sm:px-8 h-[var(--nav-height)] flex items-center justify-between gap-2 border-b border-border-subtle">
+        <Link to="/" className="no-underline shrink-0">
           <BrandMark subtitle="Academic OS" />
         </Link>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <Link
+            to="/help"
+            className="text-[0.85rem] font-medium text-text-muted hover:text-text no-underline px-1.5"
+          >
+            Help
+          </Link>
           <Link
             to="/"
-            className="text-[0.875rem] font-medium text-text-muted hover:text-text no-underline inline-flex items-center gap-1.5"
+            className="text-[0.85rem] font-medium text-text-muted hover:text-text no-underline hidden sm:inline-flex items-center gap-1.5"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             Home
@@ -102,37 +109,35 @@ export function LoginPage() {
         </div>
       </header>
 
-      <main className="flex-1 flex items-center justify-center p-5 sm:p-8">
+      <main className="flex-1 flex items-start md:items-center justify-center p-4 sm:p-8">
         <div className="w-full max-w-[1000px] grid md:grid-cols-12 rounded-[var(--radius-lg)] border border-border bg-surface shadow-[var(--shadow-lg)] overflow-hidden">
-          <div className="md:col-span-5 bg-[var(--surface-inverted)] text-[var(--text-inverted)] p-8 sm:p-10 flex flex-col justify-between gap-8">
+          {/* Compact header band on mobile so the sign-in form sits high above the fold */}
+          <div className="md:col-span-5 bg-[var(--surface-inverted)] text-[var(--text-inverted)] px-5 py-5 sm:p-8 md:p-10 flex flex-col justify-between gap-4 md:gap-8">
             <div>
-              <p className="font-mono text-[0.72rem] uppercase tracking-[0.08em] text-[var(--palette-sand)] m-0 mb-5">
-                Scholia Academic OS
-              </p>
-              <h1 className="font-display text-[clamp(1.85rem,3vw,2.4rem)] font-medium leading-[1.1] tracking-[-0.02em] text-[var(--text-inverted)] m-0">
+              <h1 className="font-display text-[clamp(1.45rem,3vw,2.35rem)] font-medium leading-[1.12] tracking-[-0.02em] text-[var(--text-inverted)] m-0">
                 {PORTAL_COPY[portal].title}
               </h1>
-              <p className="mt-4 text-[0.94rem] text-[var(--text-inverted-muted)] leading-relaxed m-0">
+              <p className="mt-2 md:mt-3 text-[0.88rem] md:text-[0.94rem] text-[var(--text-inverted-muted)] leading-relaxed m-0">
                 {PORTAL_COPY[portal].note}
               </p>
             </div>
-            <div className="pt-5 border-t border-white/15 text-[0.8125rem] text-[var(--text-inverted-muted)] space-y-1.5">
-              <p className="m-0 font-medium text-[var(--text-inverted)]">Server-enforced access</p>
+            <div className="hidden md:block pt-5 border-t border-white/15 text-[0.8125rem] text-[var(--text-inverted-muted)] space-y-1.5">
+              <p className="m-0 font-medium text-[var(--text-inverted)]">Protected access</p>
               <p className="m-0">
-                Portal tabs tailor this screen only. Actual permissions are strictly verified on
-                the server via HttpOnly sessions and optional TOTP MFA.
+                Choosing a tab above only updates this welcome message. Your actual workspace and
+                permissions are always checked securely after you sign in.
               </p>
             </div>
           </div>
 
-          <div className="md:col-span-7 p-6 sm:p-9 min-w-0">
-            <div className="overflow-x-auto pb-1 mb-6">
+          <div className="md:col-span-7 p-5 sm:p-8 md:p-9 min-w-0">
+            <div className="mb-5">
               <Tabs<PortalTab>
                 ariaLabel="Portal entrance selector"
                 value={portal}
                 onChange={setPortal}
                 silent
-                className="flex-nowrap min-w-max"
+                className="w-full flex flex-wrap justify-start gap-1"
                 options={[
                   { id: "admin", label: "Admin" },
                   { id: "leadership", label: "Leadership", shortLabel: "Lead" },
@@ -163,7 +168,7 @@ export function LoginPage() {
               </div>
             )}
 
-            <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-5 space-y-4">
+            <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-4 space-y-4">
               <Field label="Email address" htmlFor="login-email" required error={errors.email?.message}>
                 <Input
                   id="login-email"
@@ -176,24 +181,42 @@ export function LoginPage() {
               </Field>
 
               <Field label="Password" htmlFor="login-password" required error={errors.password?.message}>
-                <Input
-                  id="login-password"
-                  type="password"
-                  autoComplete="current-password"
-                  aria-invalid={Boolean(errors.password)}
-                  {...register("password")}
-                />
+                <div className="relative">
+                  <Input
+                    id="login-password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
+                    aria-invalid={Boolean(errors.password)}
+                    className="pr-11"
+                    {...register("password")}
+                  />
+                  <button
+                    type="button"
+                    data-sound="off"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    aria-pressed={showPassword}
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-[var(--radius-sm)] text-text-muted hover:text-text hover:bg-surface-alt cursor-pointer"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="w-4 h-4" aria-hidden="true" />
+                    ) : (
+                      <Eye className="w-4 h-4" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
               </Field>
 
               {mfaRequired && (
                 <Field
                   label="Authenticator or recovery code"
                   htmlFor="login-mfa"
-                  hint="Enter the 6-digit TOTP code from your authenticator app or one unused recovery code."
+                  hint="Enter the 6-digit code from your authenticator app or one unused recovery code."
                 >
                   <Input
                     id="login-mfa"
                     type="text"
+                    inputMode="text"
                     autoComplete="one-time-code"
                     className="font-mono tracking-[0.08em]"
                     placeholder="123456"
@@ -220,14 +243,15 @@ export function LoginPage() {
                   to="/reset-password"
                   className="text-text-muted hover:text-text no-underline"
                 >
-                  Have a reset token?
+                  Forgot password?
                 </Link>
               </div>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.8rem] text-text-subtle">
-                <Link to="/demo" className="hover:text-text no-underline">Try public demo</Link>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[0.8rem] text-text-subtle">
+                <Link to="/demo" className="hover:text-text no-underline">Explore demo</Link>
+                <Link to="/register?mode=sample" className="hover:text-text no-underline">Sample workspace</Link>
+                <Link to="/help#shared-password" className="hover:text-text no-underline">Sign-in help</Link>
                 <Link to="/security" className="hover:text-text no-underline">Security</Link>
                 <Link to="/privacy" className="hover:text-text no-underline">Privacy</Link>
-                <Link to="/help" className="hover:text-text no-underline">Help</Link>
               </div>
             </div>
           </div>

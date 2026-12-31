@@ -66,7 +66,7 @@ export function PublicFooter() {
               </li>
               <li>
                 <Link to="/register" className="text-text-muted hover:text-text no-underline">
-                  Join with invitation
+                  Get started &amp; sample
                 </Link>
               </li>
               <li>
@@ -76,7 +76,7 @@ export function PublicFooter() {
               </li>
               <li>
                 <Link to="/help" className="text-text-muted hover:text-text no-underline">
-                  Help center
+                  User guide &amp; help
                 </Link>
               </li>
               <li>

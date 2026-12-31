@@ -48,7 +48,8 @@ export function SandboxBanner() {
         json: { role: nextRole }
       });
       applySession(payload);
-      notify(`Switched to ${payload.user.fullName} (${nextRole}).`, "info");
+      const roleLabel = SANDBOX_ROLE_OPTIONS.find((opt) => opt.role === nextRole)?.label ?? nextRole;
+      notify(`Switched to ${payload.user.fullName} (${roleLabel}).`, "info");
       navigate("/platform");
     } catch (err) {
       notify(
@@ -101,13 +102,13 @@ export function SandboxBanner() {
           <p className="m-0 text-text min-w-0">
             <strong className="font-medium">Sample workspace</strong>
             <span className="text-text-muted">
-              {" "}· Synthetic records only
+              {" "}· Fictional data only
               {expiryLabel ? ` · Expires ${expiryLabel}` : ""}
             </span>
           </p>
 
           <div className="flex flex-wrap items-center gap-2">
-            <label className="inline-flex items-center gap-1.5 text-text-muted">
+            <label className="inline-flex items-center gap-1.5 text-text-muted min-w-0">
               <span className="sr-only">Switch sandbox role</span>
               <span className="hidden sm:inline text-[0.78rem]">View as</span>
               <select
@@ -115,7 +116,7 @@ export function SandboxBanner() {
                 disabled={switching}
                 aria-label="Switch sample workspace role"
                 onChange={(e) => void handleRoleSwitch(e.target.value as PlatformRole)}
-                className="min-h-[32px] rounded-[var(--radius-sm)] border border-border bg-surface px-2 py-0.5 text-[0.8rem] font-medium text-text cursor-pointer disabled:opacity-60"
+                className="min-h-[36px] max-w-[190px] sm:max-w-none rounded-[var(--radius-sm)] border border-border bg-surface px-2 py-0.5 text-[0.8rem] font-medium text-text cursor-pointer disabled:opacity-60"
               >
                 {SANDBOX_ROLE_OPTIONS.map((opt) => (
                   <option key={opt.role} value={opt.role}>
@@ -127,8 +128,10 @@ export function SandboxBanner() {
 
             <button
               type="button"
+              aria-label="Reset sample workspace data"
+              title="Reset sample data"
               onClick={() => setConfirmAction("reset")}
-              className="min-h-[32px] inline-flex items-center gap-1 px-2.5 rounded-[var(--radius-sm)] border border-border bg-surface text-text-muted hover:text-text hover:bg-surface-alt cursor-pointer transition-colors"
+              className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center gap-1 px-2.5 rounded-[var(--radius-sm)] border border-border bg-surface text-text-muted hover:text-text hover:bg-surface-alt cursor-pointer transition-colors"
             >
               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Reset data</span>
@@ -136,8 +139,10 @@ export function SandboxBanner() {
 
             <button
               type="button"
+              aria-label="Delete sample workspace"
+              title="Delete sample workspace"
               onClick={() => setConfirmAction("delete")}
-              className="min-h-[32px] inline-flex items-center gap-1 px-2.5 rounded-[var(--radius-sm)] border border-danger/35 bg-surface text-danger hover:bg-danger-soft cursor-pointer transition-colors"
+              className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center gap-1 px-2.5 rounded-[var(--radius-sm)] border border-danger/35 bg-surface text-danger hover:bg-danger-soft cursor-pointer transition-colors"
             >
               <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Delete</span>

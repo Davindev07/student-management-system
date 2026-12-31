@@ -7,6 +7,7 @@ import { usePreferences } from "../../context/PreferencesContext";
 import { Button } from "../../components/ui/Button";
 import { Field, Input } from "../../components/ui/FormControls";
 import { Card, CardContent, CardHeader, StatusBadge } from "../../components/ui/Surface";
+import { HelpLink } from "../../components/ui/HelpLink";
 import { EmptyState, Skeleton } from "../../components/ui/Feedback";
 import { useToast } from "../../components/ui/Toast";
 
@@ -406,13 +407,16 @@ export function AssessmentsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-[clamp(1.75rem,3vw,2.35rem)] font-medium tracking-[-0.025em]">
-          Exams &amp; marks
-        </h1>
-        <p className="text-[0.95rem] text-text-muted mt-1">
-          Approval workflow: Draft → Submitted → Approved → Published. Unpublished results are strictly hidden from students and parents.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-display text-[clamp(1.75rem,3vw,2.35rem)] font-medium tracking-[-0.025em]">
+            Exams &amp; marks
+          </h1>
+          <p className="text-[0.95rem] text-text-muted mt-1">
+            Approval workflow: Draft → Submitted → Approved → Published. Unpublished results are strictly hidden from students and parents.
+          </p>
+        </div>
+        <HelpLink topic="teacher-marks" />
       </div>
 
       {list.isLoading ? (

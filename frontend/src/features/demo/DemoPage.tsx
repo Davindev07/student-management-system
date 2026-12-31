@@ -123,15 +123,15 @@ const ROLE_OPTIONS: Array<{ id: DemoRole; label: string; code: string }> = [
 
 function statusButtonClass(active: boolean, tone: AttStatus): string {
   if (!active) {
-    return "min-w-[30px] h-[28px] px-2 font-mono text-[0.75rem] border border-border-subtle bg-transparent text-text-muted hover:text-text hover:bg-surface-alt cursor-pointer rounded-[var(--radius-sm)] transition-colors";
+    return "min-w-[36px] min-h-[36px] sm:min-w-[32px] sm:min-h-[30px] px-2 font-mono text-[0.75rem] border border-border-subtle bg-transparent text-text-muted hover:text-text hover:bg-surface-alt cursor-pointer rounded-[var(--radius-sm)] transition-colors";
   }
   if (tone === "present") {
-    return "min-w-[30px] h-[28px] px-2 font-mono text-[0.75rem] font-semibold border border-success bg-success text-[var(--on-success)] cursor-pointer rounded-[var(--radius-sm)]";
+    return "min-w-[36px] min-h-[36px] sm:min-w-[32px] sm:min-h-[30px] px-2 font-mono text-[0.75rem] font-semibold border border-success bg-success text-[var(--on-success)] cursor-pointer rounded-[var(--radius-sm)]";
   }
   if (tone === "late") {
-    return "min-w-[30px] h-[28px] px-2 font-mono text-[0.75rem] font-semibold border border-warning bg-warning text-[var(--on-warning)] cursor-pointer rounded-[var(--radius-sm)]";
+    return "min-w-[36px] min-h-[36px] sm:min-w-[32px] sm:min-h-[30px] px-2 font-mono text-[0.75rem] font-semibold border border-warning bg-warning text-[var(--on-warning)] cursor-pointer rounded-[var(--radius-sm)]";
   }
-  return "min-w-[30px] h-[28px] px-2 font-mono text-[0.75rem] font-semibold border border-danger bg-danger text-[var(--on-danger)] cursor-pointer rounded-[var(--radius-sm)]";
+  return "min-w-[36px] min-h-[36px] sm:min-w-[32px] sm:min-h-[30px] px-2 font-mono text-[0.75rem] font-semibold border border-danger bg-danger text-[var(--on-danger)] cursor-pointer rounded-[var(--radius-sm)]";
 }
 
 /**
@@ -192,10 +192,11 @@ export function DemoPage() {
   return (
     <div className="min-h-screen flex flex-col bg-bg text-text">
       {/* Persistent compact app top bar */}
-      <header className="sticky top-0 z-30 header-frosted border-b border-border px-4 sm:px-6 h-[var(--nav-height)] flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <Link to="/" className="no-underline shrink-0">
-            <BrandMark subtitle="Workspace" />
+      <header className="sticky top-0 z-30 header-frosted border-b border-border px-3 sm:px-6 h-[var(--nav-height)] flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <Link to="/" className="no-underline shrink-0" aria-label="Scholia home">
+            <span className="sm:hidden"><BrandMark /></span>
+            <span className="hidden sm:inline-flex"><BrandMark subtitle="Workspace" /></span>
           </Link>
           <span className="hidden md:inline-block h-5 w-px bg-border" aria-hidden="true" />
           <span className="hidden md:inline text-[0.82rem] text-text-muted truncate">
@@ -203,34 +204,59 @@ export function DemoPage() {
           </span>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <Button size="sm" variant="ghost" onClick={resetDemo} aria-label="Reset demo state">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={resetDemo}
+            aria-label="Reset demo state"
+            className="hidden sm:inline-flex px-2.5"
+          >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">Reset</span>
+            <span className="hidden md:inline">Reset</span>
           </Button>
           <SoundControlsPopover />
           <ThemeToggle />
-          <Link to="/" className={buttonClasses("ghost", "sm", "hidden sm:inline-flex whitespace-nowrap")}>
+          <Link
+            to="/help"
+            className={buttonClasses("ghost", "sm", "hidden sm:inline-flex whitespace-nowrap px-2.5")}
+          >
+            Help
+          </Link>
+          <Link to="/" className={buttonClasses("ghost", "sm", "hidden md:inline-flex whitespace-nowrap")}>
             <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Home
           </Link>
-          <Link to="/login" className={buttonClasses("primary", "sm", "whitespace-nowrap")}>
+          <Link to="/login" className={buttonClasses("primary", "sm", "whitespace-nowrap px-3")}>
             Sign in
           </Link>
         </div>
       </header>
 
       <div className="flex-1 flex flex-col lg:flex-row">
-        {/* Left Role Switch Rail */}
+        {/* Left Role Switch Rail — responsive grid on mobile so all 6 roles stay visible */}
         <aside
           aria-label="Workspace roles"
           className="lg:w-[228px] lg:shrink-0 border-b lg:border-b-0 lg:border-r border-border bg-surface/70 p-3 lg:p-4"
         >
-          <div className="hidden lg:block mb-4 px-2">
+          <div className="mb-2 lg:mb-4 px-1 lg:px-2 flex items-center justify-between gap-2">
             <p className="font-mono text-[0.7rem] uppercase tracking-[0.07em] text-text-subtle m-0">
-              View as role
+              Preview as role
             </p>
+            <div className="flex sm:hidden items-center gap-3 text-[0.8rem]">
+              <button
+                type="button"
+                onClick={resetDemo}
+                className="inline-flex items-center gap-1 text-text-muted hover:text-text bg-transparent border-0 p-0 cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                Reset
+              </button>
+              <Link to="/help" className="font-medium text-accent-text hover:underline no-underline">
+                Help
+              </Link>
+            </div>
           </div>
-          <nav className="flex lg:flex-col gap-1 overflow-x-auto pb-1 lg:pb-0">
+          <nav className="grid grid-cols-2 sm:grid-cols-3 lg:flex lg:flex-col gap-1">
             {ROLE_OPTIONS.map((opt) => {
               const active = opt.id === role;
               return (
@@ -243,24 +269,30 @@ export function DemoPage() {
                   }}
                   aria-pressed={active}
                   className={cn(
-                    "shrink-0 lg:w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-[var(--radius-sm)] text-[0.85rem] cursor-pointer transition-colors whitespace-nowrap border-l-2",
+                    "min-h-[40px] lg:w-full text-left flex items-center gap-2 px-2.5 lg:px-3 py-2 rounded-[var(--radius-sm)] text-[0.82rem] lg:text-[0.85rem] cursor-pointer transition-colors border-l-2",
                     active
                       ? "border-accent bg-accent-soft/75 text-text font-medium"
                       : "border-transparent text-text-muted hover:text-text hover:bg-surface-alt/60 bg-transparent"
                   )}
                 >
-                  <span className="font-mono text-[0.72rem] text-accent-text tabular-nums">{opt.code}</span>
-                  <span>{opt.label}</span>
+                  <span className="hidden sm:inline font-mono text-[0.72rem] text-accent-text tabular-nums shrink-0">{opt.code}</span>
+                  <span className="truncate">{opt.label}</span>
                 </button>
               );
             })}
           </nav>
 
-          <div className="hidden lg:block mt-6 pt-5 border-t border-border-subtle px-2 space-y-2 text-[0.78rem] text-text-subtle">
+          <div className="hidden lg:block mt-6 pt-5 border-t border-border-subtle px-2 space-y-2.5 text-[0.78rem] text-text-subtle">
             <p className="m-0 font-mono uppercase tracking-[0.05em]">Preview mode</p>
             <p className="m-0 leading-relaxed">
-              Fictional dataset runs in browser memory only.
+              Fictional data runs in your browser only—no account or server calls.
             </p>
+            <Link
+              to="/register?mode=sample"
+              className="inline-block font-medium text-accent-text hover:underline no-underline"
+            >
+              Launch sample workspace →
+            </Link>
           </div>
         </aside>
 
@@ -269,22 +301,34 @@ export function DemoPage() {
           {/* Context strip with School <-> College morph */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
             <div className="min-w-0">
-              <p className="font-mono text-[0.74rem] text-text-subtle m-0 truncate">
+              <p className="font-mono text-[0.74rem] text-text-subtle m-0 break-words leading-snug">
                 {state.termLabel} · {state.cohortLabel}
               </p>
-              <h1 className="font-display text-[clamp(1.5rem,2.6vw,2rem)] font-medium tracking-[-0.02em] m-0 mt-0.5">
+              <h1 className="font-display text-[clamp(1.5rem,2.6vw,2rem)] font-medium tracking-[-0.02em] m-0 mt-1">
                 {ROLE_OPTIONS.find((r) => r.id === role)?.label} workspace
               </h1>
             </div>
-            <Tabs<InstitutionMode>
-              ariaLabel="Institution structure"
-              value={mode}
-              onChange={switchMode}
-              options={[
-                { id: "school", label: "School" },
-                { id: "college", label: "College" }
-              ]}
-            />
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <Tabs<InstitutionMode>
+                ariaLabel="Institution structure"
+                value={mode}
+                onChange={switchMode}
+                options={[
+                  { id: "school", label: "School" },
+                  { id: "college", label: "College" }
+                ]}
+              />
+            </div>
+          </div>
+
+          <div className="lg:hidden flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-md)] border border-border bg-surface px-3.5 py-2.5 text-[0.82rem]">
+            <span className="text-text-muted">Want to save edits in a private sandbox?</span>
+            <Link
+              to="/register?mode=sample"
+              className="font-medium text-accent-text hover:underline no-underline whitespace-nowrap"
+            >
+              Try sample workspace →
+            </Link>
           </div>
 
           {/* Unified Hairline KPI Ledger Strip */}
@@ -333,9 +377,9 @@ export function DemoPage() {
                     <div>
                       <h2 className="text-[0.95rem] font-semibold text-text m-0">{state.periodLabel}</h2>
                       <p className="text-[0.78rem] text-text-muted m-0">
-                        Use <kbd className="font-mono px-1 border border-border rounded text-[0.7rem]">P</kbd>{" "}
-                        <kbd className="font-mono px-1 border border-border rounded text-[0.7rem]">L</kbd>{" "}
-                        <kbd className="font-mono px-1 border border-border rounded text-[0.7rem]">A</kbd> controls to mark live attendance
+                        Tap <kbd className="font-mono px-1 border border-border rounded text-[0.7rem]">P</kbd> Present ·{" "}
+                        <kbd className="font-mono px-1 border border-border rounded text-[0.7rem]">L</kbd> Late ·{" "}
+                        <kbd className="font-mono px-1 border border-border rounded text-[0.7rem]">A</kbd> Absent
                       </p>
                     </div>
                     <label className="relative flex items-center">

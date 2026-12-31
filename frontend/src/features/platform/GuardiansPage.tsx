@@ -3,6 +3,7 @@ import { apiV1 } from "../../lib/v1Api";
 import { useAuth } from "../../context/AuthContext";
 import { Button } from "../../components/ui/Button";
 import { Card, StatusBadge } from "../../components/ui/Surface";
+import { HelpLink } from "../../components/ui/HelpLink";
 import { EmptyState, ErrorState, Skeleton } from "../../components/ui/Feedback";
 import { useToast } from "../../components/ui/Toast";
 
@@ -47,13 +48,16 @@ export function GuardiansPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-[clamp(1.75rem,3vw,2.35rem)] font-medium tracking-[-0.025em]">
-          Guardian relationships
-        </h1>
-        <p className="text-[0.95rem] text-text-muted mt-1">
-          Explicitly verified parent-to-student links with consent gating for adult college students.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-display text-[clamp(1.75rem,3vw,2.35rem)] font-medium tracking-[-0.025em]">
+            Guardian relationships
+          </h1>
+          <p className="text-[0.95rem] text-text-muted mt-1">
+            Explicitly verified parent-to-student links with consent gating for adult college students.
+          </p>
+        </div>
+        <HelpLink topic="admin-guardians" />
       </div>
 
       {isError && <ErrorState description="Unable to load guardian links." onRetry={() => refetch()} />}

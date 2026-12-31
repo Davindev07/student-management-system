@@ -8,6 +8,7 @@ import { Button } from "../../components/ui/Button";
 import { Dialog } from "../../components/ui/Dialog";
 import { Field, Input, Select } from "../../components/ui/FormControls";
 import { Card, CardContent, StatusBadge } from "../../components/ui/Surface";
+import { HelpLink } from "../../components/ui/HelpLink";
 import { EmptyState, ErrorState, Skeleton } from "../../components/ui/Feedback";
 import { Tabs } from "../../components/ui/Tabs";
 import { useToast } from "../../components/ui/Toast";
@@ -185,7 +186,8 @@ export function UsersPage() {
             Administrator-controlled provisioning, single-use onboarding invitations, and assisted recovery.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <HelpLink topic="admin-users-invites" />
           <Button variant="outline" onClick={() => setInviteOpen(true)}>
             <MailPlus className="w-4 h-4" aria-hidden="true" />
             Invite user
@@ -260,7 +262,11 @@ export function UsersPage() {
                           <p className="text-[0.82rem] text-text-muted">{u.email}</p>
                         </td>
                         <td className="px-5 py-3.5">
-                          <span className="text-[0.875rem] font-medium text-text capitalize">{u.roles.join(", ")}</span>
+                          <span className="text-[0.875rem] font-medium text-text">
+                            {u.roles
+                              .map((r) => PLATFORM_ROLES.find((p) => p.id === r)?.label ?? r)
+                              .join(", ")}
+                          </span>
                         </td>
                         <td className="px-5 py-3.5">
                           <StatusBadge tone={u.status === "active" ? "success" : "danger"}>
@@ -331,7 +337,11 @@ export function UsersPage() {
                         <p className="text-[0.82rem] text-text-muted">{inv.email}</p>
                       </td>
                       <td className="px-5 py-3.5">
-                        <span className="text-[0.875rem] font-medium text-text capitalize">{inv.roles.join(", ")}</span>
+                        <span className="text-[0.875rem] font-medium text-text">
+                          {inv.roles
+                            .map((r) => PLATFORM_ROLES.find((p) => p.id === r)?.label ?? r)
+                            .join(", ")}
+                        </span>
                       </td>
                       <td className="px-5 py-3.5">
                         <StatusBadge
