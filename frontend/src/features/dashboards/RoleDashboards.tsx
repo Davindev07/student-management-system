@@ -57,7 +57,7 @@ export function AdminDashboard({ data }: { data: any }) {
       </div>
 
       <div className="grid lg:grid-cols-12 gap-5">
-        <Card className="lg:col-span-7">
+        <Card className="lg:col-span-7 min-w-0">
           <CardHeader>
             <div>
               <h2 className="font-display text-[1.2rem] font-medium">Student distribution by cohort</h2>
@@ -81,7 +81,7 @@ export function AdminDashboard({ data }: { data: any }) {
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-5">
+        <Card className="lg:col-span-5 min-w-0">
           <CardHeader>
             <div>
               <h2 className="font-display text-[1.2rem] font-medium">Setup checklist</h2>
@@ -113,7 +113,7 @@ export function AdminDashboard({ data }: { data: any }) {
       </div>
 
       <div className="grid lg:grid-cols-12 gap-5">
-        <Card className="lg:col-span-8">
+        <Card className="lg:col-span-8 min-w-0">
           <CardHeader>
             <h2 className="font-display text-[1.2rem] font-medium">Recent administrative activity</h2>
             <Link to="/platform/audit" className="text-[0.82rem] font-medium text-accent-text no-underline hover:underline">
@@ -152,7 +152,7 @@ export function AdminDashboard({ data }: { data: any }) {
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-4">
+        <Card className="lg:col-span-4 min-w-0">
           <CardHeader>
             <h2 className="font-display text-[1.2rem] font-medium">Pending queue &amp; actions</h2>
           </CardHeader>
@@ -201,7 +201,7 @@ export function PrincipalDashboard({ data }: { data: any }) {
       </div>
 
       <div className="grid lg:grid-cols-12 gap-5">
-        <Card className="lg:col-span-7">
+        <Card className="lg:col-span-7 min-w-0">
           <CardHeader>
             <div>
               <h2 className="font-display text-[1.2rem] font-medium">Attendance trend (recent sessions)</h2>
@@ -216,7 +216,7 @@ export function PrincipalDashboard({ data }: { data: any }) {
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-5">
+        <Card className="lg:col-span-5 min-w-0">
           <CardHeader>
             <h2 className="font-display text-[1.2rem] font-medium">Published performance by cohort</h2>
           </CardHeader>
@@ -235,7 +235,7 @@ export function PrincipalDashboard({ data }: { data: any }) {
       </div>
 
       <div className="grid lg:grid-cols-12 gap-5">
-        <Card className="lg:col-span-7">
+        <Card className="lg:col-span-7 min-w-0">
           <CardHeader>
             <h2 className="font-display text-[1.2rem] font-medium">Cohort attendance comparison</h2>
             <Link to="/platform/reports" className="text-[0.82rem] font-medium text-accent-text no-underline hover:underline">
@@ -254,7 +254,7 @@ export function PrincipalDashboard({ data }: { data: any }) {
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-5">
+        <Card className="lg:col-span-5 min-w-0">
           <CardHeader>
             <h2 className="font-display text-[1.2rem] font-medium">Support indicators &amp; notices</h2>
           </CardHeader>
@@ -362,7 +362,7 @@ export function HodDashboard({ data }: { data: any }) {
       </div>
 
       <div className="grid lg:grid-cols-12 gap-5">
-        <Card className="lg:col-span-7">
+        <Card className="lg:col-span-7 min-w-0">
           <CardHeader>
             <h2 className="font-display text-[1.2rem] font-medium">Department cohort attendance</h2>
           </CardHeader>
@@ -377,7 +377,7 @@ export function HodDashboard({ data }: { data: any }) {
             />
           </CardContent>
         </Card>
-        <Card className="lg:col-span-5">
+        <Card className="lg:col-span-5 min-w-0">
           <CardHeader>
             <h2 className="font-display text-[1.2rem] font-medium">Students needing follow-up</h2>
           </CardHeader>
@@ -414,7 +414,7 @@ export function TeacherDashboard({ data }: { data: any }) {
       </div>
 
       <div className="grid lg:grid-cols-12 gap-5">
-        <Card className="lg:col-span-7">
+        <Card className="lg:col-span-7 min-w-0">
           <CardHeader>
             <h2 className="font-display text-[1.2rem] font-medium">Today&apos;s teaching schedule</h2>
             <Link to="/platform/timetable" className="text-[0.82rem] font-medium text-accent-text no-underline hover:underline">
@@ -443,7 +443,7 @@ export function TeacherDashboard({ data }: { data: any }) {
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-5">
+        <Card className="lg:col-span-5 min-w-0">
           <CardHeader>
             <h2 className="font-display text-[1.2rem] font-medium">Quick teaching actions</h2>
           </CardHeader>
@@ -509,7 +509,7 @@ export function StudentOrParentDashboard({
             id="parent-child-select"
             value={data.selectedStudent.id}
             onChange={(e) => onSelectChild?.(e.target.value)}
-            className="min-h-[38px] rounded-[var(--radius-md)] border border-border bg-bg px-3 text-[0.9rem] text-text"
+            className="min-h-[38px] w-full sm:w-auto min-w-0 max-w-full rounded-[var(--radius-md)] border border-border bg-bg px-3 text-[0.9rem] text-text"
           >
             {data.linkedChildren.map((c: any) => (
               <option key={c.id} value={c.id}>
